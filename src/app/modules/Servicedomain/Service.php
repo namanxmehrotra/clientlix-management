@@ -1,0 +1,2057 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * Copyright 2022-2025 FOSSBilling
+ * SPDX-License-Identifier: Apache-2.0.
+ *
+ * @copyright FOSSBilling (https://www.fossbilling.org)
+ * @license http://www.apache.org/licenses/LICENSE-2.0 Apache-2.0
+ */
+
+namespace Clientlix\Mod\Servicedomain;
+
+use Clientlix\Mod\Product\Entity\Product;
+use Clientlix\SecretConfig;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Filesystem\Path;
+use Symfony\Component\Finder\Finder;
+
+class Service implements \Clientlix\InjectionAwareInterface
+{
+    /**
+     * Sent by the admin UI in place of a secret registrar config field's value
+     * to mean "keep the currently stored value". Blank input means the same
+     * thing; this sentinel exists only for clients that can't send an empty string.
+     */
+    public const string REGISTRAR_CREDENTIAL_KEEP_SENTINEL = '__KEEP__';
+    public const string PINNED_TLDS = 'servicedomain_pinned_tlds';
+    public const int PINNED_MAX = 8;
+    /** Clientlix core patch (CF-240): "Use the client's details" for the admin, tech and billing contacts, on by default. */
+    public const string USE_CLIENT_DETAILS = 'servicedomain_use_client_details';
+    /** The default contact's fields, each saved as servicedomain_contact_<field>. */
+    public const array DEFAULT_CONTACT_FIELDS = ['first_name', 'last_name', 'company', 'email', 'address1', 'address2', 'city', 'state', 'postcode', 'country', 'phone_cc', 'phone'];
+
+    protected ?\Pimple\Container $di = null;
+    private Filesystem $filesystem;
+
+    public function __construct()
+    {
+        $this->filesystem = new Filesystem();
+    }
+
+    public function setDi(\Pimple\Container $di): void
+    {
+        $this->di = $di;
+        if (isset($di['filesystem'])) {
+            $this->filesystem = $di['filesystem'];
+        }
+    }
+
+    public function getDi(): ?\Pimple\Container
+    {
+        return $this->di;
+    }
+
+    public function getModulePermissions(): array
+    {
+        return [
+            'manage_domains' => [
+                'type' => 'bool',
+                'display_name' => __trans('Manage domains'),
+                'description' => __trans('Allows the staff member to manage domain services (nameservers, contacts, privacy, transfers).'),
+            ],
+            'manage_tlds' => [
+                'type' => 'bool',
+                'display_name' => __trans('Manage TLDs'),
+                'description' => __trans('Allows the staff member to create, update, and delete TLDs and their pricing.'),
+            ],
+            'manage_registrars' => [
+                'type' => 'bool',
+                'display_name' => __trans('Manage registrars'),
+                'description' => __trans('Allows the staff member to install, update, and delete domain registrars.'),
+            ],
+        ];
+    }
+
+    public function getCartProductTitle(Product $product, array $data): ?string
+    {
+        if (
+            isset($data['action']) && $data['action'] == 'register'
+            && isset($data['register_tld']) && isset($data['register_sld'])
+        ) {
+            return __trans('Domain :domain registration', [':domain' => $data['register_sld'] . $data['register_tld']]);
+        }
+
+        if (
+            isset($data['action']) && $data['action'] == 'transfer'
+            && isset($data['transfer_tld']) && isset($data['transfer_sld'])
+        ) {
+            return __trans('Domain :domain transfer', [':domain' => $data['transfer_sld'] . $data['transfer_tld']]);
+        }
+
+        // Clientlix core patch: the product's name in the page language (Product/Translations.php).
+        return \Clientlix\Mod\Product\Translations::title($this->di, $product);
+    }
+
+    /** Clientlix core patch: visibility(tld) limits new registrations and transfers only. */
+    public function validateOrderData(&$data, ?Product $product = null, bool $newPurchase = true): void
+    {
+        $validator = $this->di['validator'];
+
+        $required = [
+            'action' => 'Are you registering new domain or transferring existing? Action parameter missing',
+        ];
+        $validator->checkRequiredParamsForArray($required, $data);
+
+        $action = $data['action'];
+        if (!in_array($action, ['register', 'transfer', 'owndomain'])) {
+            throw new \Clientlix\Exception('Invalid domain action.');
+        }
+
+        if ($action == 'owndomain') {
+            // Clientlix core patch: cart domains must register or transfer before receiving registrar control.
+            if ($product !== null) {
+                throw new \Clientlix\InformationException('Domain products must be registered or transferred.');
+            }
+
+            $required = [
+                'owndomain_tld' => 'Domain TLD is required.',
+                'owndomain_sld' => 'Domain name is required.',
+            ];
+            $this->di['validator']->checkRequiredParamsForArray($required, $data);
+
+            // Clientlix core patch: a subdomain is an own domain too (shop.example + .com), as in WHMCS; each label is checked.
+            // A name that already ends with the extension (example.com + .com) stays refused, as before.
+            $sld = strtolower((string) $data['owndomain_sld']);
+            if (array_filter(explode('.', $sld), fn (string $label): bool => !$validator->isSldValid($label)) !== []
+                || (str_contains($sld, '.') && str_ends_with($sld, '.' . ltrim(strtolower((string) $data['owndomain_tld']), '.')))) {
+                throw new \Clientlix\InformationException('Domain name :domain is invalid', [':domain' => $data['owndomain_sld']]);
+            }
+
+            if (!$validator->isTldValid($data['owndomain_tld'])) {
+                throw new \Clientlix\InformationException('TLD is invalid');
+            }
+
+            $data['owndomain_tld'] = $this->normalizeTld($data['owndomain_tld']);
+        }
+
+        if ($action == 'transfer') {
+            $required = [
+                'transfer_tld' => 'Transfer domain type (TLD) is required.',
+                'transfer_sld' => 'Transfer domain name (SLD) is required.',
+            ];
+            $this->di['validator']->checkRequiredParamsForArray($required, $data);
+
+            if (!$validator->isSldValid($data['transfer_sld'])) {
+                throw new \Clientlix\InformationException('Domain name :domain is invalid', [':domain' => $data['transfer_sld']]);
+            }
+
+            $tld = $this->tldFindOneByTld($data['transfer_tld']);
+            if (!$tld instanceof \Model_Tld || ($newPurchase && !\Clientlix\Site::shows($this->di, 'tld', $tld->id))) {
+                throw new \Clientlix\InformationException('TLD not found');
+            }
+            if (!$tld->active) {
+                throw new \Clientlix\InformationException('TLD is not active');
+            }
+            $data['transfer_tld'] = $tld->tld;
+
+            $domain = $data['transfer_sld'] . $tld->tld;
+            if (!$this->canBeTransferred($tld, $data['transfer_sld'])) {
+                throw new \Clientlix\InformationException(':domain cannot be transferred!', [':domain' => $domain]);
+            }
+
+            // Clientlix core patch: .uk transfers need a code after the cutover even for older TLD settings.
+            if ($this->transferCodeRequired($tld) && trim((string) ($data['transfer_code'] ?? '')) === '') {
+                throw new \Clientlix\InformationException('A transfer code (EPP/auth code) is required to transfer :domain', [':domain' => $domain]);
+            }
+
+            // Clientlix core patch: a transfer takes the TLD's shortest term, so a TLD sold only in longer terms (.gr: two years) can renew.
+            $data['period'] = max(1, $this->getTldPeriodsArray($tld)[0] ?? (int) ($tld->min_years ?? 1)) . 'Y';
+            $data['quantity'] = 1;
+            // Clientlix core patch: a transfer's own fields (the form sends transfer_fields; a stored order has domain_fields).
+            $data['domain_fields'] = $this->checkDomainFields($tld, $data['transfer_fields'] ?? $data['domain_fields'] ?? [], 'transfer');
+        }
+
+        if ($action == 'register') {
+            $required = [
+                'register_tld' => 'Domain registration tld parameter missing.',
+                'register_sld' => 'Domain registration sld parameter missing.',
+                'register_years' => 'Domain registration period is missing. Please check domain availability before proceeding.',
+            ];
+            $this->di['validator']->checkRequiredParamsForArray($required, $data);
+
+            if (!$validator->isSldValid($data['register_sld'])) {
+                throw new \Clientlix\InformationException('Domain name :domain is invalid', [':domain' => $data['register_sld']]);
+            }
+
+            $tld = $this->tldFindOneByTld($data['register_tld']);
+            if (!$tld instanceof \Model_Tld || ($newPurchase && !\Clientlix\Site::shows($this->di, 'tld', $tld->id))) {
+                throw new \Clientlix\InformationException('TLD not found');
+            }
+            if (!$tld->active) {
+                throw new \Clientlix\InformationException('TLD is not active');
+            }
+            $data['register_tld'] = $tld->tld;
+
+            $years = filter_var($data['register_years'], FILTER_VALIDATE_INT);
+            if ($years === false || $years < 1) {
+                throw new \Clientlix\InformationException('Domain registration period must be a positive integer');
+            }
+            // Clientlix core patch: a registration holds at most 10 years (the registries' ceiling, as in WHMCS).
+            if ($years > 10) {
+                throw new \Clientlix\InformationException(':tld can be registered for at most :years years', [':tld' => $tld->tld, ':years' => 10]);
+            }
+
+            $allowedPeriods = $this->getTldPeriodsArray($tld);
+            if ($allowedPeriods !== null) {
+                if (!in_array($years, $allowedPeriods, true)) {
+                    throw new \Clientlix\Exception(':tld can only be registered for :periods years', [':tld' => $tld->tld, ':periods' => implode(', ', $allowedPeriods)]);
+                }
+            } elseif ($years < ($tld->min_years ?? 1)) {
+                throw new \Clientlix\Exception(':tld can be registered for at least :years years', [':tld' => $tld->tld, ':years' => $tld->min_years]);
+            } elseif (empty($data['import']) && $years > (int) ($tld->min_years ?? 1) + 4) {
+                // Clientlix core patch: without a period list a TLD sells five years from its minimum; longer terms are listed
+                // per TLD, as some registries cap them (.co: 5 years). An existing domain (staff import) keeps its term.
+                throw new \Clientlix\Exception(':tld can only be registered for :periods years', [':tld' => $tld->tld, ':periods' => implode(', ', range((int) ($tld->min_years ?? 1), (int) ($tld->min_years ?? 1) + 4))]);
+            }
+
+            $domain = $data['register_sld'] . $tld->tld;
+            // Clientlix core patch: an existing domain (staff Add New Order "Already set up") is registered already.
+            if (empty($data['import']) && !$this->isDomainAvailable($tld, $data['register_sld'])) {
+                throw new \Clientlix\InformationException(':domain is already registered!', [':domain' => $domain]);
+            }
+
+            $data['period'] = $years . 'Y';
+            // Clientlix core patch: the details the TLD's registrar asks for (Registrar_AdapterAbstract::getDomainFields()).
+            $data['domain_fields'] = $this->checkDomainFields($tld, $data['domain_fields'] ?? []);
+        } elseif ($action !== 'transfer') {
+            unset($data['domain_fields']);
+        }
+        unset($data['transfer_fields']);
+    }
+
+    /** Clientlix: the order form fields the registrar of a TLD or domain declares (Registrar_AdapterAbstract::getDomainFields()). */
+    public function tldDomainFields(\Model_Tld|\Model_ServiceDomain $model, string $action = 'register'): array
+    {
+        $registrar = $model->tld_registrar_id ? $this->di['db']->load('TldRegistrar', $model->tld_registrar_id) : null;
+        if (!$registrar instanceof \Model_TldRegistrar) {
+            return [];
+        }
+        try {
+            $class = $this->registrarGetRegistrarAdapterClassName($registrar);
+        } catch (\Clientlix\InformationException) {
+            return []; // a removed registrar must not break the TLD lists
+        }
+
+        return $class::getDomainFields((string) $model->tld, $action);
+    }
+
+    /** The answers to the TLD's domain fields, checked: unknown names dropped, required ones present, choices from the list. */
+    public function checkDomainFields(\Model_Tld|\Model_ServiceDomain $tld, mixed $values, string $action = 'register'): array
+    {
+        $values = is_array($values) ? $values : [];
+        $checked = [];
+        foreach ($this->tldDomainFields($tld, $action) as $name => $field) {
+            $value = is_scalar($values[$name] ?? null) ? trim((string) $values[$name]) : '';
+            if ($value === '') {
+                if (($field['required'] ?? false) && $action === 'transfer') {
+                    throw new \Clientlix\InformationException(':field is required to transfer a :tld domain.', [':field' => $field['label'], ':tld' => $tld->tld]);
+                }
+                if ($field['required'] ?? false) {
+                    throw new \Clientlix\InformationException(':field is required to register a :tld domain.', [':field' => $field['label'], ':tld' => $tld->tld]);
+                }
+
+                continue;
+            }
+            if ((isset($field['options']) && !array_key_exists($value, $field['options'])) || mb_strlen($value) > 255) {
+                throw new \Clientlix\InformationException('Check the value of :field.', [':field' => $field['label']]);
+            }
+            $checked[$name] = $value;
+        }
+
+        return $checked;
+    }
+
+    public function generateOrderTitle(array $config): ?string
+    {
+        return match ($config['action']) {
+            'transfer' => $config['transfer_sld'] . $config['transfer_tld'],
+            'register' => $config['register_sld'] . $config['register_tld'],
+            default => null,
+        };
+    }
+
+    /**
+     * The nameservers of the server that hosts the hosting order this domain was ordered with (the same cart family,
+     * Cart\Service::resolveFamilyGroupId()), or null.
+     *
+     * @return array<string, string>|null
+     */
+    private function hostingNameservers(\Model_ClientOrder $order): ?array
+    {
+        if ((string) $order->group_id === '') {
+            return null;
+        }
+        $hosting = $this->di['dbal']->fetchAssociative(
+            'SELECT o.config, h.service_hosting_server_id FROM client_order o LEFT JOIN service_hosting h ON h.id = o.service_id'
+            . " WHERE o.group_id = ? AND o.client_id = ? AND o.service_type = 'hosting' AND o.id <> ? ORDER BY o.id LIMIT 1",
+            [(string) $order->group_id, (int) $order->client_id, (int) $order->id],
+        );
+        if ($hosting === false) {
+            return null;
+        }
+        $serverId = $hosting['service_hosting_server_id'];
+        $config = $serverId === null ? json_decode((string) $hosting['config'], true) : [];
+        if (empty($config['server_group_id'])) {
+            $serverId = (int) ($serverId ?? $config['server_id'] ?? 0);
+            $row = $serverId > 0 ? $this->di['dbal']->fetchAssociative('SELECT ns1, ns2, ns3, ns4, ns5 FROM service_hosting_server WHERE id = ?', [$serverId]) : false;
+        } else {
+            $ids = json_decode((string) $this->di['dbal']->fetchOne('SELECT servers FROM service_hosting_server_group WHERE id = ?', [(int) $config['server_group_id']]), true) ?? [];
+            $rows = $this->di['dbal']->fetchAllAssociative('SELECT ns1, ns2, ns3, ns4, ns5 FROM service_hosting_server WHERE id IN (?) ORDER BY id', [$ids], [\Doctrine\DBAL\ArrayParameterType::INTEGER]);
+            if ($rows === [] || count($rows) !== count($ids)) {
+                return null;
+            }
+            $row = array_shift($rows);
+            foreach ($rows as $member) {
+                foreach ($member as $key => $value) {
+                    if (strcasecmp(trim((string) $value), trim((string) $row[$key])) !== 0) {
+                        return null;
+                    }
+                }
+            }
+        }
+        if ($row === false || trim((string) $row['ns1']) === '') {
+            return null;
+        }
+
+        return ['nameserver_1' => (string) $row['ns1'], 'nameserver_2' => (string) $row['ns2'], 'nameserver_3' => (string) $row['ns3'], 'nameserver_4' => (string) $row['ns4'], 'nameserver_5' => (string) $row['ns5']];
+    }
+
+    /**
+     * Creates domain service object from order.
+     *
+     * @return \Model_ServiceDomain
+     */
+    public function action_create(\Model_ClientOrder $order)
+    {
+        $orderService = $this->di['mod_service']('order');
+        $c = $orderService->getConfig($order);
+
+        $this->validateOrderData($c, newPurchase: false);
+
+        [$sld, $tld] = $this->_getTuple($c);
+        // Clientlix core patch: the validated period keeps registrar duration aligned with renewal billing.
+        $years = (int) ($c['period'] ?? '1Y');
+
+        // @todo ?
+        $systemService = $this->di['mod_service']('system');
+        // Clientlix core patch: a domain ordered with hosting gets the hosting server's nameservers (as WHMCS), else the defaults.
+        $ns = $this->hostingNameservers($order) ?? $systemService->getNameservers();
+        if (empty($ns)) {
+            throw new \Clientlix\InformationException('Default domain nameservers are not configured');
+        }
+
+        $tldModel = $this->tldFindOneByTld($tld);
+
+        $model = $this->di['db']->dispense('ServiceDomain');
+        $model->client_id = $order->client_id;
+        $model->tld_registrar_id = $tldModel->tld_registrar_id;
+        $model->sld = $sld;
+        $model->tld = $tld;
+        $model->period = $years;
+        $model->transfer_code = $c['transfer_code'] ?? null;
+        $model->privacy = false;
+        $model->action = $c['action'];
+        $model->ns1 = (isset($c['ns1']) && !empty($c['ns1'])) ? $c['ns1'] : $ns['nameserver_1'];
+        $model->ns2 = (isset($c['ns2']) && !empty($c['ns1'])) ? $c['ns2'] : $ns['nameserver_2'];
+        $model->ns3 = (isset($c['ns3']) && !empty($c['ns1'])) ? $c['ns3'] : $ns['nameserver_3'];
+        $model->ns4 = (isset($c['ns4']) && !empty($c['ns1'])) ? $c['ns4'] : $ns['nameserver_4'];
+        // An order with its own nameservers keeps them: one placed before ns5 existed must not get the default fifth.
+        $model->ns5 = !empty($c['ns1']) ? ($c['ns5'] ?? null) : $ns['nameserver_5'];
+
+        $client = $this->di['db']->getExistingModelById('Client', $model->client_id, 'Client not found');
+
+        $model->contact_first_name = $client->first_name;
+        $model->contact_last_name = $client->last_name;
+        $model->contact_email = $client->email;
+        $model->contact_company = $client->company;
+        $model->contact_address1 = $client->address_1;
+        $model->contact_address2 = $client->address_2;
+        $model->contact_country = $client->country;
+        $model->contact_city = $client->city;
+        $model->contact_state = $client->state;
+        $model->contact_postcode = $client->postcode;
+        $model->contact_phone_cc = $client->phone_cc;
+        $model->contact_phone = $client->phone;
+
+        $model->created_at = date('Y-m-d H:i:s');
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $this->di['db']->store($model);
+
+        return $model;
+    }
+
+    /**
+     * Register or transfer domain on activation.
+     *
+     * @return \Model_ServiceDomain
+     */
+    public function action_activate(\Model_ClientOrder $order)
+    {
+        $orderService = $this->di['mod_service']('order');
+        $model = $orderService->getOrderService($order);
+        if (!$model instanceof \Model_ServiceDomain) {
+            throw new \Clientlix\Exception('Could not activate order. Service was not created');
+        }
+
+        // Clientlix core patch: a tracked transfer is not sent again by a second activation (DomainSync.php).
+        if (in_array($model->action, [DomainSync::PENDING, DomainSync::FAILED], true)) {
+            return $model;
+        }
+
+        // Clientlix core patch: an existing domain (staff Add New Order "Already set up") gets no registrar action. Its expiry
+        // is read from the registrar as the daily sync does (DomainSync.php); a registrar that cannot tell leaves start + period.
+        if (!empty($orderService->getConfig($order)['import'])) {
+            $model->action = null;
+            $model->expires_at = date('Y-m-d H:i:s', $orderService->periodEnd($model->period . 'Y', $orderService->startTime($order)));
+            $this->di['db']->store($model);
+            try {
+                $this->syncExpirationDate($model);
+            } catch (\Throwable $e) {
+                $orderService->saveStatusChange($order, 'The registrar did not return the domain expiry date: ' . $e->getMessage());
+            }
+
+            return $model;
+        }
+
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        // Clientlix core patch: the Email registrar asks staff in the domain's ticket (DomainTickets.php).
+        if (in_array($model->action, ['register', 'transfer'], true) && $this->requested($model, $adapter, $model->action, ['period' => $model->period, 'ns1' => $model->ns1, 'ns2' => $model->ns2, 'ns3' => $model->ns3, 'ns4' => $model->ns4, 'ns5' => $model->ns5])) {
+            $model->action = null;
+            $this->di['db']->store($model);
+
+            return $model;
+        }
+        // Clientlix core patch: rejected registrar requests must remain retryable.
+        if ($model->action == 'register' && $adapter->registerDomain($domain) === false) {
+            throw new \Registrar_Exception('The registrar did not accept the domain request.');
+        }
+
+        if ($model->action == 'transfer' && $adapter->transferDomain($domain) === false) {
+            throw new \Registrar_Exception('The registrar did not accept the domain request.');
+        }
+
+        // Clientlix core patch: with tracking on, an accepted transfer waits for the registrar's result (DomainSync.php).
+        if ($model->action == 'transfer' && $adapter instanceof \Registrar_TransferStatus && DomainSync::on($this->di, DomainSync::TRACK)) {
+            $model->action = DomainSync::PENDING;
+            $model->transfer_since = date('Y-m-d H:i:s');
+            $model->updated_at = date('Y-m-d H:i:s');
+            $this->di['db']->store($model);
+
+            return $model;
+        }
+
+        // reset action
+        $model->action = null;
+        $this->di['db']->store($model);
+
+        try {
+            $this->syncWhois($model, $order);
+        } catch (\Exception $e) {
+            error_log($e->getMessage());
+        }
+
+        return $model;
+    }
+
+    /**
+     * Clientlix core patch: a registry holds a domain at most 10 years ahead, so a term over 9 years renews as 9 years:
+     * the order, its billing settings and the registrar term (WHMCS imports bring 10-year terms too). True when changed.
+     */
+    public function capRenewalTerm(\Model_ClientOrder $order): bool
+    {
+        if (preg_match('/^(\d+)Y$/', (string) $order->period, $term) !== 1 || (int) $term[1] <= 9) {
+            return false;
+        }
+        $config = json_decode($order->config ?? '', true) ?? [];
+        $order->period = $config['period'] = '9Y';
+        $order->config = json_encode($config);
+        $this->di['db']->store($order);
+        $domain = $this->di['mod_service']('Order')->getOrderService($order);
+        if ($domain instanceof \Model_ServiceDomain) {
+            $domain->period = 9;
+            $this->di['db']->store($domain);
+        }
+
+        return true;
+    }
+
+    public function action_renew(\Model_ClientOrder $order): bool
+    {
+        $orderService = $this->di['mod_service']('order');
+        $model = $orderService->getOrderService($order);
+        if (!$model instanceof \Model_ServiceDomain) {
+            throw new \Clientlix\Exception('Order :id has no active service', [':id' => $order->id]);
+        }
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        if ($this->requested($model, $adapter, 'renew', ['period' => $model->period])) {
+            return true;
+        }
+        // Clientlix core patch: a lost renewal reply must not renew a domain twice on retry.
+        $expiry = null;
+        try {
+            $expiry = $this->formatRegistrarTimestamp($adapter->getDomainDetails($domain)->getExpirationTime());
+        } catch (\Exception $e) {
+            error_log($e->getMessage());
+        }
+        $metaOrder = $this->di['em']->getReference(\Clientlix\Mod\Order\Entity\Order::class, (int) $order->id);
+        $saved = $orderService->getOrderMetaRepository()
+            ->findOneByOrderIdAndName((int) $order->id, 'domain_renewal_expiry')?->getValue();
+        // The mark holds the order expiry of its renewal: a mark left by an earlier renewal is ignored.
+        [$previousExpiry, $forRenewal] = array_pad(explode('|', (string) $saved, 2), 2, null);
+        if ($forRenewal !== (string) $order->expires_at) {
+            $previousExpiry = null;
+        }
+        if ($previousExpiry && !$expiry) {
+            throw new \Registrar_Exception('Could not verify the previous domain renewal. Please try again later.');
+        }
+        if (!$previousExpiry && $expiry) {
+            $orderService->updateOrderMeta($metaOrder, ['domain_renewal_expiry' => $expiry . '|' . $order->expires_at]);
+        }
+        if ((!$previousExpiry || $expiry <= $previousExpiry) && $adapter->renewDomain($domain) === false) {
+            throw new \Registrar_Exception('The registrar did not accept the domain request.');
+        }
+        $orderService->updateOrderMeta($metaOrder, ['domain_renewal_expiry' => null]);
+
+        // Clientlix core patch: a failed WHOIS refresh must not retry a successful registrar renewal.
+        try {
+            $this->syncWhois($model, $order);
+        } catch (\Exception $e) {
+            error_log($e->getMessage());
+        }
+
+        return true;
+    }
+
+    /**
+     * @todo
+     */
+    public function action_suspend(\Model_ClientOrder $order): bool
+    {
+        return true;
+    }
+
+    /**
+     * @todo
+     */
+    public function action_unsuspend(\Model_ClientOrder $order): bool
+    {
+        return true;
+    }
+
+    public function action_cancel(\Model_ClientOrder $order): bool
+    {
+        $orderService = $this->di['mod_service']('order');
+        $model = $orderService->getOrderService($order);
+        if (!$model instanceof \Model_ServiceDomain) {
+            throw new \Clientlix\Exception('Order :id has no active service', [':id' => $order->id]);
+        }
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        if ($this->requested($model, $adapter, 'delete')) {
+            return true;
+        }
+        $adapter->deleteDomain($domain);
+
+        return true;
+    }
+
+    public function action_uncancel(\Model_ClientOrder $order): bool
+    {
+        // Clientlix core patch: the cancel asked the registrar to delete the domain, and activating again sends
+        // nothing (the register or transfer action is spent), so an uncancel showed a deleted domain as active.
+        throw new \Clientlix\InformationException('A cancelled domain was deleted at the registrar and cannot be brought back here. Order it again (register or transfer).');
+    }
+
+    public function action_delete(\Model_ClientOrder $order): void
+    {
+        $orderService = $this->di['mod_service']('order');
+        $service = $orderService->getOrderService($order);
+
+        if ($service instanceof \Model_ServiceDomain) {
+            // cancel if not canceled
+            if ($order->status != \Model_ClientOrder::STATUS_CANCELED) {
+                $this->action_cancel($order);
+            }
+            $this->di['db']->trash($service);
+        }
+    }
+
+    protected function syncWhois(\Model_ServiceDomain $model, \Model_ClientOrder $order)
+    {
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+
+        // update whois
+        $domain->setNs1(null)->setNs2(null)->setNs3(null)->setNs4(null)->setNs5(null);
+        $whois = $adapter->getDomainDetails($domain);
+
+        $locked = $whois->getLocked();
+        if ($locked !== null) {
+            $model->locked = $locked;
+        }
+
+        $privacy = $whois->getPrivacyEnabled();
+        if ($privacy !== null) {
+            $model->privacy = $privacy;
+        }
+
+        // Clientlix core patch: registrar nameservers can differ after registration setup fails.
+        $nameservers = [$whois->getNs1(), $whois->getNs2(), $whois->getNs3(), $whois->getNs4(), $whois->getNs5()];
+        if (array_filter($nameservers)) {
+            foreach ($nameservers as $index => $nameserver) {
+                $model->{'ns' . ($index + 1)} = $nameserver ?? '';
+            }
+        }
+
+        // sync whois
+        $contact = $whois->getContactRegistrar();
+
+        $model->contact_first_name = $contact->getFirstName();
+        $model->contact_last_name = $contact->getLastName();
+        $model->contact_email = $contact->getEmail();
+        $model->contact_company = $contact->getCompany();
+        $model->contact_address1 = $contact->getAddress1();
+        $model->contact_address2 = $contact->getAddress2();
+        $model->contact_country = $contact->getCountry();
+        $model->contact_city = $contact->getCity();
+        $model->contact_state = $contact->getState();
+        $model->contact_postcode = $contact->getZip();
+        $model->contact_phone_cc = $contact->getTelCc();
+        $model->contact_phone = $contact->getTel();
+
+        $model->details = serialize($whois);
+        $model->expires_at = $this->formatRegistrarTimestamp($whois->getExpirationTime());
+        // Clientlix core patch: keep the stored registration date when the registrar returns none (Enom).
+        if ($whois->getRegistrationTime()) {
+            $model->registered_at = $this->formatRegistrarTimestamp($whois->getRegistrationTime());
+        }
+        $model->synced_at = date('Y-m-d H:i:s');
+        // Clientlix core patch: a sync that works clears the daily sync's last error (DomainSync.php).
+        $model->sync_error = null;
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $this->di['db']->store($model);
+    }
+
+    /**
+     * Clientlix core patch: where a tracked transfer stands (DomainSync.php); null when the registrar cannot tell.
+     *
+     * @return array{status: string, message: string}|null
+     */
+    public function transferStatus(\Model_ServiceDomain $model): ?array
+    {
+        [$domain, $adapter] = $this->_getD($model);
+
+        return $adapter instanceof \Registrar_TransferStatus ? $adapter->getTransferStatus($domain) : null;
+    }
+
+    /** Clientlix core patch: sends a failed or stuck transfer again (DomainSync::retryTransfer()). */
+    public function transferAgain(\Model_ServiceDomain $model): void
+    {
+        [$domain, $adapter] = $this->_getD($model);
+        if ($adapter->transferDomain($domain) === false) {
+            throw new \Registrar_Exception('The registrar did not accept the domain request.');
+        }
+    }
+
+    public function synchronizeDomain(\Model_ServiceDomain $model): void
+    {
+        $order = $this->di['mod_service']('order')->getServiceOrder($model);
+        if (!$order instanceof \Model_ClientOrder) {
+            throw new \Clientlix\Exception('Domain order not found');
+        }
+
+        $this->syncWhois($model, $order);
+    }
+
+    public function updateNameservers(\Model_ServiceDomain $model, $data): bool
+    {
+        if (!isset($data['ns1'])) {
+            throw new \Clientlix\InformationException('Nameserver 1 is required');
+        }
+        if (!isset($data['ns2'])) {
+            throw new \Clientlix\InformationException('Nameserver 2 is required');
+        }
+        // Clientlix core patch: blank fields do not count (registrars drop them): at least two nameservers, in any of the five fields;
+        // a host's ASCII form (an IDN one converted) has a letter or digit, so blank-looking characters do not count either.
+        if (count(array_filter([$data['ns1'], $data['ns2'], $data['ns3'] ?? null, $data['ns4'] ?? null, $data['ns5'] ?? null], fn ($ns): bool => ($ns = trim((string) $ns)) !== '' && preg_match('/[a-z0-9]/i', (string) idn_to_ascii($ns, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46)) === 1)) < 2) {
+            throw new \Clientlix\InformationException('At least two name servers are required.');
+        }
+
+        $ns1 = $data['ns1'];
+        $ns2 = $data['ns2'];
+        $ns3 = $data['ns3'] ?? null;
+        $ns4 = $data['ns4'] ?? null;
+        $ns5 = $data['ns5'] ?? null;
+
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        $domain->setNs1($ns1);
+        $domain->setNs2($ns2);
+        $domain->setNs3($ns3);
+        $domain->setNs4($ns4);
+        $domain->setNs5($ns5);
+        if ($this->requested($model, $adapter, 'nameservers', ['ns1' => $ns1, 'ns2' => $ns2, 'ns3' => $ns3, 'ns4' => $ns4, 'ns5' => $ns5])) {
+            return true;
+        }
+        $adapter->modifyNs($domain);
+
+        $model->ns1 = $ns1;
+        $model->ns2 = $ns2;
+        $model->ns3 = $ns3;
+        $model->ns4 = $ns4;
+        $model->ns5 = $ns5;
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $id = $this->di['db']->store($model);
+
+        $this->di['logger']->info('Updated domain #%s nameservers', $id);
+
+        return true;
+    }
+
+    public function updateContacts(\Model_ServiceDomain $model, $data): bool
+    {
+        $required = [
+            'contact' => 'Required field contact is missing',
+        ];
+        $this->di['validator']->checkRequiredParamsForArray($required, $data);
+
+        $contact = $data['contact'];
+
+        $required = [
+            'first_name' => 'Required field first_name is missing',
+            'last_name' => 'Required field last_name is missing',
+            'email' => 'Required field email is missing',
+            'address1' => 'Required field address1 is missing',
+            'country' => 'Required field country is missing',
+            'city' => 'Required field city is missing',
+            'state' => 'Required field state is missing',
+            'postcode' => 'Required field postcode is missing',
+            'phone_cc' => 'Required field phone_cc is missing',
+            'phone' => 'Required field phone is missing',
+        ];
+        $this->di['validator']->checkRequiredParamsForArray($required, $contact);
+
+        $model->contact_first_name = $contact['first_name'];
+        $model->contact_last_name = $contact['last_name'];
+        $model->contact_email = $contact['email'];
+        // Clientlix core patch: company and address2 are optional, so leaving them out no longer logs a PHP warning.
+        $model->contact_company = $contact['company'] ?? null;
+        $model->contact_address1 = $contact['address1'];
+        $model->contact_address2 = $contact['address2'] ?? null;
+        $model->contact_country = $contact['country'];
+        $model->contact_city = $contact['city'];
+        $model->contact_state = $contact['state'];
+        $model->contact_postcode = $contact['postcode'];
+        $model->contact_phone_cc = $contact['phone_cc'];
+        $model->contact_phone = $contact['phone'];
+
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        $values = [];
+        foreach (['first_name', 'last_name', 'email', 'company', 'address1', 'address2', 'country', 'city', 'state', 'postcode', 'phone_cc', 'phone'] as $field) {
+            $values['contact_' . $field] = $model->{'contact_' . $field};
+        }
+        if ($this->requested($model, $adapter, 'contacts', $values)) {
+            return true;
+        }
+        $adapter->modifyContact($domain);
+
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $id = $this->di['db']->store($model);
+
+        $this->di['logger']->info('Updated domain #%s WHOIS details', $id);
+
+        return true;
+    }
+
+    /** @return string|array{code: string, emailed: bool} */
+    public function getTransferCode(\Model_ServiceDomain $model, bool $details = false)
+    {
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        if ($this->requested($model, $adapter, 'transfer_code')) {
+            return $details ? ['code' => '', 'emailed' => false] : '';
+        }
+
+        $code = $adapter->getEpp($domain);
+        // Clientlix core patch: show the same support message when a registrar returns no transfer code.
+        if ($code === '') {
+            throw new \Registrar_Exception('The transfer code could not be retrieved automatically. Please contact support to receive it.');
+        }
+
+        $emailed = $code === \Registrar_AdapterAbstract::EPP_EMAILED;
+        if ($details) {
+            return ['code' => $emailed ? '' : $code, 'emailed' => $emailed];
+        }
+
+        return $emailed ? __trans('The registrar has emailed the transfer code to the domain contact.') : $code;
+    }
+
+    public function lock(\Model_ServiceDomain $model): bool
+    {
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        if ($this->requested($model, $adapter, 'lock', ['locked' => true])) {
+            return true;
+        }
+        $epp = $adapter->lock($domain);
+
+        $model->locked = true;
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $id = $this->di['db']->store($model);
+
+        $this->di['logger']->info('Locking domain #%s', $id);
+
+        return true;
+    }
+
+    public function unlock(\Model_ServiceDomain $model): bool
+    {
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        if ($this->requested($model, $adapter, 'lock', ['locked' => false])) {
+            return true;
+        }
+        $epp = $adapter->unlock($domain);
+
+        $model->locked = false;
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $id = $this->di['db']->store($model);
+
+        $this->di['logger']->info('Unlocking domain #%s', $id);
+
+        return true;
+    }
+
+    public function enablePrivacyProtection(\Model_ServiceDomain $model): bool
+    {
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        if ($this->requested($model, $adapter, 'privacy', ['privacy' => true])) {
+            return true;
+        }
+        $adapter->enablePrivacyProtection($domain);
+
+        $model->privacy = true;
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $id = $this->di['db']->store($model);
+
+        $this->di['logger']->info('Enabled privacy protection of #%s domain', $id);
+
+        return true;
+    }
+
+    public function disablePrivacyProtection(\Model_ServiceDomain $model): bool
+    {
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+        if ($this->requested($model, $adapter, 'privacy', ['privacy' => false])) {
+            return true;
+        }
+        $adapter->disablePrivacyProtection($domain);
+
+        $model->privacy = false;
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $id = $this->di['db']->store($model);
+
+        $this->di['logger']->info('Disabled privacy protection of #%s domain', $id);
+
+        return true;
+    }
+
+    /**
+     * Clientlix core patch: the Email registrar asks staff in the domain's one support ticket instead of
+     * sending mail (DomainTickets.php); true when it did, and the stored values wait until staff mark it done.
+     */
+    private function requested(\Model_ServiceDomain $model, object $adapter, string $action, array $values = []): bool
+    {
+        if (!$adapter instanceof \Registrar_Adapter_Email) {
+            return false;
+        }
+        DomainTickets::request($this->di, $model, $action, $values);
+
+        return true;
+    }
+
+    /** Clientlix core patch: staff mark the Email registrar's requests done from the admin domain page (DomainTickets.php). */
+    public function requestsDone(\Model_ServiceDomain $model, \Model_Admin $admin, array $data): bool
+    {
+        $text = static fn (string $key): ?string => is_string($data[$key] ?? null) ? $data[$key] : null;
+        DomainTickets::done($this->di, $model, $admin, $text('transfer_code'), $text('expires_at'));
+
+        return true;
+    }
+
+    public function canBeTransferred(\Model_Tld $model, $sld)
+    {
+        if (empty($sld)) {
+            throw new \Clientlix\InformationException('Domain name is invalid');
+        }
+
+        if (!$model->allow_transfer) {
+            throw new \Clientlix\InformationException('Domain cannot be transferred', null, 403);
+        }
+
+        // @adapterAction
+        $domain = new \Registrar_Domain();
+        $domain->setTld($model->tld);
+        $domain->setSld($sld);
+
+        $tldRegistrar = $this->di['db']->getExistingModelById('TldRegistrar', $model->tld_registrar_id, 'Registrar not found');
+        $this->registrarValidateConfiguration($tldRegistrar);
+        $adapter = $this->registrarGetRegistrarAdapter($tldRegistrar);
+
+        return $adapter->isDomaincanBeTransferred($domain);
+    }
+
+    public function isDomainAvailable(\Model_Tld $model, $sld)
+    {
+        if (empty($sld)) {
+            throw new \Clientlix\InformationException('Domain name is invalid');
+        }
+
+        $validator = $this->di['validator'];
+        if (!$validator->isSldValid($sld)) {
+            throw new \Clientlix\InformationException('Domain name :domain is invalid', [':domain' => $sld]);
+        }
+
+        if (!$model->allow_register) {
+            throw new \Clientlix\InformationException('Domain cannot be registered', null, 403);
+        }
+
+        // @adapterAction
+        $domain = new \Registrar_Domain();
+        $domain->setTld($model->tld);
+        $domain->setSld($sld);
+
+        $tldRegistrar = $this->di['db']->getExistingModelById('TldRegistrar', $model->tld_registrar_id, 'Registrar not found');
+        $this->registrarValidateConfiguration($tldRegistrar);
+        $adapter = $this->registrarGetRegistrarAdapter($tldRegistrar);
+
+        return $adapter->isDomainAvailable($domain);
+    }
+
+    public function syncExpirationDate(\Model_ServiceDomain $model): void
+    {
+        // @adapterAction
+        [$domain, $adapter] = $this->_getD($model);
+
+        $whois = $adapter->getDomainDetails($domain);
+
+        $expiresAt = $this->formatRegistrarTimestamp($whois->getExpirationTime());
+        if ($expiresAt !== null) {
+            $model->expires_at = $expiresAt;
+        }
+        // Clientlix core patch: an expiry sync that works clears the daily sync's last error (DomainSync.php).
+        $model->sync_error = null;
+
+        $this->di['db']->store($model);
+    }
+
+    public function toApiArray(\Model_ServiceDomain $model, $deep = false, $identity = null): array
+    {
+        $data = [
+            'domain' => $model->sld . $model->tld,
+            'sld' => $model->sld,
+            'tld' => $model->tld,
+            'ns1' => $model->ns1,
+            'ns2' => $model->ns2,
+            'ns3' => $model->ns3,
+            'ns4' => $model->ns4,
+            'ns5' => $model->ns5,
+            'period' => $model->period,
+            'privacy' => $model->privacy,
+            // Clientlix core patch (CF-240): with the company contact on, the client's Contact tab says the form is the owner (registrant) contact.
+            'company_contact' => (string) $this->di['mod_service']('system')->getParamValue(self::USE_CLIENT_DETAILS, '1') === '0',
+            'locked' => $model->locked,
+            'registered_at' => $model->registered_at,
+            'expires_at' => $model->expires_at,
+            'synced_at' => $model->synced_at,
+            // Clientlix core patch: a tracked transfer (DomainSync.php): null, pending or failed.
+            'transfer_status' => match ($model->action) {
+                DomainSync::PENDING => 'pending',
+                DomainSync::FAILED => 'failed',
+                default => null,
+            },
+            'contact' => [
+                'first_name' => $model->contact_first_name,
+                'last_name' => $model->contact_last_name,
+                'email' => $model->contact_email,
+                'company' => $model->contact_company,
+                'address1' => $model->contact_address1,
+                'address2' => $model->contact_address2,
+                'country' => $model->contact_country,
+                'city' => $model->contact_city,
+                'state' => $model->contact_state,
+                'postcode' => $model->contact_postcode,
+                'phone_cc' => $model->contact_phone_cc,
+                'phone' => $model->contact_phone,
+            ],
+        ];
+
+        // Clientlix core patch: the Email registrar's requests waiting for staff, and the transfer code staff gave (DomainTickets.php).
+        $tldRegistrar = $this->di['db']->load('TldRegistrar', $model->tld_registrar_id);
+        $data['ticket_mode'] = $tldRegistrar instanceof \Model_TldRegistrar && $tldRegistrar->registrar === 'Email';
+        if ($data['ticket_mode']) {
+            $data['requests'] = DomainTickets::pending($this->di, $model);
+            $data['transfer_code'] = $model->transfer_code;
+        }
+        // Clientlix core patch: the actions the registrar cannot do, shown as disabled buttons (getUnsupportedActions).
+        $data['unsupported_actions'] = [];
+        if ($tldRegistrar instanceof \Model_TldRegistrar) {
+            try {
+                $data['unsupported_actions'] = $this->registrarGetRegistrarAdapterClassName($tldRegistrar)::getUnsupportedActions();
+            } catch (\Clientlix\InformationException) {
+                // The registrar's module is off: its actions fail on their own, the page must still open.
+            }
+        }
+
+        if ($identity instanceof \Model_Admin) {
+            $data['transfer_code'] = $model->transfer_code;
+            // Clientlix core patch: the daily sync's last error for this domain (DomainSync.php).
+            $data['sync_error'] = $model->sync_error;
+
+            $data['registrar'] = $tldRegistrar instanceof \Model_TldRegistrar ? $tldRegistrar->name : null;
+            // Clientlix core patch (CF-241): the Registrar select of the admin domain page (staff with manage_domains, not only manage_registrars).
+            $data['registrar_id'] = $tldRegistrar instanceof \Model_TldRegistrar ? (int) $tldRegistrar->id : null;
+            $data['registrars'] = $this->registrarGetPairs();
+            $data['domain_fields'] = $this->tldDomainFields($model);
+            $data['transfer_fields'] = $this->tldDomainFields($model, 'transfer');
+        }
+
+        return $data;
+    }
+
+    private function _getTuple($data): array
+    {
+        $action = $data['action'];
+        [$sld, $tld] = [null, null];
+
+        if ($action == 'owndomain') {
+            $sld = $data['owndomain_sld'];
+            $tld = str_contains((string) $data['domain']['owndomain_tld'], '.') ? $data['domain']['owndomain_tld'] : '.' . $data['domain']['owndomain_tld'];
+        }
+
+        if ($action == 'transfer') {
+            $sld = $data['transfer_sld'];
+            $tld = $data['transfer_tld'];
+        }
+
+        if ($action == 'register') {
+            $sld = $data['register_sld'];
+            $tld = $data['register_tld'];
+        }
+
+        return [$sld, $tld];
+    }
+
+    protected function _getD(\Model_ServiceDomain $model): array
+    {
+        $orderService = $this->di['mod_service']('order');
+        $order = $orderService->getServiceOrder($model);
+
+        $tldRegistrar = $this->di['db']->load('TldRegistrar', $model->tld_registrar_id);
+
+        if ($order instanceof \Model_ClientOrder) {
+            $adapter = $this->registrarGetRegistrarAdapter($tldRegistrar, $order);
+        } else {
+            $adapter = $this->registrarGetRegistrarAdapter($tldRegistrar);
+        }
+
+        $d = new \Registrar_Domain();
+        if ($order instanceof \Model_ClientOrder) {
+            $d->setFields($orderService->getConfig($order)['domain_fields'] ?? []);
+        }
+
+        $d->setLocked($model->locked);
+        $d->setNs1($model->ns1);
+        $d->setNs2($model->ns2);
+        $d->setNs3($model->ns3);
+        $d->setNs4($model->ns4);
+        $d->setNs5($model->ns5);
+
+        // merge info with current profile
+        $client = $this->di['db']->load('Client', $model->client_id)
+            ?? throw new \Clientlix\Exception('Client not found');
+
+        // Either side can be null, so coalesce to '' for the registrar adapters.
+        $email = (string) (empty($model->contact_email) ? $client->email : $model->contact_email);
+        $first_name = (string) (empty($model->contact_first_name) ? $client->first_name : $model->contact_first_name);
+        $last_name = (string) (empty($model->contact_last_name) ? $client->last_name : $model->contact_last_name);
+        $city = (string) (empty($model->contact_city) ? $client->city : $model->contact_city);
+        $zip = (string) (empty($model->contact_postcode) ? $client->postcode : $model->contact_postcode);
+        $country = (string) (empty($model->contact_country) ? $client->country : $model->contact_country);
+        $state = (string) (empty($model->contact_state) ? $client->state : $model->contact_state);
+        $phone = (string) (empty($model->contact_phone) ? $client->phone : $model->contact_phone);
+        $phone_cc = (string) (empty($model->contact_phone_cc) ? $client->phone_cc : $model->contact_phone_cc);
+        $company = (string) (empty($model->contact_company) ? $client->company : $model->contact_company);
+        $address1 = (string) (empty($model->contact_address1) ? $client->address_1 : $model->contact_address1);
+        $address2 = (string) (empty($model->contact_address2) ? $client->address_2 : $model->contact_address2);
+        $birthday = !empty($client->birthday) ? $client->birthday : '';
+        $company_number = !empty($client->company_number) ? $client->company_number : '';
+        $document_nr = (string) ($this->di['mod_service']('client')->resolveDocumentNumber($client) ?? '');
+
+        $contact = new \Registrar_Domain_Contact();
+        $contact
+            ->setEmail($email)
+            ->setUsername($email)
+            ->setPassword($this->di['tools']->generatePassword(10))
+            ->setFirstname($first_name)
+            ->setLastname($last_name)
+            ->setCity($city)
+            ->setZip($zip)
+            ->setCountry($country)
+            ->setState($state)
+            ->setTel($phone)
+            ->setTelCC($phone_cc)
+            ->setCompany($company)
+            ->setCompanyNumber($company_number)
+            ->setAddress1($address1)
+            ->setAddress2($address2)
+            ->setFax($phone)
+            ->setFaxCC($phone_cc)
+            ->setBirthday($birthday)
+            ->setDocumentNr($document_nr);
+
+        // Clientlix core patch (CF-240): with "Use the client's details" off, admin, tech and billing are the default contact (as WHMCS).
+        $roles = $this->defaultContact() ?? $contact;
+        $d->setContactRegistrar($contact);
+        $d->setContactAdmin($roles);
+        $d->setContactTech($roles);
+        $d->setContactBilling($roles);
+
+        $d->setTld($model->tld);
+        $d->setSld($model->sld);
+        $d->setRegistrationPeriod($model->period);
+        $d->setEpp($model->transfer_code);
+
+        if ($model->expires_at) {
+            $d->setExpirationTime(strtotime($model->expires_at));
+        }
+
+        return [$d, $adapter];
+    }
+
+    /**
+     * Clientlix core patch: the scheduled TLD price sync runs after the billing tasks (PriceSync::runIfDue()).
+     */
+    public static function onAfterAdminCronRun(\Clientlix\Event $event): void
+    {
+        $di = $event->getDi();
+        try {
+            PriceSync::runIfDue($di);
+        } catch (\Throwable $e) {
+            $di['logger']->error('The TLD price sync failed: %s', $e->getMessage());
+        }
+        // Clientlix core patch: the daily domain sync and the transfer check (DomainSync.php).
+        try {
+            DomainSync::runIfDue($di);
+        } catch (\Throwable $e) {
+            $di['logger']->error('The domain sync failed: %s', $e->getMessage());
+        }
+    }
+
+    public static function onBeforeAdminCronRun(\Clientlix\Event $event): bool
+    {
+        try {
+            $di = $event->getDi();
+            // Clientlix core patch: the daily sync runs after the billing tasks instead (onAfterAdminCronRun()).
+            if (!DomainSync::on($di, DomainSync::DAILY)) {
+                $di['mod_service']('servicedomain')->batchSyncExpirationDates();
+            }
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
+        }
+
+        return true;
+    }
+
+    public function batchSyncExpirationDates(): bool
+    {
+        // Clientlix core patch: with the daily sync on, one batch of it runs instead (DomainSync.php).
+        if (DomainSync::on($this->di, DomainSync::DAILY)) {
+            DomainSync::batch($this->di, 45);
+
+            return true;
+        }
+
+        $key = 'servicedomain_last_sync';
+
+        $ss = $this->di['mod_service']('system');
+        $last_time = $ss->getParamValue($key);
+        if ($last_time && (time() - strtotime((string) $last_time)) < 86400 * 30) {
+            return false;
+        }
+
+        $list = $this->di['db']->find('ServiceDomain');
+
+        $hadProgrammingError = false;
+        foreach ($list as $domain) {
+            try {
+                $this->syncExpirationDate($domain);
+            } catch (\Throwable $e) {
+                $this->di['logger']->error(sprintf('Domain #%s synchronization failed: %s', $domain->id, $e->getMessage()));
+                // Clientlix core patch (0.8.9 port): programming failures keep the batch eligible for retry.
+                if ($e instanceof \Error) {
+                    $hadProgrammingError = true;
+                }
+            }
+        }
+
+        if (!$hadProgrammingError) {
+            $ss->setParamValue($key, date('Y-m-d H:i:s'));
+        }
+
+        $this->di['logger']->info('Executed action to synchronize domain expiration dates with registrar');
+
+        return true;
+    }
+
+    public function tldCreate($data)
+    {
+        $data = $this->validateTldConfiguration($data);
+        $normalizedTld = $this->normalizeTld($data['tld']);
+        $registrar = $this->di['db']->getExistingModelById('TldRegistrar', $data['tld_registrar_id'], 'Registrar not found');
+        $this->registrarValidateConfiguration($registrar);
+
+        $model = $this->di['db']->dispense('Tld');
+        $model->tld = $normalizedTld;
+        $model->tld_registrar_id = $data['tld_registrar_id'];
+        $model->price_registration = $data['price_registration'];
+        $model->price_renew = $data['price_renew'];
+        $model->price_transfer = $data['price_transfer'];
+        $model->min_years = isset($data['min_years']) ? (int) $data['min_years'] : 1;
+        $model->periods = array_key_exists('periods', $data) ? $data['periods'] : null;
+        $model->allow_register = isset($data['allow_register']) ? (bool) $data['allow_register'] : true;
+        $model->allow_transfer = isset($data['allow_transfer']) ? (bool) $data['allow_transfer'] : true;
+        $model->require_transfer_code = isset($data['require_transfer_code']) && (bool) $data['require_transfer_code'];
+        $model->active = isset($data['active']) ? (bool) $data['active'] : true;
+        // Clientlix core patch: "Keep my price" (the TLD price import and sync leave it alone: PriceSync.php).
+        $model->price_locked = !empty($data['price_locked']);
+        $model->updated_at = date('Y-m-d H:i:s');
+        $model->created_at = date('Y-m-d H:i:s');
+
+        $id = $this->di['db']->store($model);
+
+        $this->di['logger']->info('Created new top level domain %s', $model->tld);
+
+        return $id;
+    }
+
+    public function tldUpdate(\Model_Tld $model, $data): bool
+    {
+        $data = $this->validateTldConfiguration($data);
+        $model->tld = $this->normalizeTld($model->tld);
+
+        if (array_key_exists('tld_registrar_id', $data)) {
+            $registrar = $this->di['db']->getExistingModelById('TldRegistrar', $data['tld_registrar_id'], 'Registrar not found');
+            $this->registrarValidateConfiguration($registrar);
+        }
+
+        $model->tld_registrar_id = $data['tld_registrar_id'] ?? $model->tld_registrar_id;
+        $model->price_registration = $data['price_registration'] ?? $model->price_registration;
+        $model->price_renew = $data['price_renew'] ?? $model->price_renew;
+        $model->price_transfer = $data['price_transfer'] ?? $model->price_transfer;
+        $model->min_years = $data['min_years'] ?? $model->min_years;
+        $model->periods = array_key_exists('periods', $data) ? $data['periods'] : $model->periods;
+        $model->allow_register = $data['allow_register'] ?? $model->allow_register;
+        $model->allow_transfer = $data['allow_transfer'] ?? $model->allow_transfer;
+        $model->require_transfer_code = array_key_exists('require_transfer_code', $data) ? (bool) $data['require_transfer_code'] : $model->require_transfer_code;
+        $model->active = $data['active'] ?? $model->active;
+        // Clientlix core patch: "Keep my price" (PriceSync.php).
+        if (array_key_exists('price_locked', $data)) {
+            $model->price_locked = (bool) $data['price_locked'];
+        }
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $this->di['db']->store($model);
+
+        $this->di['logger']->info('Updated top level domain %s', $model->tld);
+
+        return true;
+    }
+
+    private function validateTldConfiguration(array $data): array
+    {
+        foreach (['price_registration', 'price_renew', 'price_transfer'] as $field) {
+            if (!array_key_exists($field, $data)) {
+                continue;
+            }
+
+            if (!is_numeric($data[$field])) {
+                throw new \Clientlix\InformationException('Domain price must be a non-negative number');
+            }
+
+            $price = (float) $data[$field];
+            if (!is_finite($price) || $price < 0) {
+                throw new \Clientlix\InformationException('Domain price must be a non-negative number');
+            }
+            $data[$field] = $price;
+        }
+
+        if (array_key_exists('min_years', $data)) {
+            $minimumYears = filter_var($data['min_years'], FILTER_VALIDATE_INT);
+            if ($minimumYears === false || $minimumYears < 1) {
+                throw new \Clientlix\InformationException('Minimum registration period must be a positive integer');
+            }
+            $data['min_years'] = $minimumYears;
+        }
+
+        if (array_key_exists('periods', $data)) {
+            $data['periods'] = $this->normalizePeriods($data['periods']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Normalize a raw comma-separated "periods" string into a sorted, deduplicated
+     * comma-separated string of positive integers, or null when empty.
+     */
+    private function normalizePeriods(?string $periods): ?string
+    {
+        if ($periods === null || trim($periods) === '') {
+            return null;
+        }
+
+        $years = array_filter(array_map(trim(...), explode(',', $periods)), fn ($year): bool => $year !== '');
+
+        $normalized = [];
+        foreach ($years as $year) {
+            $value = filter_var($year, FILTER_VALIDATE_INT);
+            if ($value === false || $value < 1) {
+                throw new \Clientlix\InformationException('Registration periods must be a comma-separated list of positive integers');
+            }
+            $normalized[] = $value;
+        }
+
+        if ($normalized === []) {
+            return null;
+        }
+
+        $normalized = array_unique($normalized);
+        sort($normalized);
+
+        return implode(',', $normalized);
+    }
+
+    /**
+     * The allowed registration periods (in years), sorted ascending, or null when
+     * this TLD has no explicit period list and any period from min_years upwards
+     * is allowed.
+     *
+     * @return int[]|null
+     */
+    private function getTldPeriodsArray(\Model_Tld $tld): ?array
+    {
+        if (empty($tld->periods) || trim((string) $tld->periods) === '') {
+            return null;
+        }
+
+        $years = array_unique(array_map(intval(...), explode(',', (string) $tld->periods)));
+        sort($years);
+
+        return $years;
+    }
+
+    public function tldGetSearchQuery($data): array
+    {
+        $query = 'SELECT * FROM tld';
+
+        $hide_inactive = (bool) ($data['hide_inactive'] ?? false);
+        $allow_register = $data['allow_register'] ?? null;
+        $allow_transfer = $data['allow_transfer'] ?? null;
+
+        $where = [];
+        $bindings = [];
+
+        if ($hide_inactive) {
+            $where[] = 'active = 1';
+        }
+
+        if ($allow_register !== null) {
+            $where[] = 'allow_register = 1';
+        }
+
+        if ($allow_transfer !== null) {
+            $where[] = 'allow_transfer = 1';
+        }
+
+        // Clientlix core patch: the TLD list's search box.
+        $search = trim((string) ($data['search'] ?? ''));
+        if ($search !== '') {
+            $where[] = 'tld LIKE :search';
+            $bindings[':search'] = '%' . addcslashes(ltrim($search, '.'), '%_\\') . '%';
+        }
+
+        if (!empty($where)) {
+            $query = $query . ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $query .= ' ORDER BY id ASC';
+
+        return [$query, $bindings];
+    }
+
+    public function tldFindAllActive()
+    {
+        return $this->di['db']->find('Tld', 'active = 1 ORDER by id ASC');
+    }
+
+    /**
+     * Clientlix core patch (CF-139): the TLDs staff pin for the domain search (WHMCS Spotlight TLDs), in
+     * their order; one taken off sale since drops out.
+     *
+     * @return list<string>
+     */
+    public function pinnedTlds(): array
+    {
+        $saved = json_decode((string) $this->di['mod_service']('system')->getParamValue(self::PINNED_TLDS, '[]'), true);
+        $onSale = $this->di['db']->getAssoc('SELECT id, tld FROM tld WHERE active = 1 AND allow_register = 1');
+
+        $visible = \Clientlix\Site::visible($this->di, 'tld');
+        if ($visible !== null) {
+            $onSale = array_intersect_key($onSale, array_flip($visible));
+        }
+
+        return array_slice(array_values(array_intersect(is_array($saved) ? $saved : [], $onSale)), 0, self::PINNED_MAX);
+    }
+
+    /** Clientlix core patch (CF-139): saves the pinned TLDs, up to 8 TLDs on sale (a list, or names separated by spaces or commas). */
+    public function pinnedTldsUpdate(mixed $tlds): bool
+    {
+        $tlds = is_array($tlds) ? $tlds : preg_split('/[\s,]+/', (string) $tlds, -1, PREG_SPLIT_NO_EMPTY);
+        $names = [];
+        foreach ($tlds as $name) {
+            $tld = is_string($name) ? $this->tldFindOneByTld($name) : null;
+            if (!$tld instanceof \Model_Tld) {
+                throw new \Clientlix\InformationException('TLD not found');
+            }
+            if (!$tld->active || !$tld->allow_register) {
+                throw new \Clientlix\InformationException('Domain cannot be registered');
+            }
+            $names[$tld->tld] = $tld->tld;
+        }
+        if (count($names) > self::PINNED_MAX) {
+            throw new \Clientlix\InformationException('Pin up to :count TLDs.', [':count' => self::PINNED_MAX]);
+        }
+        $this->di['mod_service']('system')->setParamValue(self::PINNED_TLDS, json_encode(array_values($names)));
+        $this->di['logger']->info('Updated the pinned TLDs');
+
+        return true;
+    }
+
+    /**
+     * Clientlix core patch (CF-240): saves "Use the client's details" and the default contact for the admin, tech and billing
+     * contacts (WHMCS Default Contact Details). Off needs the details registrars require.
+     */
+    public function defaultContactUpdate(array $data): bool
+    {
+        $useClient = \Clientlix\Tools::normalizeBoolean($data['use_client_details'] ?? true, true);
+        $contact = [];
+        foreach (self::DEFAULT_CONTACT_FIELDS as $field) {
+            $contact[$field] = is_scalar($data[$field] ?? null) ? trim((string) $data[$field]) : '';
+        }
+        if (!$useClient) {
+            $required = ['first_name' => __trans('First Name'), 'last_name' => __trans('Last Name'), 'email' => __trans('Email'), 'address1' => __trans('Address Line 1'),
+                'city' => __trans('City'), 'postcode' => __trans('Zip'), 'country' => __trans('Country'), 'phone_cc' => __trans('Phone Country Code'), 'phone' => __trans('Phone Number')];
+            foreach ($required as $field => $label) {
+                if ($contact[$field] === '') {
+                    throw new \Clientlix\InformationException("Enter :field for the default contact, or turn on Use the client's details.", [':field' => $label]);
+                }
+            }
+            $this->di['tools']->validateAndSanitizeEmail($contact['email']);
+            $contact['country'] = strtoupper($contact['country']);
+            if (!\Symfony\Component\Intl\Countries::exists($contact['country'])) {
+                throw new \Clientlix\InformationException('Invalid country code: :code', [':code' => $contact['country']]);
+            }
+            $contact['phone_cc'] = ltrim(\Clientlix\Tools::latinDigits($contact['phone_cc']), '+');
+            if (preg_match('/^[0-9]{1,4}$/', $contact['phone_cc']) !== 1) {
+                throw new \Clientlix\InformationException('The phone country code is not valid.');
+            }
+            $contact['phone'] = \Clientlix\Tools::validatePhoneNumber($contact['phone']);
+        }
+        $system = $this->di['mod_service']('system');
+        foreach ($contact as $field => $value) {
+            $system->setParamValue('servicedomain_contact_' . $field, $value);
+        }
+        // Last, so an order placed while this saves never reads the switch off with the contact half saved.
+        $system->setParamValue(self::USE_CLIENT_DETAILS, $useClient ? '1' : '0');
+        $this->di['logger']->info('Updated the default domain contact');
+
+        return true;
+    }
+
+    /** Clientlix core patch (CF-240): the default contact for admin, tech and billing; null while "Use the client's details" is on. */
+    private function defaultContact(): ?\Registrar_Domain_Contact
+    {
+        $system = $this->di['mod_service']('system');
+        if ((string) $system->getParamValue(self::USE_CLIENT_DETAILS, '1') !== '0') {
+            return null;
+        }
+        $v = [];
+        foreach (self::DEFAULT_CONTACT_FIELDS as $field) {
+            $v[$field] = (string) $system->getParamValue('servicedomain_contact_' . $field, '');
+        }
+
+        return (new \Registrar_Domain_Contact())
+            ->setEmail($v['email'])->setUsername($v['email'])->setFirstName($v['first_name'])->setLastName($v['last_name'])
+            ->setCompany($v['company'])->setAddress1($v['address1'])->setAddress2($v['address2'])->setCity($v['city'])->setState($v['state'])
+            ->setZip($v['postcode'])->setCountry($v['country'])->setTelCc($v['phone_cc'])->setTel($v['phone'])->setFaxCc($v['phone_cc'])->setFax($v['phone']);
+    }
+
+    public function tldFindOneActiveById($id)
+    {
+        return $this->di['db']->findOne('Tld', 'id = :id AND active = 1 ORDER by id ASC', [':id' => $id]);
+    }
+
+    public function tldGetPairs()
+    {
+        return $this->di['db']->getAssoc('SELECT id, tld from tld WHERE active = 1 ORDER by id ASC');
+    }
+
+    public function tldAlreadyRegistered($tld): bool
+    {
+        return $this->tldFindOneByTld($tld) instanceof \Model_Tld;
+    }
+
+    public function tldRm(\Model_Tld $model): bool
+    {
+        $id = $model->id;
+        $this->di['db']->trash($model);
+        // Clientlix core patch: its fixed currency prices (Product/CurrencyPrices.php) go with it.
+        \Clientlix\Mod\Product\CurrencyPrices::forgetIn($this->di, 'tld', (int) $id);
+        $this->di['logger']->info('Deleted top level domain %s', $id);
+
+        return true;
+    }
+
+    private function transferCodeRequired(\Model_Tld $tld): bool
+    {
+        return (bool) $tld->require_transfer_code || (\Registrar_Adapter_Nominet::ukStandardised() && str_ends_with(strtolower((string) $tld->tld), '.uk'));
+    }
+
+    public function tldToApiArray(\Model_Tld $model, $identity = null): array
+    {
+        $isAdmin = $identity instanceof \Model_Admin;
+        $result = [
+            'id' => $model->id,
+            'tld' => $model->tld,
+            'price_registration' => $model->price_registration,
+            'price_renew' => $model->price_renew,
+            'price_transfer' => $model->price_transfer,
+            'active' => $model->active,
+            'allow_register' => $model->allow_register,
+            'allow_transfer' => $model->allow_transfer,
+            // Clientlix core patch: order forms need the current transfer rule and staff edit the saved setting.
+            'require_transfer_code' => $isAdmin ? (bool) $model->require_transfer_code : $this->transferCodeRequired($model),
+            'min_years' => $model->min_years,
+            'periods' => $this->getTldPeriodsArray($model),
+            'domain_fields' => $this->tldDomainFields($model),
+            'transfer_fields' => $this->tldDomainFields($model, 'transfer'),
+        ];
+
+        if ($isAdmin) {
+            $tldRegistrar = $this->di['db']->load('TldRegistrar', $model->tld_registrar_id);
+
+            $result['registrar'] = [
+                'id' => $model->tld_registrar_id,
+                'title' => $tldRegistrar instanceof \Model_TldRegistrar ? $tldRegistrar->name : null,
+            ];
+            // Clientlix core patch: "Keep my price" (PriceSync.php).
+            $result['price_locked'] = (bool) $model->price_locked;
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return \Model_Tld|null
+     */
+    public function tldFindOneByTld($tld)
+    {
+        $normalizedTld = $this->normalizeTld($tld);
+        $model = $this->di['db']->findOne('Tld', 'tld = ? ORDER by id ASC', [$normalizedTld]);
+        if (!$model instanceof \Model_Tld) {
+            $model = $this->di['db']->findOne('Tld', 'tld = ? ORDER by id ASC', [ltrim($normalizedTld, '.')]);
+        }
+
+        if (!$model instanceof \Model_Tld) {
+            // Compatibility fallback for older rows containing whitespace,
+            // mixed case, or a trailing dot.
+            $model = $this->di['db']->findOne(
+                'Tld',
+                "LOWER(TRIM(TRAILING '.' FROM TRIM(tld))) IN (?, ?) ORDER by id ASC",
+                [$normalizedTld, ltrim($normalizedTld, '.')],
+            );
+        }
+
+        if ($model instanceof \Model_Tld) {
+            // Keep legacy rows usable without performing an unexpected
+            // database write during a read.
+            $model->tld = $normalizedTld;
+        }
+
+        return $model;
+    }
+
+    /**
+     * Convert a TLD or public suffix to the representation used throughout
+     * FOSSBilling and registrar adapters.
+     */
+    public function normalizeTld(string $tld): string
+    {
+        $tld = trim($tld);
+        $tld = trim($tld, '.');
+        if ($tld === '') {
+            throw new \Clientlix\InformationException('TLD is invalid.');
+        }
+
+        $asciiTld = idn_to_ascii($tld, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
+        if ($asciiTld === false || strlen($asciiTld) > 253) {
+            throw new \Clientlix\InformationException('TLD is invalid.');
+        }
+
+        foreach (explode('.', strtolower($asciiTld)) as $label) {
+            if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/', $label)) {
+                throw new \Clientlix\InformationException('TLD is invalid.');
+            }
+        }
+
+        return '.' . strtolower($asciiTld);
+    }
+
+    public function tldFindOneById($id)
+    {
+        $model = $this->di['db']->findOne('Tld', 'id = :id ORDER by id ASC', [':id' => $id]);
+        if ($model instanceof \Model_Tld) {
+            try {
+                $model->tld = $this->normalizeTld($model->tld);
+            } catch (\Clientlix\InformationException) {
+                // Keep malformed legacy rows accessible to administrators.
+            }
+        }
+
+        return $model;
+    }
+
+    public function registrarGetSearchQuery($data): array
+    {
+        $query = 'SELECT * FROM tld_registrar ORDER BY name ASC';
+        $bindings = [];
+
+        return [$query, $bindings];
+    }
+
+    /**
+     * @return mixed[][]|string[]
+     */
+    public function registrarGetAvailable(): array
+    {
+        // Clientlix core patch: the columns, not two string literals, so installed registrars are left out.
+        $query = 'SELECT registrar, MIN(name) FROM tld_registrar GROUP BY registrar';
+
+        $exists = $this->di['db']->getAssoc($query);
+
+        $adapters = [];
+
+        $finder = new Finder();
+        $finder->files()->in(Path::join(PATH_LIBRARY, 'Registrar', 'Adapter'))->name('*.php')->depth('== 0');
+        foreach ($finder as $file) {
+            $adapter = $file->getFilenameWithoutExtension();
+            if (!array_key_exists($adapter, $exists)) {
+                $adapters[] = $adapter;
+            }
+        }
+        // Clientlix core patch: registrars shipped by active modules (Extension\Service::getModuleAdapterFiles()).
+        foreach (array_keys($this->di['mod_service']('extension')->getModuleAdapterFiles('Registrar/Adapter')) as $adapter) {
+            if (!array_key_exists($adapter, $exists) && !in_array($adapter, $adapters, true)) {
+                $adapters[] = $adapter;
+            }
+        }
+
+        return $adapters;
+    }
+
+    public function registrarGetPairs()
+    {
+        $query = 'SELECT tr.id, tr.name FROM tld_registrar tr ORDER BY tr.id DESC';
+
+        return $this->di['db']->getAssoc($query);
+    }
+
+    public function registrarGetActiveRegistrar()
+    {
+        return $this->di['db']->findOne('TldRegistrar', 'config IS NOT NULL LIMIT 1');
+    }
+
+    public function registrarGetConfiguration(\Model_TldRegistrar $model): array
+    {
+        $config = json_decode($model->config ?? '', true) ?? [];
+        // Clientlix core patch: secret fields are stored encrypted (SecretConfig); every reader gets them decrypted here.
+        $config = is_array($config) ? SecretConfig::decryptMarkedValues($config, $this->di['crypt']) : $config;
+        // Clientlix core patch: an older config's use_whois is the RDAP switch, so its form and a save keep it.
+        if (is_array($config) && !array_key_exists('use_rdap', $config) && array_key_exists('use_whois', $config)) {
+            $config['use_rdap'] = $config['use_whois'];
+        }
+
+        return $config;
+    }
+
+    public function registrarGetRegistrarAdapterConfig(\Model_TldRegistrar $model)
+    {
+        $class = $this->registrarGetRegistrarAdapterClassName($model);
+
+        return call_user_func([$class, 'getConfig']);
+    }
+
+    private function registrarGetRegistrarAdapterClassName(\Model_TldRegistrar $model): string
+    {
+        $file = Path::join(PATH_LIBRARY, 'Registrar', 'Adapter', "{$model->registrar}.php");
+        // Clientlix core patch: else a registrar shipped by an active module.
+        if (!$this->filesystem->exists($file)) {
+            $file = $this->di['mod_service']('extension')->getModuleAdapterFiles('Registrar/Adapter')[$model->registrar] ?? $file;
+        }
+        if (!$this->filesystem->exists($file)) {
+            throw new \Clientlix\InformationException('Domain registrar :adapter was not found', [':adapter' => $model->registrar]);
+        }
+
+        $class = sprintf('Registrar_Adapter_%s', $model->registrar);
+        if (!class_exists($class)) {
+            require_once $file;
+        }
+
+        if (!class_exists($class)) {
+            throw new \Clientlix\InformationException('Registrar :adapter was not found', [':adapter' => $class]);
+        }
+
+        return $class;
+    }
+
+    public function registrarGetRegistrarAdapter(\Model_TldRegistrar $r, ?\Model_ClientOrder $order = null)
+    {
+        $config = $this->registrarGetConfiguration($r);
+        $class = $this->registrarGetRegistrarAdapterClassName($r);
+        $registrar = new $class($config);
+        if (!$registrar instanceof \Registrar_AdapterAbstract) {
+            throw new \Clientlix\Exception('Registrar adapter :adapter should extend Registrar_AdapterAbstract', [':adapter' => $class]);
+        }
+
+        $registrar->setLog($this->di['logger']);
+
+        if ($order) {
+            $registrar->setOrder($order);
+        }
+
+        if (isset($r->test_mode) && $r->test_mode) {
+            $registrar->enableTestMode();
+        }
+
+        return $registrar;
+    }
+
+    public function registrarValidateConfiguration(\Model_TldRegistrar $model): void
+    {
+        $configuration = $this->registrarGetConfiguration($model);
+        $adapterConfiguration = $this->registrarGetRegistrarAdapterConfig($model);
+
+        foreach ($adapterConfiguration['form'] ?? [] as $field => $element) {
+            $options = $element[1] ?? [];
+            $required = isset($options['required']) && $options['required'] !== false && $options['required'] !== 'false';
+
+            if (isset($options['required_when']) && is_array($options['required_when'])) {
+                $required = true;
+                foreach ($options['required_when'] as $modelField => $expectedValue) {
+                    if ($model->{$modelField} != $expectedValue) {
+                        $required = false;
+
+                        break;
+                    }
+                }
+            }
+
+            $value = $configuration[$field] ?? null;
+            if ($required && ($value === null || $value === '' || $value === [])) {
+                // Clientlix core patch: a registrar error, so clients and guests are not told which registrar this is.
+                throw new \Registrar_Exception(':registrar is missing required configuration: :field', [':registrar' => $model->name ?: $model->registrar, ':field' => $options['label'] ?? $field]);
+            }
+        }
+    }
+
+    public function registrarCreate($code): bool
+    {
+        $model = $this->di['db']->dispense('TldRegistrar');
+        $model->name = $code;
+        $model->registrar = $code;
+        $model->test_mode = 0;
+
+        $this->di['db']->store($model);
+
+        $this->di['logger']->info('Installed new domain registrar %s', $code);
+
+        return true;
+    }
+
+    public function registrarCopy(\Model_TldRegistrar $model)
+    {
+        $new = $this->di['db']->dispense('TldRegistrar');
+        $new->name = $model->name . ' (Copy)';
+        $new->registrar = $model->registrar;
+        $new->test_mode = $model->test_mode;
+
+        $id = $this->di['db']->store($new);
+
+        $this->di['logger']->info('Copied domain registrar %s', $model->registrar);
+
+        return $id;
+    }
+
+    public function registrarUpdate(\Model_TldRegistrar $model, $data): bool
+    {
+        $model->name = $data['title'] ?? $model->name;
+        $model->test_mode = $data['test_mode'] ?? $model->test_mode;
+        if (isset($data['config']) && is_array($data['config'])) {
+            $existingConfiguration = $this->registrarGetConfiguration($model);
+            $configuration = $existingConfiguration;
+            $adapterConfiguration = $this->registrarGetRegistrarAdapterConfig($model);
+            $secretFields = $this->resolveRegistrarSecretFields($model, $adapterConfiguration);
+            foreach ($data['config'] as $key => $value) {
+                $configuration[$key] = in_array($key, $secretFields, true)
+                    ? $this->normalizeRegistrarSecretValue($key, $value, $existingConfiguration[$key] ?? null, $model)
+                    : $value;
+            }
+
+            foreach ($adapterConfiguration['form'] ?? [] as $field => $element) {
+                $options = $element[1] ?? [];
+                if (!array_key_exists($field, $configuration) && array_key_exists('default', $options)) {
+                    $configuration[$field] = $options['default'];
+                }
+            }
+
+            // Clientlix core patch: the registrar's secret fields are encrypted at rest.
+            $model->config = json_encode(SecretConfig::encryptSecretFields($configuration, $secretFields, $this->di['crypt']), JSON_THROW_ON_ERROR);
+            $this->registrarValidateConfiguration($model);
+        }
+
+        $this->di['db']->store($model);
+
+        $this->di['logger']->info('Updated domain registrar %s configuration', $model->registrar);
+
+        return true;
+    }
+
+    /**
+     * Returns the value to store for a secret registrar config field. Blank,
+     * whitespace-only or {@see REGISTRAR_CREDENTIAL_KEEP_SENTINEL} inputs preserve
+     * the existing value; everything else replaces it. A successful rotation is
+     * logged (the value itself is never logged).
+     */
+    private function normalizeRegistrarSecretValue(string $field, mixed $incoming, mixed $existing, \Model_TldRegistrar $model): mixed
+    {
+        if ($incoming === null || !is_scalar($incoming)) {
+            return $existing;
+        }
+
+        $incoming = (string) $incoming;
+
+        if (trim($incoming) === '' || $incoming === self::REGISTRAR_CREDENTIAL_KEEP_SENTINEL) {
+            return $existing;
+        }
+
+        if ($incoming !== $existing) {
+            $adminId = $this->di['loggedin_admin']->id ?? 'unknown';
+            $this->di['logger']->info('Rotated {field} for domain registrar {registrar_id} by admin {admin_id}', ['field' => $field, 'registrar_id' => (string) $model->id, 'admin_id' => (string) $adminId]);
+        }
+
+        return $incoming;
+    }
+
+    public function registrarRm(\Model_TldRegistrar $model): bool
+    {
+        $domains = $this->di['db']->find('ServiceDomain', 'tld_registrar_id = :registrar_id', [':registrar_id' => $model->id]);
+        $count = \Clientlix\Tools::safeCount($domains);
+
+        if ($count > 0) {
+            throw new \Clientlix\InformationException('Registrar is used by :count: domains', [':count:' => $count], 707);
+        }
+
+        $tlds = $this->di['db']->find('Tld', 'tld_registrar_id = :registrar_id', [':registrar_id' => $model->id]);
+        $count = \Clientlix\Tools::safeCount($tlds);
+
+        if ($count > 0) {
+            throw new \Clientlix\InformationException('Registrar is used by :count: TLDs', [':count:' => $count], 707);
+        }
+
+        $name = $model->name;
+        // Clientlix core patch: its price list costs and fetch state go with it.
+        PriceSync::forget($this->di, (int) $model->id);
+
+        $this->di['db']->trash($model);
+
+        $this->di['logger']->info('Removed domain registrar %s', $name);
+
+        return true;
+    }
+
+    public function registrarToApiArray(\Model_TldRegistrar $model): array
+    {
+        $c = $this->registrarGetRegistrarAdapterConfig($model);
+
+        $config = $this->registrarGetConfiguration($model);
+        $secretFields = $this->resolveRegistrarSecretFields($model, $c);
+        foreach ($secretFields as $field) {
+            $value = $config[$field] ?? null;
+            $config[$field] = null;
+            $config[$field . '_set'] = $value !== null && $value !== '';
+        }
+
+        return [
+            'id' => $model->id,
+            'title' => $model->name,
+            // Clientlix core patch: the adapter name, so the page can hide the connection test for Custom and Email.
+            'registrar' => $model->registrar,
+            'label' => $c['label'],
+            'config' => $config,
+            'secret_fields' => $secretFields,
+            'form' => $c['form'],
+            'test_mode' => $model->test_mode,
+        ];
+    }
+
+    /**
+     * Clientlix core patch: the secret fields of a registrar, for the migration that encrypts stored ones (UpdatePatcher patch132).
+     *
+     * @return string[]
+     */
+    public function registrarGetSecretFields(\Model_TldRegistrar $model): array
+    {
+        return $this->resolveRegistrarSecretFields($model, $this->registrarGetRegistrarAdapterConfig($model));
+    }
+
+    /**
+     * Config field names for this registrar's adapter whose stored values must
+     * be hidden in the API and admin UI: the adapter's own declared secrets
+     * plus any form field marked `'secret' => true`. Takes the already-resolved
+     * {@see registrarGetRegistrarAdapterConfig()} output so callers that need
+     * it anyway don't fetch it twice.
+     *
+     * @return string[]
+     */
+    private function resolveRegistrarSecretFields(\Model_TldRegistrar $model, array $adapterConfiguration): array
+    {
+        $secrets = [];
+
+        try {
+            $class = $this->registrarGetRegistrarAdapterClassName($model);
+            if (is_callable($class . '::getSecretFields')) {
+                $declared = $class::getSecretFields();
+                $secrets = array_merge($secrets, $declared);
+            }
+        } catch (\Throwable) {
+            // Registrar adapter could not be resolved; fall back to the form's own 'secret' flags below.
+        }
+
+        $form = $adapterConfiguration['form'] ?? [];
+        if (is_array($form)) {
+            foreach ($form as $name => $element) {
+                $options = $element[1] ?? [];
+                // Clientlix core patch: a password field is a secret even when the adapter does not list it.
+                if (!empty($options['secret']) || ($element[0] ?? null) === 'password') {
+                    $secrets[] = (string) $name;
+                }
+            }
+        }
+
+        return array_values(array_unique($secrets));
+    }
+
+    public function updateDomain(\Model_ServiceDomain $s, $data): bool
+    {
+        // Clientlix core patch (CF-241): staff change the domain's registrar (as WHMCS): the record only, no registrar call.
+        // Checked before anything is saved; the old registrar's state (sync error, tracked transfer) goes with it.
+        $note = null;
+        if (!empty($data['tld_registrar_id']) && (int) $data['tld_registrar_id'] !== (int) $s->tld_registrar_id) {
+            $new = $this->di['db']->getExistingModelById('TldRegistrar', $data['tld_registrar_id'], 'Registrar not found');
+            $this->registrarValidateConfiguration($new);
+            $old = $s->tld_registrar_id ? $this->di['db']->load('TldRegistrar', $s->tld_registrar_id) : null;
+            $s->tld_registrar_id = $new->id;
+            $s->sync_error = null;
+            if (in_array($s->action, [DomainSync::PENDING, DomainSync::FAILED], true)) {
+                $s->action = null;
+                $s->transfer_since = null;
+            }
+            $note = sprintf('Registrar changed from %s to %s.', $old instanceof \Model_TldRegistrar ? $old->name : '-', $new->name);
+            // The form sent the old registrar's domain fields; the page reloads with the new one's.
+            unset($data['domain_fields']);
+        }
+
+        $s->ns1 = $data['ns1'] ?? $s->ns1;
+        $s->ns2 = $data['ns2'] ?? $s->ns2;
+        $s->ns3 = $data['ns3'] ?? $s->ns3;
+        $s->ns4 = $data['ns4'] ?? $s->ns4;
+        $s->ns5 = $data['ns5'] ?? $s->ns5;
+
+        $s->period = (int) ($data['period'] ?? $s->period);
+        $s->privacy = (bool) ($data['privacy'] ?? $s->privacy);
+        $s->locked = (bool) ($data['locked'] ?? $s->locked);
+        $s->transfer_code = $data['transfer_code'] ?? $s->transfer_code;
+        $s->updated_at = date('Y-m-d H:i:s');
+
+        // Clientlix core patch: staff correct the registrar's domain fields, kept in the order config, before a retry.
+        if (isset($data['domain_fields'])) {
+            $orderService = $this->di['mod_service']('order');
+            $order = $orderService->getServiceOrder($s);
+            $config = $order instanceof \Model_ClientOrder ? $orderService->getConfig($order) : [];
+            $action = $config['action'] ?? null;
+            if (in_array($action, ['register', 'transfer'], true)) {
+                $config['domain_fields'] = $this->checkDomainFields($s, $data['domain_fields'], $action);
+                $orderService->updateOrderConfig($order, $config);
+            }
+        }
+
+        $this->di['db']->store($s);
+
+        $order = $note !== null ? $this->di['mod_service']('order')->getServiceOrder($s) : null;
+        if ($order instanceof \Model_ClientOrder) {
+            $orderService = $this->di['mod_service']('order');
+            $orderService->saveStatusChange($order, $note);
+            // A renewal mark holds the old registrar's expiry: at the new one it would pass a failed renewal as done.
+            $orderService->updateOrderMeta($this->di['em']->getReference(\Clientlix\Mod\Order\Entity\Order::class, (int) $order->id), ['domain_renewal_expiry' => null]);
+        }
+
+        $this->di['logger']->info('Updated domain #%s without sending actions to server', $s->id);
+
+        return true;
+    }
+
+    private function formatRegistrarTimestamp(mixed $timestamp): ?string
+    {
+        if (!is_numeric($timestamp) || (int) $timestamp <= 0) {
+            return null;
+        }
+
+        return date('Y-m-d H:i:s', (int) $timestamp);
+    }
+}

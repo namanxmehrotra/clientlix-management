@@ -1,0 +1,212 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+
+{# Clientlix: Security > Settings (extension/settings/security): sign-in rules (SignInSecurity.php), proxies,
+   access lists, sessions and the API log (SecuritySettings.php, saved in config.php). Super Administrators only. #}
+
+{% block meta_title %}{{ 'Security settings'|trans }}{% endblock %}
+
+{% set active_menu = 'security' %}
+
+{% block content %}
+{% set cf_super = guest.extension_is_on({ 'mod': 'clientlix' }) and admin.clientlix_backup_access %}
+{# Clientlix core patch: each section a panel (cf-sys, cf-sys-sec) with the section mark, no filler subtitle (CF-135 redesign). #}
+<div class="card cf-sys">
+    <div class="card-header">
+        <h3 class="card-title">{{ 'Security settings'|trans }}</h3>
+    </div>
+    {% if not cf_super %}
+        <div class="card-body">
+            <p class="text-secondary mb-0">{{ 'Only Super Administrators can change security settings.'|trans }}</p>
+        </div>
+    {% else %}
+    {% set signin = admin.clientlix_signin_security_get %}
+    {% set sec = admin.clientlix_security_settings_get %}
+    <div class="card-body pt-3 pb-0 px-0">
+        <ul class="nav nav-pills mb-3 px-3" role="tablist">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link active" href="#tab-signin" data-bs-toggle="tab" role="tab">{{ 'Sign-in'|trans }}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#tab-proxies" data-bs-toggle="tab" role="tab">{{ 'Proxies'|trans }}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#tab-access" data-bs-toggle="tab" role="tab">{{ 'Access lists'|trans }}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#tab-sessions" data-bs-toggle="tab" role="tab">{{ 'Sessions'|trans }}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#tab-apilog" data-bs-toggle="tab" role="tab">{{ 'API log'|trans }}</a>
+            </li>
+        </ul>
+
+        <div class="tab-content border-top">
+            <div class="tab-pane fade show active" id="tab-signin" role="tabpanel">
+                <div class="card-body">
+                    {% include 'mod_clientlix_signin_panel.html.twig' with { 'signin': signin } %}
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab-proxies" role="tabpanel">
+                <form method="post" action="{{ 'clientlix/security_settings_save'|api_url }}" {{ fb_api_form({ message: 'Proxy settings saved.'|trans }) }}>
+                    <input type="hidden" name="section" value="proxies">
+                    <div class="card-body cf-sys-sec">
+                        <h4 class="card-title">{{ 'Trusted proxies'|trans }}
+                            {# Clientlix core patch: the saved state as a chip by the title, the Cloudflare count as a chip (CF-135 redesign). #}
+                            <span class="bf-chip ms-2{{ sec.proxies_on ? ' bf-tone-ok' }}">{{ sec.proxies_on ? 'On'|trans : 'Off'|trans }}</span>
+                        </h4>
+                        <p class="text-secondary">{{ 'When visitors reach the portal through a proxy such as Cloudflare, every request comes from the proxy. Trust its addresses so the visitor address is read from the header it sends: sign-in rules, rate limits and logs then see the real visitor. Trust only addresses that are really your proxy, never a whole network.'|trans }}</p>
+                        <div class="alert alert-info" role="alert">
+                            {{ 'This request comes from %remote%. The address used for the visitor: %client%.'|trans({ '%remote%': sec.remote_addr, '%client%': sec.client_ip }) }}
+                        </div>
+                        <input type="hidden" name="proxies_on" value="0">
+                        <label class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" name="proxies_on" value="1"{% if sec.proxies_on %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Trust these proxies'|trans }}</span>
+                        </label>
+                        <label class="form-label" for="cf-sec-proxies">{{ 'Proxy addresses and ranges, one per line'|trans }}</label>
+                        <textarea class="form-control font-monospace" id="cf-sec-proxies" name="proxies" rows="8" dir="ltr" data-cf-proxy-list>{{ sec.proxies|join("\n") }}</textarea>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <button type="button" class="btn btn-sm" data-cf-add-cloudflare="{{ sec.cloudflare|json_encode }}">{{ 'Add Cloudflare ranges'|trans }}</button>
+                            <span class="bf-chip{{ sec.cloudflare_listed == sec.cloudflare|length ? ' bf-tone-ok' }}">{{ 'Cloudflare ranges in the list: %count% of %total%.'|trans({ '%count%': sec.cloudflare_listed, '%total%': sec.cloudflare|length }) }}</span>
+                        </div>
+                        <label class="form-label mt-3" for="cf-sec-headers">{{ 'Header the proxy sends'|trans }}</label>
+                        <select class="form-select" id="cf-sec-headers" name="headers">
+                            {% for mode, label in { 'aws_elb': 'X-Forwarded-For (Cloudflare and most proxies)'|trans, 'x_forwarded': 'X-Forwarded-For, Host and Prefix (only if your proxy sets all of them)'|trans, 'forwarded': 'Forwarded (RFC 7239)'|trans, 'traefik': 'Traefik' } %}
+                                <option value="{{ mode }}"{% if sec.headers == mode %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="card-footer text-end">
+                        <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+                    </div>
+                </form>
+                {# Clientlix: sign-ups and orders from hosting and VPN networks (CF-119, Antispam/Networks.php). #}
+                <form method="post" action="{{ 'clientlix/security_settings_save'|api_url }}" {{ fb_api_form({ message: 'Network settings saved.'|trans }) }}>
+                    <input type="hidden" name="section" value="networks">
+                    <div class="card-body cf-sys-sec">
+                        <h4 class="card-title">{{ 'Hosting and VPN networks'|trans }}</h4>
+                        <p class="text-secondary">{{ 'Sign-ups and orders from hosting, data-centre and VPN networks are often fraud. Hold for review: the order waits under Orders > Waiting for review, its invoice cannot be paid until you approve it. Block: the sign-up or order is refused. Hosting customers often order from a server or office VPN, so Hold for review is the safer choice. To let one client through, allow it on their client page.'|trans }}</p>
+                        <label class="form-label" for="cf-sec-network-mode">{{ 'Sign-ups and orders from hosting networks'|trans }}</label>
+                        <select class="form-select" id="cf-sec-network-mode" name="mode">
+                            {% for mode, label in { 'off': 'Allowed (off)'|trans, 'hold': 'Hold orders for review'|trans, 'block': 'Block sign-ups and orders'|trans } %}
+                                <option value="{{ mode }}"{% if sec.networks.mode == mode %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-hint">{{ 'The built-in list has :count networks (X4BNet lists_vpn, MIT licence). The network of each visitor is looked up in the GeoIP database on this server: nothing is sent anywhere.'|trans({ ':count': sec.networks.listed }) }}</small>
+                        <div class="row g-3 mt-1">
+                            <div class="col-lg-6">
+                                <label class="form-label" for="cf-sec-network-always">{{ 'Also treat these networks as hosting'|trans }}</label>
+                                <textarea class="form-control font-monospace" id="cf-sec-network-always" name="always" rows="4" dir="ltr" placeholder="AS24940">{{ sec.networks.always|map(asn => 'AS' ~ asn)|join("\n") }}</textarea>
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="form-label" for="cf-sec-network-never">{{ 'Never treat these networks as hosting'|trans }}</label>
+                                <textarea class="form-control font-monospace" id="cf-sec-network-never" name="never" rows="4" dir="ltr">{{ sec.networks.never|map(asn => 'AS' ~ asn)|join("\n") }}</textarea>
+                                <small class="form-hint">{{ 'Starts with Cloudflare, Akamai and Fastly, which carry iCloud Private Relay.'|trans }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-end">
+                        <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="tab-pane fade" id="tab-access" role="tabpanel">
+                <form method="post" action="{{ 'clientlix/security_settings_save'|api_url }}" {{ fb_api_form({ message: 'Access lists saved.'|trans }) }}>
+                    <input type="hidden" name="section" value="access">
+                    <div class="card-body cf-sys-sec">
+                        <h4 class="card-title">{{ 'Never rate limited'|trans }}</h4>
+                        <p class="text-secondary">{{ 'Requests from these addresses skip every rate limit (sign-in tries, password resets, API calls). Use it for your own fixed addresses, such as a monitoring server.'|trans }}</p>
+                        <label class="form-label" for="cf-sec-whitelist">{{ 'Addresses and ranges, one per line'|trans }}</label>
+                        <textarea class="form-control font-monospace" id="cf-sec-whitelist" name="whitelist" rows="4" dir="ltr">{{ sec.whitelist|join("\n") }}</textarea>
+                    </div>
+                    <div class="card-body cf-sys-sec">
+                        <h4 class="card-title">{{ 'API keys from these addresses only'|trans }}</h4>
+                        <p class="text-secondary">{{ 'Requests signed with an API key from any other address are refused. Empty: API keys work from anywhere. The admin and client pages are not affected.'|trans }}</p>
+                        <label class="form-label" for="cf-sec-api-ips">{{ 'API addresses and ranges, one per line'|trans }}</label>
+                        <textarea class="form-control font-monospace" id="cf-sec-api-ips" name="api_ips" rows="4" dir="ltr">{{ sec.api_ips|join("\n") }}</textarea>
+                    </div>
+                    <div class="card-footer text-end">
+                        <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="tab-pane fade" id="tab-sessions" role="tabpanel">
+                <form method="post" action="{{ 'clientlix/security_settings_save'|api_url }}" {{ fb_api_form({ message: 'Session settings saved.'|trans }) }}>
+                    <input type="hidden" name="section" value="sessions">
+                    <div class="card-body cf-sys-sec">
+                        <h4 class="card-title">{{ 'Same browser check'|trans }}</h4>
+                        <p class="text-secondary">{{ 'Every signed-in request is compared with the browser that signed in: its type, system, language and address. A session that suddenly looks like another browser is signed out, which stops a stolen session cookie from being used elsewhere. Turn it off only if staff or clients are signed out for no reason.'|trans }}</p>
+                        <input type="hidden" name="fingerprint" value="0">
+                        <label class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="fingerprint" value="1"{% if sec.fingerprint %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Check that each request comes from the same browser'|trans }}</span>
+                        </label>
+                    </div>
+                    {# Clientlix: idle time-outs and the staff network lock (Clientlix/SessionGuard.php). #}
+                    <div class="card-body cf-sys-sec border-top">
+                        <h4 class="card-title">{{ 'Sign out when idle'|trans }}</h4>
+                        <p class="text-secondary">{{ 'A session not used for this long is signed out. 0 is off. Every session also ends at the session lifespan in config.php.'|trans }}</p>
+                        <div class="row g-3">
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="form-label" for="cf-sec-staff-idle">{{ 'Staff, minutes'|trans }}</label>
+                                <input class="form-control" type="number" min="0" max="1440" id="cf-sec-staff-idle" name="staff_idle" value="{{ sec.guard.staff_idle }}">
+                            </div>
+                            <div class="col-sm-6 col-lg-4">
+                                <label class="form-label" for="cf-sec-client-idle">{{ 'Clients, minutes'|trans }}</label>
+                                <input class="form-control" type="number" min="0" max="1440" id="cf-sec-client-idle" name="client_idle" value="{{ sec.guard.client_idle }}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body cf-sys-sec border-top">
+                        <h4 class="card-title">{{ 'Staff network lock'|trans }}</h4>
+                        <p class="text-secondary">{{ 'A staff session that moves to another country or network is signed out, so a stolen session cookie does not work from another computer. Staff on mobile data that changes network may have to sign in again.'|trans }}</p>
+                        <input type="hidden" name="network_lock" value="0">
+                        <label class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="network_lock" value="1"{% if sec.guard.network_lock %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Sign staff out when their network changes'|trans }}</span>
+                        </label>
+                    </div>
+                    <div class="card-footer text-end">
+                        <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+                    </div>
+                </form>
+                <div class="card-body cf-sys-sec border-top">
+                    <h4 class="card-title">{{ 'Sign out everyone'|trans }}</h4>
+                    <p class="text-secondary">{{ 'Ends sessions at once, for example after a password was leaked. They have to sign in again.'|trans }}</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-outline-danger" {{ fb_api_link({ href: 'clientlix/sessions_end_all'|api_url(query: { who: 'staff' }), modal: { type: 'danger', title: 'Sign out every staff session but this one, now?'|trans, button: 'Sign out all other staff sessions'|trans }, message: 'Staff sessions ended.'|trans }) }}>{{ 'Sign out all other staff sessions'|trans }}</a>
+                        <a class="btn btn-outline-danger" {{ fb_api_link({ href: 'clientlix/sessions_end_all'|api_url(query: { who: 'clients' }), modal: { type: 'danger', title: 'Sign out every client now?'|trans, button: 'Sign out all clients'|trans }, message: 'Client sessions ended.'|trans }) }}>{{ 'Sign out all clients'|trans }}</a>
+                    </div>
+                </div>
+            </div>
+
+            {# Clientlix: the API request log (CF-123, Activity/ApiLog.php). #}
+            <div class="tab-pane fade" id="tab-apilog" role="tabpanel">
+                <form method="post" action="{{ 'clientlix/security_settings_save'|api_url }}" {{ fb_api_form({ message: 'API log settings saved.'|trans }) }}>
+                    <input type="hidden" name="section" value="apilog">
+                    <div class="card-body cf-sys-sec">
+                        <h4 class="card-title">{{ 'API request log'|trans }}</h4>
+                        <p class="text-secondary">{{ 'Keeps a line for each request of the kinds ticked here: when, who, the API call, the address, the result, how long it took and the request details with passwords, keys, tokens and card numbers hidden. The answer is never kept. Staff who may view the activity log find it under Activity > System Activity > API log. Nothing is kept while every kind is off.'|trans }}</p>
+                        {% for source, label in { 'api_key': 'Staff API keys'|trans, 'webhook': 'Payment gateway notices (webhooks)'|trans, 'staff': 'Staff sessions: every API call the admin pages make (many lines)'|trans, 'client': 'Client and guest changes: their API calls that change something, not reads'|trans } %}
+                            <input type="hidden" name="{{ source }}" value="0">
+                            <label class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="{{ source }}" value="1"{% if sec.api_log.sources[source] %} checked{% endif %}>
+                                <span class="form-check-label">{{ label }}</span>
+                            </label>
+                        {% endfor %}
+                        <label class="form-label mt-3" for="cf-sec-apilog-days">{{ 'Keep for (days)'|trans }}</label>
+                        <input class="form-control w-auto" type="number" min="1" max="3650" id="cf-sec-apilog-days" name="days" value="{{ sec.api_log.days }}" required>
+                    </div>
+                    <div class="card-footer text-end">
+                        <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

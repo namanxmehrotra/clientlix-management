@@ -1,0 +1,91 @@
+Clientlix
+Copyright 2026 Medialix Communications LLP
+
+Clientlix is based on ClientFence (https://github.com/cPFence/clientfence), release 1.0.64,
+Copyright 2026 cPFence, licensed under the Apache License, Version 2.0. Medialix renamed
+ClientFence to Clientlix throughout (code names, files and texts), removed its paid-plan
+licensing and its links to clientfence.com, and changed and added other files: any file
+here may have been modified by Medialix. All of them are under the same licence.
+
+Clientlix is not affiliated with or endorsed by cPFence or the ClientFence project.
+"ClientFence" and "cPFence" are their names and are used here only to credit them.
+
+The ClientFence notice follows.
+
+----------------------------------------------------------------------------------------
+
+ClientFence
+Copyright 2026 cPFence
+
+ClientFence is based on FOSSBilling (https://fossbilling.org/), release 0.8.8,
+Copyright 2022-2026 FOSSBilling, licensed under the Apache License, Version 2.0.
+The FOSSBilling copyright headers are kept in the files that came from it. ClientFence
+changed many of those files and added its own: any file that carries a FOSSBilling
+header may have been modified by ClientFence. All of them are under the same licence.
+
+ClientFence is not affiliated with or endorsed by the FOSSBilling project.
+"FOSSBilling" is the name of that project and is used here only to credit it.
+
+Bundled fonts (Geist, Plus Jakarta Sans and IBM Plex Sans Arabic, in
+src/themes/palisade/assets/src/fonts and src/themes/admin_default/assets/clientfence/fonts)
+are licensed under the SIL Open Font License 1.1. Icons from Bootstrap Icons
+(https://icons.getbootstrap.com) are licensed under the MIT License.
+
+Third-party components
+----------------------
+
+ClientFence bundles the components below. Each keeps its own licence; the PHP libraries'
+licence texts are in their folders under vendor/.
+
+GPL-2.0-or-later:
+  phpmyadmin/motranslator (reads the translation catalogues)
+  enshrined/svg-sanitize (cleans uploaded SVG logos)
+  CKEditor 5 (the staff text editor, public/assets/editor; https://ckeditor.com)
+
+LGPL:
+  dompdf/dompdf (LGPL-2.1), dompdf/php-font-lib (LGPL-2.1-or-later),
+  dompdf/php-svg-lib (LGPL-3.0-or-later), tecnickcom/tcpdf (LGPL-3.0-or-later)
+  These are shipped unmodified; their source is the PHP in vendor/.
+
+Apache-2.0:
+  maxmind-db/reader, opis/json-schema, opis/string, opis/uri, plesk/api-php-lib, Tom Select
+  The WebHosting|4U registrar (library/Registrar/Adapter/Webhosting4u.php), Copyright 2026
+  webhosting4u.gr (https://github.com/wh4u/wh4udomains). Changed for ClientFence: built in
+  as a core registrar.
+  The Subreg.CZ registrar (library/Registrar/Adapter/Subreg.php), based on the Subreg.CZ adapter
+  for FOSSBilling by insxa (https://github.com/insxa/Subreg-Fossbilling). Changed for ClientFence:
+  built in as a core registrar.
+  The NovaPanel server manager (library/Server/Manager/Novapanel.php), Copyright 2026 NovaPanel
+  (https://github.com/teriyakiuk/novapanel-fossbilling). Adapted for ClientFence under the
+  Apache License, Version 2.0, included in LICENSE.
+
+  The DNS hosting module (modules/Servicednshosting), from getnamingo/fossbilling-dns
+  (https://github.com/getnamingo/fossbilling-dns). Copyright (c) 2023-2026 Taras Kondratyuk,
+  Copyright (c) 2025-2026 Namingo contributors, and Copyright (c) 2026 Terbora Ltd.
+  Adapted under Apache License, Version 2.0, included in LICENSE.
+
+BSD-3-Clause:
+  gabordemooij/redbean, league/commonmark, league/config, twig/twig,
+  nette/schema and nette/utils (offered under BSD-3-Clause or GPL; used under BSD-3-Clause)
+
+MIT:
+  The other PHP libraries in vendor/ (Symfony components, Doctrine, Monolog, Pimple,
+  Stripe and more; see vendor/composer/installed.json), Tabler, Bootstrap Icons,
+  Bootstrap, Chart.js, flag-icons, Litepicker, intl-tel-input, qrcode-generator and
+  github-markdown-css.
+  The Dashmox server manager (library/Server/Manager/Dashmox.php), Copyright (c) 2026 Dashmox
+  Software (https://github.com/Dashmox-Software/fossbilling-server-manager). Adapted for
+  ClientFence. The MIT licence text is included in the file header.
+
+  The DNS provider adapters (modules/Servicednshosting/Provider) are adapted from Cardo DNS
+  (https://github.com/getnamingo/cardo-dns), Copyright (c) 2024 Namingo.
+  The MIT licence text is included in the adapted files' headers.
+
+Unlicense: sortable-tablesort.
+
+DiceBear (dicebear/core MIT): ClientFence uses the Identicon avatar style (CC0 1.0). The
+package also contains other styles under the licences listed in
+vendor/dicebear/styles/LICENSE.md.
+
+GeoIP databases in library/ClientFence/GeoIP/Databases: from sapics ip-location-db
+(user-country and iptoasn-asn) under the ODC Public Domain Dedication and License (PDDL).

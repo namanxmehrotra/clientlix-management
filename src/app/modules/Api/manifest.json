@@ -1,0 +1,7 @@
+{
+  "id": "api",
+  "type": "mod",
+  "name": "API",
+  "description": "Clientlix core module",
+  "version": "1.0.0"
+}

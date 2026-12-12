@@ -1,0 +1,105 @@
+{# Sidebar links. Theme settings "Side Menu Items" turn each of Dashboard, Store, Support, Services,
+   Invoices, Emails, Wallet, News and Knowledge Base on or off; Hosting accounts, Users and Profile
+   always show. The Store link shows only while the Clientlix module opens the store to the viewer
+   (store gate: closed, testers or public, or a store preview), News and Knowledge Base only while
+   those are on. A visitor who is not signed in gets the Store and News links, Support (the contact
+   form) while guest tickets are on, Network Status while it is public and, while "Enable Dashboard
+   for Guests" is on, Dashboard and Knowledge Base; an authorized user only the links the user's
+   permissions open (layout_default sets clientlix_user). Last, the published custom pages set to
+   show in the menu that the viewer may open (Custom Pages extension), in their order. #}
+{% set guest_tickets = not client and guest.support_guest_tickets_enabled %}
+{% set menu = [
+    { key: 'dashboard', url: '/'|url, icon: 'layout-grid', label: 'Dashboard'|trans, setting: 'side_menu_dashboard' },
+    { key: 'services', url: 'order/service'|url, icon: 'server', label: 'Services'|trans, setting: 'side_menu_services' },
+    { key: 'invoices', url: 'invoice'|url, icon: 'file-invoice', label: 'Invoices'|trans, setting: 'side_menu_invoices' },
+    { key: 'support', url: (guest_tickets ? 'support/contact-us' : 'support')|url, icon: 'headset', label: 'Support'|trans, setting: 'side_menu_support' },
+] %}
+{# Clientlix core patch: tickets off (Support settings): Support opens the outside help desk, or is not shown. #}
+{% if not guest.support_tickets_enabled %}
+    {% set outside_support = guest.support_support_url %}
+    {% set menu = outside_support ? menu|map(item => item.key == 'support' ? item|merge({ url: outside_support }) : item) : menu|filter(item => item.key != 'support') %}
+    {% set guest_tickets = outside_support is not empty %}
+{% endif %}
+{% if guest.servicehosting_panel_on %}
+    {% set menu = menu|merge([{ key: 'hosting', url: 'hosting'|url, icon: 'world', label: 'Hosting accounts'|trans }]) %}
+{% endif %}
+{% if guest.clientlix_store_open %}
+    {% set menu = menu|merge([{ key: 'order', url: 'order'|url, icon: 'shopping-cart', label: 'Store'|trans, setting: 'side_menu_order' }]) %}
+{% endif %}
+{% if client %}
+    {% set menu = menu|merge([{ key: 'emails', url: 'email'|url, icon: 'mail', label: 'Emails'|trans, setting: 'side_menu_emails' }]) %}
+{% endif %}
+{% if guest.invoice_funds_enabled and client %}
+    {% set menu = menu|merge([{ key: 'payments', url: 'client/balance'|url, icon: 'wallet', label: 'Wallet'|trans, setting: 'side_menu_payments' }]) %}
+{% endif %}
+{# Clientlix: the account owner's saved payment methods, as in the account menu (GitHub #7). #}
+{% if client and (not clientlix_user|default(null) or clientlix_user.owner) and client.invoice_card_available %}
+    {% set menu = menu|merge([{ key: 'payment-methods', url: 'payment-methods'|url, icon: 'credit-card', label: 'Payment methods'|trans }]) %}
+{% endif %}
+{% if guest.extension_is_on({ mod: 'news' }) %}
+    {% set menu = menu|merge([{ key: 'news', url: 'news'|url, icon: 'news', label: 'News'|trans, setting: 'side_menu_news' }]) %}
+{% endif %}
+{% if guest.support_kb_enabled %}
+    {% set menu = menu|merge([{ key: 'kb', url: 'support/kb'|url, icon: 'book', label: 'Knowledge Base'|trans, setting: 'side_menu_kb' }]) %}
+{% endif %}
+{# Clientlix: the Network Status page (Support/NetworkIssues.php) while it is on, for signed-in
+   clients (and visitors while it is public). #}
+{% set network_status = guest.support_network_status_settings ?: {} %}
+{% if network_status.enabled|default(false) and (client or network_status.public|default(false)) %}
+    {% set menu = menu|merge([{ key: 'network-status', url: 'network-status'|url, icon: 'activity', label: 'Network Status'|trans }]) %}
+{% endif %}
+{# The account's users (Clientlix): the owner and owner links only. #}
+{% if client and (not clientlix_user|default(null) or clientlix_user.owner) %}
+    {% set menu = menu|merge([{ key: 'users', url: 'users'|url, icon: 'users', label: 'Users'|trans }]) %}
+{% endif %}
+{# The account's contacts (Clientlix): the owner, owner links and users with the contacts permission. #}
+{% if client and (not clientlix_user|default(null) or clientlix_user.owner or 'contacts' in clientlix_user.permissions) %}
+    {% set menu = menu|merge([{ key: 'contacts', url: 'contacts'|url, icon: 'address-book', label: 'Contacts'|trans }]) %}
+{% endif %}
+{# Clientlix core patch: the Affiliates page while the program is on (Client/Affiliates); users need `affiliates`. #}
+{% if client and guest.client_affiliate_on %}
+    {% set menu = menu|merge([{ key: 'affiliates', url: 'affiliates'|url, icon: 'link', label: 'Affiliates'|trans }]) %}
+{% endif %}
+{% if client %}
+    {% set menu = menu|merge([{ key: 'profile', url: 'client/profile'|url, icon: 'user-circle', label: 'Profile'|trans }]) %}
+{% endif %}
+{% set menu = menu|filter(item => item.setting is not defined or attribute(settings, item.setting)|default('1')) %}
+{% if not client %}
+    {% set guest_keys = ['order', 'news', 'network-status']|merge(guest_tickets ? ['support'] : [])|merge(settings.require_login|default('1') ? [] : ['dashboard', 'kb']) %}
+    {% set menu = menu|filter(item => item.key in guest_keys) %}
+{% elseif clientlix_user|default(null) %}
+    {# An authorized user (Clientlix) sees only what the user's permissions open. #}
+    {# Profile is the user's own (/profile); the account's details are in the top bar menu. #}
+    {% set needs = { services: 'products', invoices: 'invoices', support: 'tickets', hosting: 'products', order: 'orders', payments: 'invoices', emails: 'emails', affiliates: 'affiliates' } %}
+    {% set menu = menu|filter(item => needs[item.key] is not defined or needs[item.key] in clientlix_user.permissions)|map(item => item.key == 'profile' ? item|merge({ url: 'profile'|url, label: 'My profile'|trans }) : item) %}
+{% endif %}
+{% if guest.extension_is_on({ mod: 'custompages' }) %}
+    {% set menu = menu|merge(guest.custompages_links|filter(custom => custom.menu)|map(custom => { key: 'page-' ~ custom.slug, url: ('page/' ~ custom.slug)|url, icon: 'link', label: custom.title })) %}
+{% endif %}
+{# Clientlix core patch: staff's own links (theme settings "Menu Links") for signed-in clients; only http(s) addresses show. #}
+{% if client %}
+    {% for i in 1..5 %}
+        {% set link_url = attribute(settings, 'menu_link_' ~ i ~ '_url')|default('')|trim %}
+        {% set link_title = attribute(settings, 'menu_link_' ~ i ~ '_title')|default('')|trim %}
+        {% if link_title and (link_url|lower starts with 'https://' or link_url|lower starts with 'http://') %}
+            {% set menu = menu|merge([{ key: 'menu-link-' ~ i, url: link_url, icon: 'external-link', label: link_title, new_tab: attribute(settings, 'menu_link_' ~ i ~ '_new_tab')|default('0') }]) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{# Clientlix (Phase 7, #396): staff's own side menu links (Custom Pages > Menu Links). #}
+{% if guest.extension_is_on({ mod: 'custompages' }) %}
+    {% for link in guest.custompages_menu_links({ place: 'side' }) %}
+        {% set menu = menu|merge([{ key: 'menu-custom-' ~ loop.index, url: link.url, icon: link.external ? 'external-link' : 'link', label: link.label, new_tab: link.new_tab }]) %}
+    {% endfor %}
+{% endif %}
+{% for item in menu %}
+    {% set is_active = current_active_menu == item.key %}
+    <li>
+        <a href="{{ item.url }}" title="{{ item.label }}"{% if is_active %} class="active" aria-current="page"{% endif %}{% if item.new_tab|default(false) %} target="_blank" rel="noopener noreferrer"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="#{{ item.icon }}"/></svg>
+            <span class="sidebar-text">{{ item.label }}</span>
+        </a>
+    </li>
+{% endfor %}
+{# Clientlix: modules add their own menu links with a widget in this slot (an <li> like the ones above). #}
+{{ render_widgets('client.theme.menu.end', { active_menu: current_active_menu }) }}

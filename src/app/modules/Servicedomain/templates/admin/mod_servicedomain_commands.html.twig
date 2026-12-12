@@ -1,0 +1,114 @@
+{# Clientlix: the domain's Module Commands on the service's Details tab (moved from Service Management); the script
+   updates the Locked and Privacy Protection values there. #}
+{% if order.status == 'active' %}
+{% if part == 'buttons' %}
+    <button class="btn btn-primary" type="button" id="cmd-domain-sync">
+        <svg class="icon">
+            <use href="#refresh" />
+        </svg>
+        <span>{{ 'Sync Now'|trans }}</span>
+    </button>
+    {# Clientlix core patch: an action the registrar cannot do is a disabled button with the reason (getUnsupportedActions). #}
+    <span class="d-inline-block"{% if 'getEpp' in service.unsupported_actions %} tabindex="0" data-bs-toggle="tooltip" title="{{ 'The registrar of this domain does not support this action through its API.'|trans }}"{% endif %}>
+    <button class="btn btn-primary" type="button" id="cmd-get-epp"{% if 'getEpp' in service.unsupported_actions %} disabled{% endif %}>
+        <svg class="icon">
+            <use href="#key" />
+        </svg>
+        <span>{{ 'Get EPP Code'|trans }}</span>
+    </button>
+    </span>
+{% elseif part == 'more' %}
+    <span class="d-block"{% if 'unlock' in service.unsupported_actions %} tabindex="0" data-bs-toggle="tooltip" title="{{ 'The registrar of this domain does not support this action through its API.'|trans }}"{% endif %}>
+    <button class="dropdown-item{% if service.locked == 0 %} d-none{% endif %}" type="button" id="cmd-domain-unlock"{% if 'unlock' in service.unsupported_actions %} disabled{% endif %}><svg class="icon dropdown-item-icon"><use href="#lock-open" /></svg>{{ 'Unlock'|trans }}</button>
+    </span>
+    <span class="d-block"{% if 'lock' in service.unsupported_actions %} tabindex="0" data-bs-toggle="tooltip" title="{{ 'The registrar of this domain does not support this action through its API.'|trans }}"{% endif %}>
+    <button class="dropdown-item{% if service.locked == 1 %} d-none{% endif %}" type="button" id="cmd-domain-lock"{% if 'lock' in service.unsupported_actions %} disabled{% endif %}><svg class="icon dropdown-item-icon"><use href="#lock" /></svg>{{ 'Lock'|trans }}</button>
+    </span>
+    <span class="d-block"{% if 'disablePrivacyProtection' in service.unsupported_actions %} tabindex="0" data-bs-toggle="tooltip" title="{{ 'The registrar of this domain does not support this action through its API.'|trans }}"{% endif %}>
+    <button class="dropdown-item{% if service.privacy == 0 %} d-none{% endif %}" type="button" id="cmd-domain-disable-pp"{% if 'disablePrivacyProtection' in service.unsupported_actions %} disabled{% endif %}><svg class="icon dropdown-item-icon"><use href="#eye" /></svg>{{ 'Disable Privacy'|trans }}</button>
+    </span>
+    <span class="d-block"{% if 'enablePrivacyProtection' in service.unsupported_actions %} tabindex="0" data-bs-toggle="tooltip" title="{{ 'The registrar of this domain does not support this action through its API.'|trans }}"{% endif %}>
+    <button class="dropdown-item{% if service.privacy == 1 %} d-none{% endif %}" type="button" id="cmd-domain-enable-pp"{% if 'enablePrivacyProtection' in service.unsupported_actions %} disabled{% endif %}><svg class="icon dropdown-item-icon"><use href="#eye-off" /></svg>{{ 'Enable Privacy'|trans }}</button>
+    </span>
+{% else %}
+<script nonce="{{ csp_nonce }}">
+    document.addEventListener("DOMContentLoaded", function() {
+        // Clientlix core patch: with the Email registrar the request goes to the domain's ticket (Servicedomain/DomainTickets.php).
+        const requested = {% if service.ticket_mode|default(false) %}{{ 'Request added to the domain ticket.'|trans|json_encode|raw }}{% else %}null{% endif %};
+        const done = (fn) => (result) => requested ? Clientlix.message(requested) : fn(result);
+
+        document.getElementById('cmd-domain-lock').addEventListener('click', function(event) {
+            Clientlix.api.admin.post('servicedomain/lock', { order_id: {{ order.id }} },
+                done((result) => {
+                    Clientlix.message("{{ 'Domain locked'|trans }}");
+
+                    document.getElementById('cmd-domain-lock').classList.add('d-none');
+                    document.getElementById('cmd-domain-unlock').classList.remove('d-none');
+
+                    document.getElementById('locked-value').innerHTML = '<span class="badge text-bg-danger">{{ "Yes"|trans }}</span>';
+                }));
+        });
+
+        document.getElementById('cmd-domain-unlock').addEventListener('click', function(event) {
+            Clientlix.api.admin.post('servicedomain/unlock', { order_id: {{ order.id }} },
+                done((result) => {
+                    Clientlix.message("{{ 'Domain unlocked'|trans }}");
+
+                    document.getElementById('cmd-domain-lock').classList.remove('d-none');
+                    document.getElementById('cmd-domain-unlock').classList.add('d-none');
+
+                    document.getElementById('locked-value').innerHTML = '<span class="badge text-bg-success">{{ "No"|trans }}</span>';
+                }));
+        });
+
+        document.getElementById('cmd-domain-enable-pp').addEventListener('click', function(event) {
+            Clientlix.api.admin.post('servicedomain/enable_privacy_protection',{ order_id: {{ order.id }} },
+                done((result) => {
+                    Clientlix.message("{{ 'Privacy protection enabled'|trans }}");
+
+                    document.getElementById('cmd-domain-enable-pp').classList.add('d-none');
+                    document.getElementById('cmd-domain-disable-pp').classList.remove('d-none');
+
+                    document.getElementById('privacy-value').innerHTML = '<span class="badge text-bg-danger">{{ "Enabled"|trans }}</span>';
+                }));
+        });
+
+        document.getElementById('cmd-domain-disable-pp').addEventListener('click', function(event) {
+            Clientlix.api.admin.post('servicedomain/disable_privacy_protection', { order_id: {{ order.id }} },
+                done((result) => {
+                    Clientlix.message("{{ 'Privacy protection disabled'|trans }}");
+
+                    document.getElementById('cmd-domain-disable-pp').classList.add('d-none');
+                    document.getElementById('cmd-domain-enable-pp').classList.remove('d-none');
+
+                    document.getElementById('privacy-value').innerHTML = '<span class="badge text-bg-success">{{ "Disabled"|trans }}</span>';
+                }));
+        });
+
+        document.getElementById('cmd-get-epp').addEventListener('click', function(event) {
+            Clientlix.api.admin.post('servicedomain/get_transfer_code', { order_id: {{ order.id}}, details: 1 },
+                done((result) => {
+                    Clientlix.message(result.emailed
+                        ? {{ 'The registrar has emailed the transfer code to the domain contact.'|trans|json_encode|raw }}
+                        : {{ 'Domain transfer code is: :code'|trans|json_encode|raw }}.replace(':code', () => result.code));
+                }));
+        });
+
+        document.getElementById('cmd-domain-sync').addEventListener('click', function(event) {
+            const syncButton = event.currentTarget;
+            syncButton.disabled = true;
+
+            Clientlix.api.admin.post('servicedomain/sync', { order_id: {{ order.id }} },
+                (result) => {
+                    Clientlix.message({{ 'Domain synchronized with registrar'|trans|json_encode|raw }});
+                    window.location.reload();
+                },
+                (error) => {
+                    syncButton.disabled = false;
+                    Clientlix.message(`${error.message} (${error.code})`, 'error');
+                });
+        });
+    });
+</script>
+{% endif %}
+{% endif %}

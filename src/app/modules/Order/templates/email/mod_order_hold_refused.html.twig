@@ -1,0 +1,13 @@
+{# Clientlix core patch: the message only; the email layout (Email Settings > Email Layout) adds the page, header and footer (CF-234). #}
+{% block subject %}[{{ guest.system_company.name }}] {{ 'Your order could not be accepted'|trans }}{% endblock %}
+{% block content %}
+{% set email_title %}{{ 'Your order could not be accepted'|trans }}{% endset %}
+		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ 'Your order could not be accepted'|trans }}</h1>
+		<p style="margin:0 0 16px;">{{ 'Hello :name,'|trans({':name': c.first_name|default('')}) }}</p>
+		<p style="margin:0 0 16px;">{{ 'We have reviewed your order and could not accept it. It has been cancelled, with its invoice, and nothing was charged:'|trans }}</p>
+		<ul style="margin:0 0 16px; padding-left:20px;">
+		{% for o in orders|default([]) %}<li>{{ 'Order #:id: :title'|trans({':id': o.id, ':title': o.title}) }}</li>{% endfor %}
+		</ul>
+		<p style="margin:0 0 16px;">{{ 'Please contact us if you think this is wrong.'|trans }}</p>
+		<p style="margin:0 0 0;">{{ guest.system_email.signature }}</p>
+{% endblock %}

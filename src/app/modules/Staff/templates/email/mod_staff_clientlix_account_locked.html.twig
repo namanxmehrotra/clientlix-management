@@ -1,0 +1,17 @@
+{# Clientlix: a staff member locked their account from a new sign-in alert (Clientlix/SignInAlerts.php), to every Super Administrator. The email layout adds the page, header and footer. #}
+{% block subject %}[{{ guest.system_company.name }}] {{ 'A staff account was locked'|trans }}{% endblock %}
+{% block content %}
+{% set email_title %}{{ 'A staff account was locked'|trans }}{% endset %}
+{% set email_audience = 'staff' %}
+		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ 'A staff account was locked'|trans }}</h1>
+		<p style="margin:0 0 16px;">{{ 'Hello %name%,'|trans({'%name%': name|default('')}) }}</p>
+		<p style="margin:0 0 16px;">{{ '%staff% (%email%) said a sign-in to their account was not them. The account is signed out everywhere and its password and API key were replaced; they were emailed a link to choose a new password.'|trans({'%staff%': login.name|default(''), '%email%': login.email|default('')}) }}</p>
+		<p style="margin:0 0 16px; font-size:13px; color:#64748b;">{{ 'Locked at %time% from %ip%.'|trans({'%time%': locked_at|default('') ? locked_at|format_datetime : '', '%ip%': ip|default('')}) }}</p>
+		<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+			<tr><td bgcolor="{{ guest.system_company.brand_color|default('#2563eb') }}" style="border-radius:999px; background-color:{{ guest.system_company.brand_color|default('#2563eb') }}; mso-padding-alt:13px 30px;">
+				<a href="{{ audit_url|default('') }}" target="_blank" style="display:inline-block; padding:13px 30px; border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:{{ guest.system_company.brand_text|default('#ffffff') }}; text-decoration:none;">{{ 'Open the audit log'|trans }}</a>
+			</td></tr>
+		</table>
+		<p style="margin:0 0 16px; padding:12px 16px; background-color:#fdf1d8; border:1px solid #f3d9a4; border-radius:10px; font-size:14px; line-height:22px; color:#7a4a05;">{{ 'Check what the account did in the audit log, and its recent staff activity.'|trans }}</p>
+		<p style="margin:0 0 0;">{{ guest.system_email.signature }}</p>
+{% endblock %}

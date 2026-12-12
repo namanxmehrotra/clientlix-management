@@ -1,0 +1,18 @@
+# Clientlix: point your domain's document root at the public/ folder; nothing else here belongs on the web.
+# If your host cannot change the document root, this file sends every request to public/, so app/, config/,
+# storage/, translations/, bin/ and vendor/ stay out of reach. It is not used when public/ is the document root.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite nothing here is served.
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</IfModule>

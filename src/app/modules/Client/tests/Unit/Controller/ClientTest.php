@@ -1,0 +1,58 @@
+<?php
+
+/**
+ * Copyright 2022-2026 FOSSBilling
+ * SPDX-License-Identifier: Apache-2.0.
+ *
+ * @copyright FOSSBilling (https://www.fossbilling.org)
+ * @license http://www.apache.org/licenses/LICENSE-2.0 Apache-2.0
+ */
+
+declare(strict_types=1);
+
+use Clientlix\Mod\Client\Controller\Client;
+
+use function Tests\Helpers\container;
+use function Tests\Helpers\moduleService;
+
+test('password reset confirmation passes the validated hash to the template', function (): void {
+    $hash = 'password';
+
+    $service = Mockery::mock(Clientlix\Mod\Client\Service::class);
+    $service->shouldReceive('password_reset_valid')
+        ->once()
+        ->with(['hash' => $hash])
+        ->andReturn(1);
+
+    $di = container();
+    $di['mod_service'] = $di->protect(moduleService(['client' => $service]));
+
+    $controller = new Client();
+    $controller->setDi($di);
+
+    $boxAppMock = Mockery::mock('Clientlix\App');
+    $boxAppMock->shouldReceive('render')
+        ->once()
+        ->with('mod_client_set_new_password', ['hash' => $hash])
+        ->andReturn('rendered');
+
+    expect($controller->get_reset_password_confirm($boxAppMock, $hash))->toBe('rendered');
+});
+
+test('the email confirmation link goes back to the checkout when this browser has a cart', function (int $items, string $to): void {
+    $client = Mockery::mock(Clientlix\Mod\Client\Service::class);
+    $client->shouldReceive('approveClientEmailByHash')->once()->with('abc');
+    $cart = Mockery::mock(Clientlix\Mod\Cart\Service::class);
+    $cart->shouldReceive('countSessionCartItems')->andReturn($items);
+    $di = container();
+    $di['mod_service'] = $di->protect(moduleService(['client' => $client, 'cart' => $cart]));
+    $controller = new Client();
+    $controller->setDi($di);
+    $app = Mockery::mock('Clientlix\App');
+    $app->shouldReceive('redirect')->once()->with($to)->andReturn(new Symfony\Component\HttpFoundation\RedirectResponse($to));
+
+    expect($controller->get_client_confirmation($app, 'abc')->headers->get('Location'))->toBe($to);
+})->with([
+    'a cart' => [2, '/cart'],
+    'no cart' => [0, '/'],
+]);

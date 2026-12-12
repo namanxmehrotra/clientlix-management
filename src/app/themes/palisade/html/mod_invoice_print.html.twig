@@ -1,0 +1,260 @@
+{# Clientlix: FOSSBilling's printable invoice with the invoice number as FOSSBilling formats it (serie_nr, which
+   follows the invoice_number_padding setting) instead of a hard-coded 5-digit padding. #}
+{% import 'macro_functions.html.twig' as mf %}
+{% set nr = invoice.serie_nr %}
+{% set seller = invoice.seller %}
+{% set buyer = invoice.buyer %}
+{% set company = guest.system_company %}
+{% set locale = guest.system_locale|default('en_US') %}
+
+{% set is_rtl = locale is rtl %}
+
+<!DOCTYPE html>
+<html lang="{{ locale|replace({'_': '-'}) }}" dir="{{ is_rtl ? 'rtl' : 'ltr' }}">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# Clientlix core patch: the right-to-left stylesheet in Arabic, Hebrew and Persian, and the Branding colours, as on every other client page (CF-135 redesign). #}
+    <link rel="stylesheet" href="{{ (is_rtl ? 'build/css/palisade.rtl.css' : 'build/css/palisade.css') | asset_url }}">
+    {% set brand_css = guest.clientlix_brand.css_url|default(null) %}
+    {% if brand_css %}<link rel="stylesheet" href="{{ brand_css }}">{% endif %}
+    <link rel="shortcut icon" href="{{ guest.system_company.favicon_url }}">
+</head>
+<body>
+{# Clientlix core patch: Cloudflare leaves emails alone here; its email decode script has no CSP nonce, so obfuscated emails would never show. #}
+<!--email_off-->
+{# Clientlix core patch: the rebuilt invoice page's look: a header card with the logo, title, status and dates, the parties as cards, a tinted lines table, the totals in a panel at the end side, notes and bank details in soft boxes; on paper no shadow, glow or tint is needed to read it (CF-135 redesign). #}
+<main class="container cf-print">
+    <header class="card bf-card cf-print-head">
+        <div class="cf-print-top">
+            {% if company.logo_url %}
+                <img src="{{ company.logo_url }}" alt="{{ 'Logo'|trans }}" class="cf-print-logo">
+            {% else %}
+                <strong class="cf-print-company">{{ company.name|default('') }}</strong>
+            {% endif %}
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                {# Clientlix: with GST on, Tax Invoice, Proforma Invoice or Credit Note (Invoice/Gst.php). #}
+                {% set gst = invoice.gst|default(null) %}
+                <h1 id="invoice-title" class="bf-page-title">{{ gst ? gst.title|trans : (company.invoice_title|default('') ?: 'Invoice'|trans) }} <bdi>{{ nr }}</bdi></h1>
+                {{ mf.status_badge(invoice.status, 'invoice') }}
+            </div>
+        </div>
+        <dl class="cf-print-facts">
+            <div>
+                <dt>{{ 'Invoice Number'|trans }}</dt>
+                <dd><bdi>{{ nr }}</bdi></dd>
+            </div>
+            <div>
+                <dt>{{ 'Invoice Date'|trans }}</dt>
+                <dd>{{ invoice.created_at ? invoice.created_at|format_date : '-----' }}</dd>
+            </div>
+            <div>
+                <dt>{{ 'Due Date'|trans }}</dt>
+                <dd>{{ invoice.due_at ? invoice.due_at|format_date : '-----' }}</dd>
+            </div>
+        </dl>
+    </header>
+
+    <div class="bf-grid-2">
+        <section class="card bf-card bf-section">
+            <h2>{{ 'Company'|trans }}</h2>
+            <dl class="bf-kv">
+                {% if seller.company %}
+                    <dt>{{ 'Name'|trans }}</dt>
+                    <dd>{{ seller.company }}</dd>
+                {% endif %}
+                {% if seller.company_vat %}
+                    <dt>{{ company.tax_label|default('') ?: 'VAT'|trans }}</dt>
+                    <dd>{{ seller.company_vat }}</dd>
+                {% endif %}
+                {# Clientlix core patch (GitHub #53): the seller's company number. #}
+                {% if seller.company_number %}
+                    <dt>{{ 'Company Number'|trans }}</dt>
+                    <dd>{{ seller.company_number }}</dd>
+                {% endif %}
+                {% if seller.address %}
+                    <dt>{{ 'Address'|trans }}</dt>
+                    {# Clientlix core patch (GitHub #53): the seller address keeps its lines. #}
+                    <dd>{{ seller.address|nl2br }}</dd>
+                {% endif %}
+                {% if seller.phone %}
+                    <dt>{{ 'Phone'|trans }}</dt>
+                    <dd><bdi dir="ltr">{{ seller.phone }}</bdi></dd>
+                {% endif %}
+                {% if seller.email %}
+                    <dt>{{ 'Email'|trans }}</dt>
+                    <dd><bdi dir="ltr">{{ seller.email }}</bdi></dd>
+                {% endif %}
+                {% if seller.note|default('') %}
+                    <dt>{{ 'Note'|trans }}</dt>
+                    <dd>{{ seller.note }}</dd>
+                {% endif %}
+            </dl>
+            {# Clientlix core patch (GitHub #53): bank details only with "Display Bank Account Information on Documents", as on the PDF. #}
+            {% if company.display_bank_info|default(0) == 1 and (seller.bank_name or seller.bic or seller.account_number) %}
+                <dl class="bf-kv cf-print-box">
+                    {% if seller.bank_name %}
+                        <dt>{{ 'Bank Name'|trans }}</dt>
+                        <dd>{{ seller.bank_name }}</dd>
+                    {% endif %}
+                    {% if seller.bic %}
+                        <dt>{{ 'BIC / SWIFT Code'|trans }}</dt>
+                        <dd><bdi dir="ltr">{{ seller.bic }}</bdi></dd>
+                    {% endif %}
+                    {% if seller.account_number %}
+                        <dt>{{ 'Bank Account'|trans }}</dt>
+                        <dd><bdi dir="ltr">{{ seller.account_number }}</bdi></dd>
+                    {% endif %}
+                </dl>
+            {% endif %}
+        </section>
+        <section class="card bf-card bf-section">
+            <h2>{{ 'Billing & Delivery Address'|trans }}</h2>
+            <dl class="bf-kv">
+                {% if buyer.first_name or buyer.last_name %}
+                    <dt>{{ 'Name'|trans }}</dt>
+                    <dd>{{ buyer.first_name }} {{ buyer.last_name }}</dd>
+                {% endif %}
+                {% if buyer.company %}
+                    <dt>{{ 'Company'|trans }}</dt>
+                    <dd>{{ buyer.company }}</dd>
+                {% endif %}
+                {% if buyer.company_number %}
+                    <dt>{{ 'Company Number'|trans }}</dt>
+                    <dd>{{ buyer.company_number }}</dd>
+                {% endif %}
+                {# Clientlix core patch (GitHub #31): the purchase order number. #}
+                {% if invoice.po_number|default('') %}
+                    <dt>{{ 'PO number'|trans }}</dt>
+                    <dd><bdi dir="ltr">{{ invoice.po_number }}</bdi></dd>
+                {% endif %}
+                {% if buyer.company_vat %}
+                    <dt>{{ company.tax_label|default('') ?: 'Company VAT'|trans }}</dt>
+                    <dd>{{ buyer.company_vat }}</dd>
+                {% endif %}
+                {# Clientlix: the custom client fields shown on invoices, as copied when the invoice was made. #}
+                {% for line in buyer.custom|default([]) %}
+                    <dt>{{ line.title }}</dt>
+                    <dd>{{ line.value }}</dd>
+                {% endfor %}
+                {% if buyer.address %}
+                    <dt>{{ 'Address'|trans }}</dt>
+                    <dd>
+                        {{ buyer.address }}
+                        {% if buyer.city or buyer.state %}
+                            <br>
+                            {% if buyer.city %}{{ buyer.city }}{% endif %}
+                            {% if buyer.city and buyer.state %}, {% endif %}
+                            {% if buyer.state %}{{ buyer.state }}{% endif %}
+                        {% endif %}
+                        {% if buyer.zip or buyer.country %}
+                            <br>
+                            {% if buyer.zip %}{{ buyer.zip }}{% endif %}
+                            {% if buyer.zip and buyer.country %}, {% endif %}
+                            {% if buyer.country %}{{ buyer.country|country_name }}{% endif %}
+                        {% endif %}
+                    </dd>
+                {% endif %}
+                {% if buyer.phone %}
+                    <dt>{{ 'Phone'|trans }}</dt>
+                    <dd><bdi dir="ltr">{{ buyer.phone }}</bdi></dd>
+                {% endif %}
+            </dl>
+        </section>
+    </div>
+
+    {% if invoice.text_1 %}
+        <div class="cf-print-box">{{ (invoice.text_1 ?? '')|markdown_to_html }}</div>
+    {% endif %}
+
+    <div class="card bf-card table-responsive">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>{{ '#'|trans }}</th>
+                <th>{{ 'Title'|trans }}</th>
+                {% if gst %}<th>{{ 'SAC'|trans }}</th>{% endif %}
+                <th class="text-end">{{ 'Price'|trans }}</th>
+                <th class="text-end">{{ 'Total'|trans }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for i, item in invoice.lines %}
+                <tr>
+                    <td>{{ i+1 }}.</td>
+                    <td>{{ item.title }}</td>
+                    {% if gst %}<td>{{ item.hsn_sac|default('') }}</td>{% endif %}
+                    <td class="text-end text-nowrap">
+                        {{ item.price|format_currency(invoice.currency ?? default_currency) }}
+                        {% if item.quantity > 1 %}
+                            x {{ item.quantity }}{% if item.unit is defined and item.unit %} {{ item.unit }}{% endif %}
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">{{ item.total|format_currency(invoice.currency ?? default_currency) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card bf-card cf-print-totals">
+        <table class="table">
+            {% if gst %}
+                <tr>
+                    <td>{{ 'Taxable value'|trans }}</td>
+                    <td>{{ gst.taxable|format_currency(invoice.currency ?? default_currency) }}</td>
+                </tr>
+                {% for part in gst.components %}
+                    <tr>
+                        <td>{{ part.label }} @ {{ part.rate|number_format(2)|trim('0', 'right')|trim('.', 'right') }}%</td>
+                        <td>{{ part.amount|format_currency(invoice.currency ?? default_currency) }}</td>
+                    </tr>
+                {% endfor %}
+            {% elseif invoice.tax > 0 %}
+                <tr>
+                    <td>{{ invoice.taxname }} {{ invoice.taxrate }}%</td>
+                    <td>{{ invoice.tax|format_currency(invoice.currency ?? default_currency) }}</td>
+                </tr>
+            {% endif %}
+            {% if invoice.discount|default(0) > 0 %}
+                <tr>
+                    <td>{{ 'Discount'|trans }}</td>
+                    <td>{{ invoice.discount|format_currency(invoice.currency ?? default_currency) }}</td>
+                </tr>
+            {% endif %}
+            <tr class="cf-print-total">
+                <td><strong>{{ 'Total'|trans }}</strong></td>
+                <td><strong>{{ invoice.total|format_currency(invoice.currency ?? default_currency) }}</strong></td>
+            </tr>
+            {% if invoice.status == 'unpaid' and invoice.amount_paid|default(0) > 0 %}
+                <tr>
+                    <td>{{ 'Amount paid'|trans }}</td>
+                    <td>−{{ invoice.amount_paid|format_currency(invoice.currency ?? default_currency) }}</td>
+                </tr>
+                <tr class="cf-print-total">
+                    <td><strong>{{ 'Balance due'|trans }}</strong></td>
+                    <td><strong>{{ invoice.balance_due|format_currency(invoice.currency ?? default_currency) }}</strong></td>
+                </tr>
+            {% endif %}
+        </table>
+    </div>
+
+    {% if gst %}
+        <div class="cf-print-box">
+            <strong>{{ 'Place of supply'|trans }}:</strong> {{ gst.place_of_supply }}<br>
+            {% if gst.words %}<strong>{{ 'Amount in words'|trans }}:</strong> {{ gst.words }}<br>{% endif %}
+            {% for line in gst.notes %}{{ line|trans }}<br>{% endfor %}
+            {{ 'This is a computer-generated invoice and needs no signature.'|trans }}
+        </div>
+    {% endif %}
+    {% if invoice.reverse_charge|default(false) %}
+        <p class="cf-print-box">{{ 'VAT reverse charge: the buyer accounts for the VAT (Article 196, Directive 2006/112/EC).'|trans }}</p>
+    {% endif %}
+
+    {% if invoice.text_2 %}
+        <div class="cf-print-box">{{ (invoice.text_2 ?? '')|markdown_to_html }}</div>
+    {% endif %}
+</main>
+<!--/email_off-->
+</body>
+</html>

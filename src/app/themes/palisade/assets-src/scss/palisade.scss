@@ -1,0 +1,5341 @@
+// Palisade, the Clientlix client area theme.
+// Bootstrap 5.3 with the Clientlix palette. build.mjs also emits a
+// right-to-left copy (rtlcss) for Arabic.
+
+// ---- Fonts (self-hosted; Arabic glyphs come from IBM Plex Sans Arabic, see entry.css)
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/geist-400.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/geist-500.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/geist-600.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/geist-700.woff2") format("woff2"); }
+@font-face { font-family: "Jakarta"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/jakarta-700.woff2") format("woff2"); }
+@font-face { font-family: "Jakarta"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/jakarta-800.woff2") format("woff2"); }
+
+// ---- Brand
+$navy-950: #05131c;
+$navy-900: #0a1821;
+$navy-850: #0c2738;
+$navy-800: #10222f;
+$navy-700: #1c3445;
+$navy-600: #2a4a5e;
+$brand: #0e5a7a;
+$brand-deep: #0a4862;
+$accent: #14a39a;
+
+// ---- Bootstrap configuration
+$primary: $brand;
+$secondary: #5b6779;
+$success: #16a34a;
+$info: #0891b2;
+$warning: #d97706;
+$danger: #dc2626;
+$dark: $navy-850;
+
+$font-family-sans-serif: "Geist", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+$headings-font-family: "Jakarta", "IBM Plex Sans Arabic", "Geist", system-ui, sans-serif;
+$headings-font-weight: 700;
+$h1-font-size: 1.75rem;
+$h2-font-size: 1.375rem;
+$h3-font-size: 1.1875rem;
+$h4-font-size: 1.0625rem;
+$h5-font-size: 1rem;
+$h6-font-size: .9375rem;
+$font-size-base: .9375rem;
+$line-height-base: 1.55;
+
+$body-bg: #f2f6f8;
+$body-color: #14212b;
+$body-secondary-color: #566778;
+$border-color: #e2e9ee;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+$border-radius: .625rem;
+$border-radius-sm: .5rem;
+$border-radius-lg: .875rem;
+$border-radius-xl: 1.125rem;
+
+$box-shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
+$box-shadow: 0 6px 24px rgba(15, 23, 42, .08);
+
+$card-border-color: var(--bs-border-color);
+$card-bg: #fff;
+$card-cap-bg: transparent;
+$list-group-bg: transparent;
+$card-spacer-y: 1.25rem;
+$card-spacer-x: 1.25rem;
+$card-cap-padding-y: .875rem;
+
+$input-bg: #fff;
+$input-border-color: #d5dce7;
+$input-focus-border-color: $accent;
+$input-btn-focus-color: rgba($brand, .25);
+$input-padding-y: .55rem;
+$input-padding-x: .85rem;
+$btn-padding-y: .5rem;
+$btn-padding-x: 1rem;
+$btn-font-weight: 600;
+
+$table-cell-padding-y: .75rem;
+$table-cell-padding-x: .75rem;
+$table-th-font-weight: 600;
+
+$breadcrumb-margin-bottom: 0;
+$breadcrumb-divider: quote("/");
+
+$toast-max-width: 380px;
+
+// Dark mode
+$body-bg-dark: $navy-900;
+$body-color-dark: #e6ebf3;
+$body-secondary-color-dark: #9ca8ba;
+$body-tertiary-bg-dark: $navy-800;
+$body-secondary-bg-dark: $navy-800;
+$border-color-dark: $navy-700;
+$primary-text-emphasis-dark: $accent;
+$link-color-dark: $accent;
+$link-hover-color-dark: #8fd9cf;
+
+@import "bootstrap/scss/bootstrap";
+
+// ---- Base
+:root {
+  // Clientlix: the brand colors as variables, so a brand color chosen in the admin (Clientlix
+  // Branding.php, a generated brand.css) can change them without rebuilding the theme.
+  --pal-brand: #{$brand};
+  --pal-brand-rgb: #{red($brand)}, #{green($brand)}, #{blue($brand)};
+  --pal-brand-deep: #{$brand-deep};
+  --pal-brand-deep-rgb: #{red($brand-deep)}, #{green($brand-deep)}, #{blue($brand-deep)};
+  --pal-accent: #{$accent};
+  --pal-accent-rgb: #{red($accent)}, #{green($accent)}, #{blue($accent)};
+  --bf-sidebar-width: 264px;
+  --bf-sidebar-bg: #{$navy-850};
+  --bf-sidebar-border: #{$navy-700};
+  --bf-sidebar-text: #c6cfdc;
+  --bf-sidebar-muted: #8d99ac;
+  --bf-surface: #fff;
+  --bf-topbar-bg: rgba(244, 246, 251, .86);
+}
+
+// Native controls (radios, checkboxes, scrollbars) follow the page's mode, not the device's (meta color-scheme "light dark").
+[data-bs-theme="light"] {
+  color-scheme: light;
+}
+
+[data-bs-theme="dark"] {
+  --bf-sidebar-bg: #{$navy-950};
+  --bf-surface: #{$navy-850};
+  --bf-topbar-bg: rgba(10, 17, 29, .86);
+  --bs-body-bg: #{$navy-900};
+
+  .card {
+    --bs-card-bg: #{$navy-850};
+  }
+
+  // Dropdowns a step above the cards, with a navy edge (they took the page colour with a white edge).
+  .dropdown-menu {
+    --bs-dropdown-bg: #{$navy-800};
+    --bs-dropdown-border-color: #{$navy-700};
+    --bs-dropdown-link-hover-bg: #{$navy-700};
+    --bs-dropdown-divider-bg: #{$navy-700};
+  }
+
+  .form-control,
+  .form-select {
+    background-color: $navy-800;
+    border-color: $navy-600;
+  }
+
+  // An unticked switch or checkbox was a white pill ($input-bg), its state unreadable.
+  .form-check-input:not(:checked) {
+    background-color: $navy-800;
+    border-color: $navy-600;
+  }
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  letter-spacing: -.01em;
+}
+
+// Jakarta has 700 and 800 only: below the page title, headings use the body font at 600.
+h2, h3, h4, h5, h6,
+.h2, .h3, .h4, .h5, .h6 {
+  font-family: $font-family-sans-serif;
+  font-weight: 600;
+}
+
+[dir="rtl"] {
+  h1, h2, h3, h4, h5, h6,
+  .h1, .h2, .h3, .h4, .h5, .h6 {
+    letter-spacing: 0;
+  }
+}
+
+// Bootstrap's reboot clears only the left margin of dd: in RTL the browser's 40px start margin stayed.
+dd {
+  margin-inline-start: 0;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.icon-sm {
+  width: 16px;
+  height: 16px;
+}
+
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+// A translated placeholder in a left-to-right box (domain names) reads and starts on its own side, so it is not cut.
+[dir="rtl"] :is(input, textarea)[dir="ltr"]::placeholder {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.fs-7 {
+  font-size: .875rem;
+}
+
+[data-bs-theme="light"] .hide-theme-light,
+[data-bs-theme="dark"] .hide-theme-dark {
+  display: none !important;
+}
+
+// ---- Dropdown lists and the editor
+// Open dropdown lists take the theme's look (rounded panel, hover, check mark) where the browser has customizable
+// selects (Chrome and Edge 135+; the others keep their own list). The select stays a real select, so scripts that
+// read or change its options work unchanged. The form-select chevron stays, the browser's own icon is hidden.
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+
+  select:not([multiple]):not([size])::picker-icon {
+    display: none;
+  }
+
+  select::picker(select) {
+    margin-block: 4px;
+    padding: 4px;
+    max-block-size: min(60vh, 420px);
+    overflow-y: auto;
+    color: var(--bs-body-color);
+    background: var(--bf-surface);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(16, 26, 43, .16);
+  }
+
+  select option {
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 6px;
+  }
+
+  select option:hover,
+  select option:focus-visible {
+    background: rgba(var(--pal-brand-rgb), .1);
+    outline: none;
+  }
+
+  select option:checked {
+    font-weight: 600;
+  }
+
+  select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--pal-brand);
+  }
+
+  [data-bs-theme="dark"] select::picker(select) {
+    background: $navy-800;
+    border-color: $navy-700;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+  }
+
+  [data-bs-theme="dark"] select option:hover,
+  [data-bs-theme="dark"] select option:focus-visible {
+    background: $navy-700;
+  }
+}
+
+// The rich text editor (CKEditor, ticket replies) was white in the dark theme: its own colour variables take the navy.
+:root[data-bs-theme="dark"] {
+  --ck-color-base-background: #{$navy-800};
+  --ck-color-base-foreground: #{$navy-850};
+  --ck-color-base-border: #{$navy-600};
+  --ck-color-text: var(--bs-body-color);
+  --ck-color-focus-border: var(--pal-brand);
+  --ck-color-shadow-drop: rgba(0, 0, 0, .5);
+  --ck-color-toolbar-background: #{$navy-850};
+  --ck-color-toolbar-border: #{$navy-600};
+  --ck-color-button-default-hover-background: #{$navy-700};
+  --ck-color-button-default-active-background: #{$navy-700};
+  --ck-color-button-on-background: #{$navy-700};
+  --ck-color-button-on-hover-background: #{$navy-600};
+  --ck-color-button-on-active-background: #{$navy-600};
+  --ck-color-button-on-color: #{$accent};
+  --ck-color-split-button-hover-background: #{$navy-700};
+  --ck-color-split-button-hover-border: #{$navy-600};
+  --ck-color-dropdown-panel-background: #{$navy-800};
+  --ck-color-dropdown-panel-border: #{$navy-700};
+  --ck-color-panel-background: #{$navy-800};
+  --ck-color-panel-border: #{$navy-700};
+  --ck-color-input-background: #{$navy-850};
+  --ck-color-input-border: #{$navy-600};
+  --ck-color-input-text: var(--bs-body-color);
+  --ck-color-labeled-field-label-background: #{$navy-800};
+  --ck-color-list-background: #{$navy-800};
+  --ck-color-list-button-hover-background: #{$navy-700};
+  --ck-color-list-button-on-background: #{$navy-700};
+  --ck-color-list-button-on-background-focus: #{$navy-700};
+  --ck-color-list-button-on-text: #{$accent};
+  --ck-color-tooltip-background: #{$navy-950};
+  --ck-color-tooltip-text: var(--bs-body-color);
+  --ck-color-link-default: #{$accent};
+  --ck-color-widget-blurred-border: #{$navy-600};
+  --ck-color-widget-hover-border: var(--pal-brand);
+  --ck-color-widget-editable-focus-background: #{$navy-800};
+  --ck-color-image-caption-background: #{$navy-850};
+  --ck-color-image-caption-text: var(--bs-body-color);
+  --ck-content-font-color: var(--bs-body-color);
+  --ck-content-color-image-caption-background: #{$navy-850};
+  --ck-content-color-image-caption-text: var(--bs-body-color);
+  --ck-content-color-table-caption-background: #{$navy-850};
+  --ck-content-color-table-caption-text: var(--bs-body-color);
+}
+
+// CKEditor sets no colour on its Source view, so the browser's own dark grey showed there.
+[data-bs-theme="dark"] .ck-source-editing-area textarea {
+  color: var(--bs-body-color);
+  background: $navy-800;
+}
+
+// ---- App shell
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  @include media-breakpoint-up(lg) {
+    position: sticky;
+    top: 0;
+    flex: 0 0 var(--bf-sidebar-width);
+    width: var(--bf-sidebar-width);
+    height: 100vh;
+    background: var(--bf-sidebar-bg);
+    border-inline-end: 1px solid var(--bf-sidebar-border);
+  }
+}
+
+.sidebar-panel {
+  --bs-offcanvas-width: var(--bf-sidebar-width);
+  --bs-offcanvas-bg: var(--bf-sidebar-bg);
+  --bs-offcanvas-color: var(--bf-sidebar-text);
+  color: var(--bf-sidebar-text);
+
+  @include media-breakpoint-up(lg) {
+    height: 100%;
+  }
+
+  .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 1.5rem;
+    height: 100%;
+    padding: 1.25rem 1rem;
+    // Contains absolutely positioned children (screen reader labels): outside it, a tall menu's
+    // last ones lengthened the page and pushed the sticky sidebar up, leaving a blank strip.
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    // The menu scrolls without a visible scrollbar (wheel, touch, keyboard).
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+// Collapse buttons (initMenuCollapse in palisade.js): by the logo, and the last item of the menu.
+.sidebar-collapse-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bf-sidebar-muted);
+
+  .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+  }
+}
+
+.sidebar-foot {
+  display: none;
+  margin-top: auto;
+}
+
+.sidebar-collapse-item {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  padding: .6rem .75rem;
+  border: 0;
+  border-radius: $border-radius;
+  background: transparent;
+  color: var(--bf-sidebar-muted);
+  font-weight: 500;
+  text-align: start;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+  }
+}
+
+[dir="rtl"] .sidebar-flip {
+  transform: scaleX(-1);
+}
+
+@include media-breakpoint-up(lg) {
+  .sidebar-collapse-btn {
+    display: inline-flex;
+  }
+
+  .sidebar-foot {
+    display: block;
+  }
+
+  html.cf-menu-collapsed {
+    --bf-sidebar-width: 76px;
+
+    // Clientlix: the icon rail opens over the page on hover (or keyboard focus), as in the admin area; the page
+    // does not move. Above the top bar (1020), below the cookie notice, menus and modals.
+    .app-sidebar {
+      z-index: 1025;
+    }
+
+    .sidebar-panel {
+      width: 76px;
+      transition: width .3s var(--pal-ease) .12s, box-shadow .3s;
+    }
+
+    .app-sidebar:is(:hover, :has(:focus-visible)) .sidebar-panel {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 264px;
+      box-shadow: 24px 0 70px rgba(4, 16, 24, .35);
+    }
+
+    .sidebar-panel .offcanvas-body {
+      overflow-x: hidden;
+    }
+  }
+
+  // Collapsed and not opened: icons only.
+  html.cf-menu-collapsed .app-sidebar:not(:hover, :has(:focus-visible)) {
+    .sidebar-panel .offcanvas-body {
+      padding-inline: .75rem;
+    }
+
+    .sidebar-text,
+    .sidebar-label,
+    .sidebar-balance,
+    .sidebar-note,
+    .sidebar-collapse-btn {
+      display: none;
+    }
+
+    .sidebar-brand {
+      justify-content: center;
+      padding-inline: 0;
+
+      img {
+        width: 34px;
+        object-fit: cover;
+        object-position: left center;
+      }
+
+      // No logo image: the name's first letter, like the cropped logo.
+      .bf-logo-text {
+        width: .75em;
+        overflow: hidden;
+      }
+    }
+
+    .sidebar-nav a,
+    .sidebar-collapse-item {
+      justify-content: center;
+      padding-inline: 0;
+    }
+  }
+
+  [dir="rtl"].cf-menu-collapsed .app-sidebar:not(:hover, :has(:focus-visible)) .sidebar-brand img {
+    object-position: right center;
+  }
+}
+
+// The company name, when no company logo is set (partial_company_logo.html.twig).
+.bf-logo-text {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--bs-emphasis-color);
+  white-space: nowrap;
+}
+
+.bf-logo-text-inverse {
+  color: #fff;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .25rem .5rem .75rem;
+
+  img {
+    display: block;
+    height: 34px;
+    width: auto;
+  }
+}
+
+.sidebar-label {
+  margin: 0 0 .5rem;
+  padding: 0 .75rem;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--bf-sidebar-muted);
+}
+
+[dir="rtl"] .sidebar-label {
+  letter-spacing: 0;
+}
+
+.sidebar-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .125rem;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem .75rem;
+    border-radius: $border-radius;
+    color: var(--bf-sidebar-text);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+
+    .icon {
+      color: var(--bf-sidebar-muted);
+      transition: color .15s ease;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(255, 255, 255, .06);
+      color: #fff;
+
+      .icon {
+        color: #fff;
+      }
+    }
+
+    &.active {
+      background: linear-gradient(135deg, var(--pal-brand), var(--pal-brand-deep));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(var(--pal-brand-rgb), .35);
+
+      .icon {
+        color: #fff;
+      }
+    }
+  }
+}
+
+.sidebar-balance {
+  margin: 0 .25rem;
+  padding: .875rem 1rem;
+  border: 1px solid var(--bf-sidebar-border);
+  border-radius: $border-radius-lg;
+  background: rgba(255, 255, 255, .03);
+
+  span {
+    display: block;
+    font-size: .8rem;
+    color: var(--bf-sidebar-muted);
+  }
+
+  strong {
+    color: #fff;
+    font-size: 1.05rem;
+  }
+}
+
+.sidebar-balance-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.sidebar-balance-add {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .25rem .5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  color: var(--bf-sidebar-text);
+  font-size: .75rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  .icon { width: .875rem; height: .875rem; }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--pal-brand);
+    color: #fff;
+  }
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--bf-sidebar-border);
+  border-radius: $border-radius;
+  background: transparent;
+  color: var(--bf-sidebar-text);
+  font-size: .875rem;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+    text-decoration: none;
+  }
+}
+
+// Language menu (partials/tools.html.twig): one button with the current language; the list
+// scrolls when many languages are on.
+.lang-menu {
+  position: relative;
+  display: flex;
+  min-width: 0;
+
+  > .lang-menu-toggle {
+    min-width: 0;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.lang-menu-caret {
+  flex: none;
+  opacity: .7;
+}
+
+.lang-menu-list {
+  max-height: min(60vh, 24rem);
+  overflow-y: auto;
+}
+
+// The notifications list scrolls without a visible scrollbar, as the side menu.
+.topbar-bell-list {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// The language list shows a thin scrollbar so more languages below are seen (left side in RTL, by dir).
+.lang-menu-list {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--bs-secondary-color) 45%, transparent) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--bs-secondary-color) 45%, transparent);
+    border-radius: 6px;
+  }
+}
+
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 64px;
+  padding: .75rem 1.5rem;
+  background: var(--bf-topbar-bg);
+  backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid var(--bs-border-color);
+
+  @include media-breakpoint-down(lg) {
+    padding: .625rem 1rem;
+  }
+
+  // Phones: tighter, so the language, colour mode, bell and account all fit.
+  @include media-breakpoint-down(sm) {
+    gap: .5rem;
+  }
+
+  // The smallest phones (360px): the globe alone (the language name stays for screen readers).
+  @media (max-width: 399.98px) {
+    padding-inline: .75rem;
+
+    .topbar-lang-code {
+      display: none;
+    }
+  }
+
+  .topbar-logo {
+    min-width: 0;
+
+    img {
+      display: block;
+      height: 28px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .bf-logo-text {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .breadcrumb {
+    font-size: .875rem;
+
+    a {
+      color: var(--bs-secondary-color);
+    }
+  }
+}
+
+.topbar-menu-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: $border-radius;
+  background: var(--bf-surface);
+  color: var(--bs-body-color);
+}
+
+// Top bar end: the top menu links (theme settings "Menu Items Visible in the Top Right Menu"),
+// the user menu or the visitor's Register / Sign in buttons, and the tools when there is no sidebar.
+.topbar-end {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: .75rem;
+  margin-inline-start: auto;
+
+  @include media-breakpoint-down(sm) {
+    gap: .25rem;
+  }
+}
+
+.topbar-links {
+  align-items: center;
+  gap: 1rem;
+  font-size: .9rem;
+  font-weight: 500;
+
+  a {
+    color: var(--bs-secondary-color);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible,
+    &.active {
+      color: var(--bs-emphasis-color);
+    }
+  }
+}
+
+// Language and colour mode in the top bar: plain icon buttons beside the bell, as in the admin area.
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: .125rem;
+}
+
+.topbar-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 .5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  font-size: .85rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+  }
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+
+  .dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: .125rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--bs-body-color);
+    font-weight: 500;
+
+    // No caret: the avatar alone, as in the admin area.
+    &::after {
+      display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: var(--bs-tertiary-bg);
+    }
+  }
+
+  .dropdown-menu {
+    min-width: 220px;
+    padding: .375rem;
+    border-color: var(--bs-border-color);
+    box-shadow: $box-shadow;
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    border-radius: $border-radius-sm;
+    padding: .5rem .75rem;
+  }
+}
+
+// The bell (signed-in clients): unread badge, then the newest notifications in a dropdown.
+.topbar-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bs-secondary-color);
+
+  .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded="true"] {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+  }
+}
+
+.topbar-bell-count {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 1px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--bs-danger);
+  color: #fff;
+  font-size: .625rem;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--bf-surface);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.topbar-bell-menu {
+  width: min(360px, calc(100vw - 24px));
+  padding: 0;
+  overflow: hidden;
+  border-color: var(--bs-border-color);
+  box-shadow: $box-shadow;
+}
+
+.topbar-bell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.topbar-bell-list {
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+}
+
+.topbar-bell-row {
+  position: relative;
+  border-bottom: 1px solid var(--bs-border-color);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.topbar-bell-actions {
+  position: absolute;
+  top: .375rem;
+  inset-inline-end: .5rem;
+  display: flex;
+  gap: 2px;
+}
+
+.topbar-bell-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: $border-radius-sm;
+  background: none;
+  color: var(--bs-secondary-color);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+  }
+
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.topbar-bell-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: .625rem 1rem;
+  padding-inline-start: 1.75rem;
+  padding-inline-end: 4.5rem;
+  color: var(--bs-secondary-color);
+  font-size: .85rem;
+  line-height: 1.4;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+  }
+
+  &.is-unread {
+    color: var(--bs-emphasis-color);
+    font-weight: 500;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 1rem;
+      inset-inline-start: .75rem;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pal-brand);
+    }
+  }
+
+  small {
+    color: var(--bs-secondary-color);
+    font-weight: 400;
+  }
+}
+
+.topbar-bell-empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  color: var(--bs-secondary-color);
+  font-size: .85rem;
+  text-align: center;
+}
+
+.user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--pal-brand), var(--pal-brand-deep));
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.app-content {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 2.5rem;
+
+  @include media-breakpoint-down(lg) {
+    padding: 1.25rem 1rem 2rem;
+  }
+}
+
+.page-heading {
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  p {
+    margin: .25rem 0 0;
+    color: var(--bs-secondary-color);
+  }
+}
+
+.app-footer {
+  display: grid;
+  gap: .375rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+  font-size: .85rem;
+  text-align: center;
+}
+
+.app-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .25rem 1.25rem;
+
+  a {
+    color: var(--bs-secondary-color);
+  }
+}
+
+// partials/powered_by.html.twig: under the footer (or the content when the footer is off) and on the sign-in screens.
+.cf-powered-by {
+  margin: 0;
+  padding: 0 1rem 1rem;
+  color: var(--bs-secondary-color);
+  font-size: .75rem;
+  text-align: center;
+
+  a {
+    color: inherit;
+  }
+}
+
+.app-footer + .cf-powered-by {
+  margin-top: -.75rem;
+}
+
+// Theme setting "Show Top Button" (js/palisade.js): a round button that fades in after some
+// scrolling; its ring fills as the page goes down (--bf-top-progress, 0 to 100).
+.bf-to-top {
+  --bf-top-progress: 0;
+  position: fixed;
+  inset-block-end: 1.5rem;
+  inset-inline-end: 1.5rem;
+  z-index: 1030;
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bf-surface);
+  color: var(--bs-primary);
+  box-shadow: 0 10px 24px -10px rgba(6, 10, 18, .4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(.9);
+  transition: opacity .25s ease, transform .25s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .25s, background-color .2s ease, color .2s ease;
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--bs-primary);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 3px;
+  }
+
+  > .icon {
+    position: relative;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+// Cookie notice (Cookie Consent extension): a bar along the bottom, or from sm up a card in the
+// bottom start corner (the end corner holds the Top button and toasts). Above the Top button,
+// below menus, modals and toasts.
+.cf-cookie {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 1035;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem 1.25rem;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: .875rem 1.25rem;
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--bf-surface);
+  color: var(--bs-body-color);
+  box-shadow: 0 -10px 24px -14px rgba(6, 10, 18, .35);
+  font-size: .875rem;
+}
+
+.cf-cookie-text {
+  margin: 0;
+  max-width: 60rem;
+}
+
+.cf-cookie-card {
+  @include media-breakpoint-up(sm) {
+    inset-block-end: 1.25rem;
+    inset-inline: 1.25rem auto;
+    width: 22rem;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.125rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: $border-radius-lg;
+    box-shadow: 0 10px 24px -10px rgba(6, 10, 18, .4);
+  }
+}
+
+.bf-top-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+
+  circle {
+    fill: none;
+    stroke-width: 2.5;
+  }
+}
+
+.bf-top-track {
+  stroke: var(--bs-border-color);
+
+  .bf-to-top:hover &,
+  .bf-to-top:focus-visible & {
+    stroke: rgba(255, 255, 255, .2);
+  }
+}
+
+.bf-top-progress {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--bf-top-progress));
+  transition: stroke-dashoffset .1s linear;
+
+  .bf-to-top:hover &,
+  .bf-to-top:focus-visible & {
+    stroke: rgba(255, 255, 255, .7);
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  .bf-to-top {
+    inset-block-end: 1rem;
+    inset-inline-end: 1rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-toast {
+    animation: none;
+
+    &.showing {
+      transform: none;
+    }
+  }
+
+  .cf-toast-bar {
+    display: none;
+  }
+
+  .bf-to-top,
+  .bf-top-progress {
+    transition: none;
+  }
+}
+
+// Theme setting "Sidebar Note".
+.sidebar-note {
+  margin: 0 .25rem;
+  padding: .875rem 1rem;
+  border: 1px solid var(--bf-sidebar-border);
+  border-radius: $border-radius-lg;
+  color: var(--bf-sidebar-text);
+  font-size: .85rem;
+
+  strong {
+    display: block;
+    margin-bottom: .25rem;
+    color: #fff;
+  }
+
+  p {
+    margin: 0;
+    color: var(--bf-sidebar-muted);
+  }
+}
+
+// Theme setting "Showcase" (dashboard).
+.showcase-card {
+  border-inline-start: 4px solid var(--bs-primary);
+
+  .card-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .showcase-text > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.guest-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: .875rem;
+  border-radius: $border-radius;
+  background: rgba(var(--bs-primary-rgb), .1);
+  color: var(--bs-primary);
+}
+
+// ---- Components used by the module templates
+.card {
+  box-shadow: $box-shadow-sm;
+}
+
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  border-bottom-color: var(--bs-border-color);
+
+  h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.card-header > :only-child {
+  flex: 1 1 auto;
+}
+
+// A card header with tabs (FOSSBilling's domain page): the tabs go on their own line under the title.
+.card-header > .card-header-tabs {
+  flex: 0 0 100%;
+  margin-top: .5rem;
+}
+
+.table {
+  --bs-table-bg: transparent;
+  margin-bottom: 0;
+
+  > thead > tr > th {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+  }
+
+  > tbody > tr > td {
+    vertical-align: middle;
+  }
+}
+
+[dir="rtl"] .table > thead > tr > th {
+  letter-spacing: 0;
+}
+
+// Pagination under a list (partial_pagination from Huraga): space it from the table, and in
+// Arabic turn the first/previous/next/last arrows to the reading direction.
+.table + nav > .pagination {
+  margin-top: 1.25rem;
+}
+
+// Wrap instead of running out of a narrow card or phone screen; the small size in side columns.
+.pagination {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+
+.bf-checkout-side .pagination {
+  --bs-pagination-padding-x: 0.5rem;
+  --bs-pagination-padding-y: 0.25rem;
+  --bs-pagination-font-size: 0.875rem;
+
+  // Previous/next only: the first/last arrows do not fit one row in the side card.
+  > .page-item:first-child,
+  > .page-item:last-child {
+    display: none;
+  }
+}
+
+[dir="rtl"] .pagination .icon {
+  transform: scaleX(-1);
+}
+
+.btn-dark {
+  --bs-btn-bg: #{$navy-800};
+  --bs-btn-border-color: #{$navy-800};
+  --bs-btn-hover-bg: #{$navy-700};
+  --bs-btn-hover-border-color: #{$navy-700};
+}
+
+[data-bs-theme="dark"] .btn-dark {
+  --bs-btn-bg: #{$navy-700};
+  --bs-btn-border-color: #{$navy-600};
+  --bs-btn-hover-bg: #{$navy-600};
+}
+
+// Outline primary buttons in dark mode take the dark link colour: the brand navy on the navy page was 2.4:1.
+[data-bs-theme="dark"] .btn-outline-primary {
+  --bs-btn-color: var(--pal-accent);
+  --bs-btn-border-color: var(--pal-accent);
+  --bs-btn-disabled-color: var(--pal-accent);
+  --bs-btn-disabled-border-color: var(--pal-accent);
+}
+
+// Secondary buttons hover in a soft accent tint instead of Bootstrap's flat grey fill.
+.btn-outline-secondary {
+  --bs-btn-hover-bg: rgba(var(--pal-accent-rgb), .1);
+  --bs-btn-hover-color: var(--pal-accent);
+  --bs-btn-hover-border-color: rgba(var(--pal-accent-rgb), .45);
+  --bs-btn-active-bg: rgba(var(--pal-accent-rgb), .16);
+  --bs-btn-active-color: var(--pal-accent);
+  --bs-btn-active-border-color: rgba(var(--pal-accent-rgb), .6);
+}
+
+.badge {
+  font-weight: 600;
+}
+
+.badge[class*="bg-"],
+.badge[class*="text-bg-"] {
+  color: #fff !important;
+}
+
+.badge:empty {
+  display: none;
+}
+
+.alert {
+  border-radius: $border-radius-lg;
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.list-group-item-action,
+a.list-group-item {
+  transition: background-color .15s ease;
+}
+
+.nav-tabs .nav-link,
+.nav-pills .nav-link {
+  font-weight: 500;
+}
+
+// The invoice tabs' count badges sit centred beside their labels.
+#invoice-tab .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+  color: var(--bs-secondary-color);
+}
+
+.invoice-gateway {
+  border: 1px solid var(--bs-border-color);
+  border-radius: $border-radius;
+
+  &:hover,
+  &:has(.btn-check:checked) {
+    border-color: var(--bs-primary);
+  }
+
+  .btn-check:checked + .btn {
+    border-color: transparent;
+  }
+}
+
+// Payment method card: logo with its name underneath.
+.invoice-gateway-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  width: 9.5rem;
+  height: 100%;
+  white-space: normal;
+}
+
+.invoice-gateway-logo {
+  display: block;
+  max-width: 100%;
+}
+
+.invoice-gateway-name {
+  font-size: .8125rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.email-list {
+  border-radius: 0;
+
+  .list-group-item {
+    border: 0;
+    border-bottom: 1px solid var(--bs-border-color);
+    border-left: 2px solid transparent;
+
+    &.active {
+      border-left-color: var(--bs-primary);
+      background: rgba(var(--bs-primary-rgb), .1);
+      color: var(--bs-body-color);
+    }
+  }
+}
+
+#orderManager {
+  --bs-accordion-btn-icon: none;
+  --bs-accordion-btn-active-icon: none;
+}
+
+.fb-phone-country-code {
+  flex: 0 0 5.5rem;
+  width: 5.5rem;
+  max-width: 5.5rem;
+}
+
+.iti {
+  --iti-border-color: var(--bs-border-color);
+  --iti-dropdown-bg: var(--bs-body-bg);
+  --iti-hover-color: rgba(var(--bs-primary-rgb), .08);
+  --iti-icon-color: var(--bs-secondary-color);
+  width: 100%;
+}
+
+.iti__country-selector,
+.iti__search-input {
+  color: var(--bs-body-color);
+}
+
+.iti__search-input {
+  background-color: var(--bs-body-bg);
+}
+
+.db-avatar {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background-color: var(--bs-secondary-bg);
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Neutral avatar instead of FOSSBilling's generated identicons (the inline style sets those). */
+.db-avatar {
+  background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Crect width="40" height="40" fill="%23e6ebf3"/%3E%3Ccircle cx="20" cy="15.5" r="6.5" fill="%238a96a8"/%3E%3Cpath d="M7.5 36c1.4-7.2 6.3-11.2 12.5-11.2S31.1 28.8 32.5 36z" fill="%238a96a8"/%3E%3C/svg%3E') !important;
+}
+[data-bs-theme="dark"] .db-avatar {
+  background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Crect width="40" height="40" fill="%231a2740"/%3E%3Ccircle cx="20" cy="15.5" r="6.5" fill="%235f6f87"/%3E%3Cpath d="M7.5 36c1.4-7.2 6.3-11.2 12.5-11.2S31.1 28.8 32.5 36z" fill="%235f6f87"/%3E%3C/svg%3E') !important;
+}
+
+.wait {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(6, 10, 18, .35);
+
+  .spinner-border {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3rem;
+    height: 3rem;
+    margin: -1.5rem 0 0 -1.5rem;
+  }
+}
+
+// ---- Toasts (Clientlix.message() in js/utils.js): a card with a tinted icon, title, message,
+// close button and a bar that counts down to auto-close. Hovering keeps a toast open (Bootstrap
+// restarts the countdown afterwards, and so does the bar). Errors stay 8 s, the others 5 s.
+.toast-container.cf-toasts {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  width: min(380px, calc(100vw - 2rem));
+  pointer-events: none;
+
+  > .cf-toast {
+    margin: 0;
+  }
+}
+
+.cf-toast {
+  --cf-toast-tone: var(--bs-primary);
+  --cf-toast-tone-rgb: var(--bs-primary-rgb);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  width: 100%;
+  max-width: none;
+  padding: .875rem .875rem 1rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 14px;
+  background: var(--bf-surface);
+  color: var(--bs-body-color);
+  box-shadow: 0 12px 32px -12px rgba(6, 10, 18, .3), 0 2px 6px rgba(6, 10, 18, .06);
+  pointer-events: auto;
+  // In when it appears (display none → block); out with Bootstrap's fade, sinking a little.
+  animation: cf-toast-in .32s cubic-bezier(.2, .8, .2, 1);
+
+  &.fade {
+    transition: opacity .2s ease, transform .2s ease;
+  }
+
+  &.showing {
+    transform: translateY(6px) scale(.98);
+  }
+}
+
+.cf-toast-success { --cf-toast-tone: var(--bs-success); --cf-toast-tone-rgb: var(--bs-success-rgb); }
+.cf-toast-error { --cf-toast-tone: var(--bs-danger); --cf-toast-tone-rgb: var(--bs-danger-rgb); }
+.cf-toast-warning { --cf-toast-tone: var(--bs-warning); --cf-toast-tone-rgb: var(--bs-warning-rgb); }
+
+.cf-toast-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  background: rgba(var(--cf-toast-tone-rgb), .12);
+  color: var(--cf-toast-tone);
+
+  .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.cf-toast-content {
+  flex: 1;
+  min-width: 0;
+  padding-top: .0625rem;
+}
+
+.cf-toast-title {
+  display: block;
+  font-weight: 600;
+  font-size: .9rem;
+  line-height: 1.35;
+}
+
+.cf-toast-message {
+  margin-top: .125rem;
+  color: var(--bs-secondary-color);
+  font-size: .85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.cf-toast-close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -.125rem -.125rem 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bs-secondary-color);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+  }
+
+  .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.cf-toast-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 3px;
+  background: var(--cf-toast-tone);
+  opacity: .7;
+  transform-origin: left center;
+  animation: cf-toast-countdown 5s linear forwards;
+
+  [dir="rtl"] & {
+    transform-origin: right center;
+  }
+
+  .cf-toast-error & {
+    animation-duration: 8s;
+  }
+
+  .cf-toast:hover &,
+  .cf-toast:focus-within & {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@keyframes cf-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.97);
+  }
+}
+
+@keyframes cf-toast-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  .toast-container.cf-toasts {
+    inset-inline: .75rem;
+    inset-block-end: .75rem;
+    width: auto;
+  }
+}
+
+// ---- Dashboard
+.stat-card {
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: $border-radius-lg;
+  background: var(--bf-surface);
+  box-shadow: $box-shadow-sm;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .15s ease, transform .15s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(var(--bs-primary-rgb), .5);
+    color: inherit;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
+  .stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: .875rem;
+    border-radius: $border-radius;
+    background: rgba(var(--bs-primary-rgb), .1);
+    color: var(--bs-primary);
+  }
+
+  .stat-label {
+    font-size: .85rem;
+    color: var(--bs-secondary-color);
+  }
+
+  .stat-value {
+    font-family: $headings-font-family;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .stat-meta {
+    margin-top: .25rem;
+    font-size: .8rem;
+    color: var(--bs-secondary-color);
+  }
+}
+
+.stat-card.is-alert .stat-icon {
+  background: rgba(var(--bs-warning-rgb), .14);
+  color: var(--bs-warning);
+}
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .875rem 1.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  color: inherit;
+  text-decoration: none;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--bs-tertiary-bg);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .list-row-title {
+    font-weight: 500;
+  }
+
+  .list-row-meta {
+    font-size: .8rem;
+    color: var(--bs-secondary-color);
+  }
+}
+
+// Hosting accounts (templates mod_servicehosting_account*): /hosting has one card per
+// account; /hosting/:id is the account (hero, then its usage: meters, resources, websites).
+.clientlix-hosting-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: $border-radius;
+  background: linear-gradient(135deg, var(--pal-accent), var(--pal-brand-deep));
+  box-shadow: 0 4px 14px rgba(var(--pal-brand-rgb), .28);
+  color: #fff;
+  font-family: $headings-font-family;
+  font-size: 1.15rem;
+  font-weight: 700;
+
+  &.is-large {
+    width: 60px;
+    height: 60px;
+    border-radius: $border-radius-lg;
+    font-size: 1.6rem;
+  }
+}
+
+.clientlix-hosting-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bf-surface);
+  box-shadow: $box-shadow-sm;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+
+  // A brand line along the top that shows on hover.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--pal-accent), var(--pal-brand-deep));
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(var(--bs-primary-rgb), .45);
+    box-shadow: $box-shadow;
+    color: inherit;
+    text-decoration: none;
+    transform: translateY(-2px);
+
+    &::before {
+      opacity: 1;
+    }
+
+    .clientlix-hosting-card-open {
+      color: var(--bs-primary);
+    }
+  }
+}
+
+.clientlix-hosting-card-domain {
+  font-family: $headings-font-family;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.clientlix-hosting-card-plan {
+  margin-top: .125rem;
+  font-size: .85rem;
+  color: var(--bs-secondary-color);
+}
+
+.clientlix-hosting-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-top: .875rem;
+  border-top: 1px solid var(--bs-border-color);
+  font-size: .8rem;
+  color: var(--bs-secondary-color);
+}
+
+.clientlix-hosting-card-open {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-weight: 600;
+  transition: color .15s ease;
+}
+
+.clientlix-hosting-hero {
+  background:
+    radial-gradient(circle at 100% 0, rgba(var(--pal-accent-rgb), .12), transparent 40%),
+    var(--bf-surface);
+
+  .card-body {
+    padding: 1.5rem;
+  }
+}
+
+.clientlix-hosting-hero-domain {
+  font-size: 1.5rem;
+}
+
+.clientlix-hosting-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .375rem .875rem;
+  font-size: .875rem;
+  color: var(--bs-secondary-color);
+}
+
+.clientlix-hosting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+  }
+}
+
+.clientlix-hosting-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: $border-radius-sm;
+  background: rgba(var(--bs-primary-rgb), .1);
+  color: var(--bs-primary);
+}
+
+.clientlix-hosting-meter {
+  background: var(--bf-surface);
+}
+
+.clientlix-hosting-meter-label {
+  font-weight: 600;
+}
+
+.clientlix-hosting-meter-percent {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}
+
+.clientlix-hosting-meter-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .375rem;
+  margin-bottom: .75rem;
+  font-family: $headings-font-family;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.clientlix-hosting-meter-of {
+  font-family: $font-family-sans-serif;
+  font-size: .875rem;
+  font-weight: 400;
+  color: var(--bs-secondary-color);
+}
+
+.clientlix-hosting-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bs-secondary-bg);
+
+  .progress-bar {
+    border-radius: 999px;
+  }
+}
+
+.clientlix-hosting-resources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: .75rem;
+}
+
+.clientlix-hosting-resource {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .875rem 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: $border-radius-lg;
+  background: var(--bf-surface);
+}
+
+.clientlix-hosting-resource-value {
+  font-family: $headings-font-family;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.clientlix-hosting-resource-label {
+  font-size: .8rem;
+  color: var(--bs-secondary-color);
+}
+
+.clientlix-hosting-site {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+
+  &:last-of-type {
+    border-bottom: 0;
+  }
+}
+
+.clientlix-hosting-site-domain {
+  font-weight: 600;
+}
+
+.clientlix-hosting-site-aliases {
+  margin-top: .25rem;
+  font-size: .8rem;
+  color: var(--bs-secondary-color);
+}
+
+.clientlix-hosting-site-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: .75rem 0 0;
+
+  > div {
+    padding: .375rem .75rem;
+    border-radius: $border-radius-sm;
+    background: var(--bs-tertiary-bg);
+  }
+
+  dt {
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+    color: var(--bs-secondary-color);
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.clientlix-hosting-tabs {
+  gap: .5rem;
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    border: 1px solid var(--bs-border-color);
+    background: var(--bf-surface);
+    color: var(--bs-body-color);
+
+    &.active {
+      border-color: var(--bs-primary);
+      background: var(--bs-primary);
+      color: #fff;
+    }
+  }
+}
+
+.clientlix-dns-note {
+  margin: .625rem 0 0;
+  font-size: .85rem;
+  color: var(--bs-secondary-color);
+}
+
+// Email tab (template mod_servicehosting_account_email): one row per email account.
+.clientlix-email-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+.clientlix-email-search {
+  width: 15rem;
+  max-width: 100%;
+}
+
+.clientlix-email-row {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  padding: .875rem 1.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.clientlix-email-address {
+  font-weight: 600;
+}
+
+.clientlix-email-meta {
+  margin-top: .125rem;
+  font-size: .8rem;
+  color: var(--bs-secondary-color);
+}
+
+.clientlix-email-bar {
+  max-width: 18rem;
+  height: 4px;
+  margin-top: .375rem;
+}
+
+.clientlix-email-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: .375rem;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+  }
+}
+
+.clientlix-email-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.clientlix-email-settings {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .25rem 1rem;
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.empty-state {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+}
+
+// An empty table's single cell: over Bootstrap's table cell padding and colour.
+.table td.empty-state {
+  padding: 2rem 1.25rem;
+  color: var(--bs-secondary-color);
+}
+
+// ---- Sign-in pages
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @include media-breakpoint-up(lg) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+.auth-brand {
+  position: relative;
+  display: none;
+  overflow: hidden;
+  padding: 3rem;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(var(--pal-accent-rgb), .28), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(var(--pal-brand-deep-rgb), .55), transparent 50%),
+    linear-gradient(160deg, $navy-850, $navy-950);
+  color: #e6ebf3;
+
+  @include media-breakpoint-up(lg) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  img {
+    height: 40px;
+    width: auto;
+  }
+
+  h2 {
+    max-width: 22ch;
+    color: #fff;
+    font-size: 1.625rem;
+    line-height: 1.2;
+  }
+
+  p {
+    max-width: 40ch;
+    color: #b5c0d1;
+  }
+
+  ul {
+    display: grid;
+    gap: .75rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: #c6cfdc;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  li .icon {
+    color: var(--pal-accent);
+  }
+
+  small {
+    color: #8d99ac;
+  }
+
+  // Sign-in page styles (Clientlix Branding.php): "brand" is a gradient of the brand color,
+  // "light" a bright panel that follows the color mode.
+  &.is-brand {
+    background:
+      radial-gradient(circle at 85% 10%, rgba(255, 255, 255, .18), transparent 45%),
+      radial-gradient(circle at 10% 95%, rgba(var(--pal-brand-deep-rgb), .6), transparent 55%),
+      linear-gradient(150deg, var(--pal-brand), var(--pal-brand-deep));
+    color: rgba(255, 255, 255, .9);
+
+    p, ul, small { color: rgba(255, 255, 255, .78); }
+    li .icon { color: #fff; }
+  }
+
+  &.is-light {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(var(--pal-brand-rgb), .14), transparent 50%),
+      linear-gradient(160deg, var(--bs-tertiary-bg), var(--bs-body-bg));
+    border-inline-end: 1px solid var(--bs-border-color);
+    color: var(--bs-body-color);
+
+    h2 { color: var(--bs-emphasis-color); }
+    p, ul { color: var(--bs-secondary-color); }
+    small { color: var(--bs-secondary-color); }
+    li .icon { color: var(--pal-brand); }
+  }
+}
+
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 1.5rem;
+
+  @include media-breakpoint-up(md) {
+    padding: 2rem 3rem;
+  }
+}
+
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  // A wide logo shrinks on phones instead of pushing the tools off the screen.
+  .auth-logo {
+    min-width: 0;
+  }
+
+  .auth-logo img {
+    display: block;
+    height: 32px;
+    max-width: 100%;
+    object-fit: contain;
+    width: auto;
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .auth-top .auth-logo {
+    visibility: hidden;
+  }
+}
+
+.auth-tools {
+  display: flex;
+  gap: .5rem;
+  margin-inline-start: auto;
+
+  .tool-btn {
+    border-color: var(--bs-border-color);
+    color: var(--bs-body-color);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--bs-tertiary-bg);
+      color: var(--bs-body-color);
+    }
+  }
+}
+
+.auth-body {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+
+  h1 {
+    font-size: 1.75rem;
+    margin-bottom: .375rem;
+  }
+
+  .auth-lead {
+    margin-bottom: 1.75rem;
+    color: var(--bs-secondary-color);
+  }
+
+  .form-control {
+    padding-top: .7rem;
+    padding-bottom: .7rem;
+  }
+
+  .btn-lg {
+    font-size: 1rem;
+  }
+}
+
+// Antispam honeypot field of the sign-up form: off screen, never seen or filled by people.
+.bf-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.auth-footer {
+  color: var(--bs-secondary-color);
+  font-size: .85rem;
+  text-align: center;
+}
+
+// ---- Error page
+.error-code {
+  font-family: $headings-font-family;
+  font-size: clamp(4rem, 12vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--pal-accent), var(--pal-brand-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+// ---- Store, checkout and payment pages (mod_order_index, mod_order_product, mod_invoice_invoice,
+// mod_client_balance, mod_invoice_thankyou; see the approved design "Store, Checkout & Payments")
+:root {
+  --bf-ink: #1b2433;
+  --bf-ink-2: #3f4a5c;
+  --bf-muted: #5b6779;
+  --bf-line: #e3e8f0;
+  --bf-line-strong: #d5dce7;
+  --bf-seg-bg: #e6ebf3;
+  --bf-seg-on: #fff;
+  --bf-pick-bg: rgba(var(--pal-brand-rgb), .06);
+  --bf-soft: #f4f6fb;
+  --bf-ok-bg: #dcf3e4;
+  --bf-ok: #0f6b3a;
+  --bf-warn-bg: #fff0d4;
+  --bf-warn: #7a4600;
+  --bf-error: #b42318;
+  --bf-tab-on-bg: #1b2433;
+  --bf-tab-on: #fff;
+  --bf-tone-0-bg: #e4eefd; --bf-tone-0: #0e48a6;
+  --bf-tone-1-bg: #fde8e8; --bf-tone-1: #9b1c1c;
+  --bf-tone-2-bg: #ede7fb; --bf-tone-2: #5b21b6;
+  --bf-tone-3-bg: #fff0d4; --bf-tone-3: #7a4600;
+  --bf-tone-4-bg: #dcf3e4; --bf-tone-4: #0f6b3a;
+}
+
+[data-bs-theme="dark"] {
+  --bf-ink: #e6ebf3;
+  --bf-ink-2: #c3ccd9;
+  --bf-muted: #9ca8ba;
+  --bf-line: #{$navy-700};
+  --bf-line-strong: #{$navy-600};
+  --bf-seg-bg: #{$navy-800};
+  --bf-seg-on: #{$navy-600};
+  --bf-pick-bg: rgba(var(--pal-accent-rgb), .14);
+  --bf-soft: #{$navy-800};
+  --bf-ok-bg: rgba(22, 163, 74, .18);
+  --bf-ok: #6ee7a0;
+  --bf-warn-bg: rgba(217, 119, 6, .2);
+  --bf-warn: #fbbf6b;
+  --bf-error: #fca5a5;
+  --bf-tab-on-bg: #e6ebf3;
+  --bf-tab-on: #{$navy-900};
+  --bf-tone-0-bg: rgba(91, 157, 255, .18); --bf-tone-0: #8bbaff;
+  --bf-tone-1-bg: rgba(248, 113, 113, .16); --bf-tone-1: #fca5a5;
+  --bf-tone-2-bg: rgba(167, 139, 250, .18); --bf-tone-2: #c4b5fd;
+  --bf-tone-3-bg: rgba(217, 119, 6, .2); --bf-tone-3: #fbbf6b;
+  --bf-tone-4-bg: rgba(22, 163, 74, .18); --bf-tone-4: #6ee7a0;
+}
+
+// Order steps in the top bar
+.bf-steps {
+  ol {
+    display: flex;
+    align-items: center;
+    gap: 1.125rem;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.bf-step {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .875rem;
+  font-weight: 600;
+  color: #7a8597;
+
+  .bf-step-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bf-line);
+    color: var(--bf-ink-2);
+    font-size: .75rem;
+  }
+
+  .bf-step-check {
+    display: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  &.is-on {
+    color: var(--bf-ink);
+
+    .bf-step-dot {
+      background: var(--pal-brand);
+      color: #fff;
+    }
+  }
+
+  &.is-done {
+    .bf-step-dot {
+      background: $success;
+      color: #fff;
+    }
+
+    .bf-step-n {
+      display: none;
+    }
+
+    .bf-step-check {
+      display: block;
+    }
+  }
+}
+
+.bf-steps-compact {
+  font-size: .8125rem;
+  color: var(--bf-muted);
+
+  // On a phone the label pushed the account menu and "Sign in" off the bar.
+  @include media-breakpoint-down(sm) {
+    display: none !important;
+  }
+}
+
+// Client lists on phones: one card per row, each value with its column name (palisade.js initStackedTables).
+.table-stack {
+  @include media-breakpoint-down(sm) {
+    thead {
+      display: none;
+    }
+
+    &.table-bordered,
+    &.table-bordered > :not(caption) > * > * {
+      border-width: 0;
+    }
+
+    tr {
+      display: block;
+      padding: .5rem 0;
+      border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: .25rem .75rem;
+      border: 0;
+      text-align: end;
+
+      &[data-label]::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--bf-muted);
+        text-align: start;
+      }
+
+      &[colspan] {
+        display: block;
+        text-align: center;
+      }
+
+      &:empty {
+        display: none;
+      }
+    }
+  }
+}
+
+// Shared pieces
+.bf-card {
+  --bs-card-border-radius: 18px;
+  --bs-card-inner-border-radius: 17px;
+  border-color: var(--bf-line);
+}
+
+.bf-section {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  @include media-breakpoint-down(md) {
+    padding: 1rem;
+    gap: .75rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+}
+
+.bf-section-head,
+.bf-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+.bf-divided {
+  border-top: 1px solid var(--bf-line);
+  padding-top: 1rem;
+}
+
+.bf-page-title {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+
+  @include media-breakpoint-down(md) {
+    font-size: 1.375rem;
+  }
+}
+
+.bf-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .875rem;
+
+  // The title and its hint take the room; the page's actions stay at the end of the row.
+  > div:first-child {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+}
+
+.bf-hint {
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--bf-muted);
+}
+
+.bf-small {
+  font-size: .8125rem;
+}
+
+.bf-label {
+  font-size: .9375rem;
+  font-weight: 600;
+  color: var(--bf-ink);
+}
+
+.bf-stack {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+  font-size: .875rem;
+}
+
+.bf-req {
+  color: var(--bf-error);
+}
+
+.bf-error {
+  font-size: .875rem;
+  color: var(--bf-error);
+}
+
+.bf-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.bf-strong {
+  font-weight: 600;
+}
+
+.bf-self-start {
+  align-self: flex-start;
+}
+
+.bf-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .75rem;
+}
+
+.bf-linkbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  font-size: .9375rem;
+  color: var(--bs-link-color);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--bs-link-hover-color);
+    text-decoration: underline;
+  }
+}
+
+.bf-btn-lg {
+  min-height: 48px;
+  padding: 0 1.375rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bf-btn-ghost {
+  --bs-btn-bg: var(--bf-surface);
+  --bs-btn-color: var(--bf-ink);
+  --bs-btn-border-color: var(--bf-line-strong);
+  --bs-btn-hover-bg: var(--bf-surface);
+  --bs-btn-hover-color: var(--bf-ink);
+  --bs-btn-hover-border-color: var(--bf-ink);
+  --bs-btn-active-bg: var(--bf-surface);
+  --bs-btn-active-color: var(--bf-ink);
+  --bs-btn-active-border-color: var(--bf-ink);
+  min-height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .4375rem .625rem;
+  border-radius: 999px;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.bf-chip-ok { background: var(--bf-ok-bg); color: var(--bf-ok); }
+.bf-chip-warn { background: var(--bf-warn-bg); color: var(--bf-warn); }
+.bf-chip-muted { background: var(--bf-seg-bg); color: var(--bf-ink-2); }
+
+// Segmented switch (billing cycles)
+.bf-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--bf-seg-bg);
+}
+
+.bf-seg-item {
+  flex: 1 1 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 50px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--bf-ink-2);
+  font-weight: 600;
+  font-size: .9375rem;
+  line-height: 1.2;
+  cursor: pointer;
+
+  &.is-on {
+    background: var(--bf-seg-on);
+    color: var(--bf-ink);
+    box-shadow: 0 1px 3px rgba(16, 26, 43, .14);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pal-brand);
+    outline-offset: 1px;
+  }
+
+  @include media-breakpoint-down(md) {
+    flex-basis: calc(50% - 3px);
+    font-size: .875rem;
+  }
+}
+
+.bf-seg-sub {
+  font-size: .8125rem;
+  font-weight: 500;
+  color: var(--bf-muted);
+}
+
+.bf-save {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--bf-ok-bg);
+  color: var(--bf-ok);
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+// Store page
+.bf-store {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-top: .75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.bf-store-head {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -.02em;
+
+    @include media-breakpoint-down(md) {
+      font-size: 1.875rem;
+    }
+  }
+
+  p {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: var(--bf-muted);
+  }
+}
+
+.bf-store-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  .bf-seg {
+    flex: 0 1 560px;
+  }
+
+  .bf-currency {
+    width: auto;
+    min-height: 44px;
+  }
+}
+
+.bf-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.bf-tab {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--bf-line-strong);
+  border-radius: 999px;
+  background: var(--bf-surface);
+  color: var(--bf-ink-2);
+  font-weight: 600;
+  font-size: .9375rem;
+  cursor: pointer;
+
+  &.is-on {
+    background: var(--bf-tab-on-bg);
+    border-color: var(--bf-tab-on-bg);
+    color: var(--bf-tab-on);
+  }
+}
+
+.bf-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.125rem;
+}
+
+.bf-product {
+  display: flex;
+  flex-direction: column;
+  gap: .875rem;
+  padding: 1.5rem;
+  border: 1px solid var(--bf-line);
+  border-radius: 18px;
+  background: var(--bf-surface);
+  box-shadow: $box-shadow-sm;
+  transition: border-color .15s ease, box-shadow .15s ease;
+
+  &:hover {
+    border-color: var(--pal-brand);
+    box-shadow: 0 8px 26px rgba(var(--pal-brand-rgb), .12);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  &.is-unavailable {
+    opacity: .6;
+  }
+
+  .bf-select {
+    margin-top: auto;
+  }
+}
+
+.bf-price {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bf-price-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+
+.bf-price-amount {
+  font-family: $headings-font-family;
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+
+.bf-price-per,
+.bf-price-note {
+  color: var(--bf-muted);
+}
+
+.bf-price-per {
+  font-size: .9375rem;
+}
+
+.bf-price-note {
+  min-height: 20px;
+  font-size: .875rem;
+}
+
+// Clientlix (forum #180): a product description rendered from Markdown, sized for its card.
+.bf-product-intro {
+  font-size: .875rem;
+  color: var(--bf-ink-2);
+  overflow-wrap: anywhere;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote,
+  pre,
+  table {
+    margin: 0 0 .5rem;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: 1.25rem;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: .75rem 0 .25rem;
+    font-size: .9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--bf-ink);
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+.bf-points {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    font-size: .875rem;
+    line-height: 1.4;
+    color: var(--bf-ink-2);
+  }
+
+  li[hidden] {
+    display: none;
+  }
+
+  .icon {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: $success;
+  }
+
+  .bf-point {
+    min-width: 0;
+
+    > * {
+      margin: 0;
+    }
+  }
+}
+
+.bf-show-all {
+  min-height: 32px;
+  font-size: .875rem;
+}
+
+.bf-highlight {
+  align-self: flex-start;
+}
+
+// Checkout
+.bf-checkout,
+.bf-pay-page {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.bf-pay-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.375rem;
+}
+
+.bf-checkout-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.75rem;
+}
+
+.bf-checkout-main {
+  flex: 999 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.bf-checkout-side {
+  flex: 1 1 330px;
+  min-width: 290px;
+
+  @include media-breakpoint-up(lg) {
+    position: sticky;
+    top: 84px;
+  }
+
+  @include media-breakpoint-down(md) {
+    min-width: 0;
+  }
+}
+
+.bf-stack-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.bf-addon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  &.is-unavailable {
+    opacity: .6;
+  }
+}
+
+.bf-addon-main {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  flex: 1 1 280px;
+}
+
+.bf-addon-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-size: 1rem;
+  }
+
+  > span {
+    font-size: .875rem;
+    color: var(--bf-muted);
+  }
+}
+
+.bf-toggle {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd3e0;
+  cursor: pointer;
+
+  span {
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+    transition: inset-inline-start .15s ease;
+  }
+
+  &[aria-checked="true"] {
+    background: var(--pal-brand);
+
+    span {
+      inset-inline-start: 21px;
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pal-brand);
+    outline-offset: 2px;
+  }
+}
+
+[data-bs-theme="dark"] .bf-toggle:not([aria-checked="true"]) {
+  background: $navy-600;
+}
+
+.bf-stepper {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--bf-line-strong);
+  border-radius: 12px;
+  background: var(--bf-surface);
+
+  &[hidden] {
+    display: none;
+  }
+
+  button {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: var(--bf-surface);
+    color: var(--bf-ink);
+    font-size: 1.25rem;
+    font-weight: 600;
+
+    &:hover {
+      background: var(--bf-soft);
+    }
+  }
+
+  input {
+    width: 56px;
+    height: 44px;
+    border: 0;
+    border-inline: 1px solid var(--bf-line);
+    background: var(--bf-surface);
+    color: var(--bf-ink);
+    text-align: center;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+}
+
+.bf-field {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.bf-account {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.bf-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bf-tone-0-bg);
+  color: var(--bf-tone-0);
+  font-weight: 700;
+}
+
+.bf-account-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span {
+    font-size: .875rem;
+    color: var(--bf-muted);
+  }
+}
+
+// Payment method cards
+.bf-pay-list {
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+}
+
+.bf-pay {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  padding: 14px 16px;
+  border: 1px solid var(--bf-line-strong);
+  border-radius: 14px;
+  background: var(--bf-surface);
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--pal-brand);
+  }
+
+  &:has(input:checked) {
+    padding: 13px 15px;
+    border: 2px solid var(--pal-brand);
+    background: var(--bf-pick-bg);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--pal-accent);
+    outline-offset: 2px;
+  }
+
+  @include media-breakpoint-down(md) {
+    gap: .625rem;
+    padding: 12px;
+
+    &:has(input:checked) {
+      padding: 11px;
+    }
+  }
+}
+
+.bf-pay-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: .8125rem;
+
+  @include media-breakpoint-down(md) {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@for $i from 0 through 4 {
+  .bf-tone-#{$i} {
+    background: var(--bf-tone-#{$i}-bg);
+    color: var(--bf-tone-#{$i});
+  }
+}
+
+.bf-pay-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  strong {
+    font-size: 1rem;
+  }
+
+  span {
+    font-size: .875rem;
+    color: var(--bf-muted);
+  }
+}
+
+.bf-pay-amount {
+  font-weight: 700;
+  font-size: .9375rem;
+  white-space: nowrap;
+}
+
+// Summary
+.bf-summary {
+  gap: .875rem;
+}
+
+.bf-lines {
+  display: flex;
+  flex-direction: column;
+  gap: .875rem;
+}
+
+.bf-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: .9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--bf-ink-2);
+
+  > :last-child {
+    color: var(--bf-ink);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.bf-line-promo,
+.bf-line-promo > :last-child {
+  color: var(--bf-ok);
+}
+
+.bf-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem;
+  padding-top: .875rem;
+  border-top: 1px solid var(--bf-line);
+
+  span {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  strong {
+    font-family: $headings-font-family;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+}
+
+.bf-promo {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+
+  .bf-label {
+    font-size: .875rem;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.bf-promo-row {
+  display: flex;
+  gap: .5rem;
+
+  .form-control {
+    flex: 1;
+  }
+}
+
+.bf-pay-btn {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 12px;
+  font-size: 1.0625rem;
+}
+
+.bf-kv {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: .5rem 1rem;
+  margin: 0;
+  font-size: .9375rem;
+
+  dt {
+    font-weight: 400;
+    color: var(--bf-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.bf-grid-2 > .bf-kv {
+  grid-template-columns: 1fr;
+  gap: .25rem;
+
+  dd {
+    font-weight: 400;
+  }
+}
+
+.bf-note {
+  padding-top: .75rem;
+  border-top: 1px solid var(--bf-line);
+  font-size: .875rem;
+  color: var(--bf-ink-2);
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Phone pay bar (checkout): the summary's total and Pay button stay in view
+.bf-paybar {
+  display: none;
+
+  @include media-breakpoint-down(lg) {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 1030;
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+    padding: .75rem 1rem 1.125rem;
+    border-top: 1px solid var(--bf-line);
+    background: var(--bf-surface);
+    box-shadow: 0 -8px 24px rgba(16, 26, 43, .08);
+
+    .bf-linkbtn {
+      min-height: 32px;
+      font-size: .875rem;
+    }
+
+    .bf-pay-btn {
+      min-height: 52px;
+      font-size: 1rem;
+    }
+  }
+}
+
+.bf-paybar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem;
+}
+
+.bf-paybar-due {
+  display: flex;
+  align-items: baseline;
+  gap: .375rem;
+
+  span {
+    font-size: .8125rem;
+    color: var(--bf-muted);
+  }
+
+  strong {
+    font-family: $headings-font-family;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+}
+
+.bf-checkout-page .app-content {
+  @include media-breakpoint-down(lg) {
+    padding-bottom: 160px;
+  }
+}
+
+.bf-checkout-page .bf-checkout-side .bf-pay-btn {
+  @include media-breakpoint-down(lg) {
+    display: none;
+  }
+}
+
+// Confirmation (checkout done, thank-you page)
+.bf-done {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  &[hidden] {
+    display: none;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: var(--bf-muted);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.bf-done-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--bf-ok-bg);
+  color: var(--bf-ok);
+
+  .icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.bf-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+// Invoice and wallet
+.bf-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  margin: 0;
+  padding-inline-start: 1.375rem;
+  font-size: .9375rem;
+  line-height: 1.55;
+}
+
+.bf-details {
+  padding: 1rem 1.125rem;
+  border: 1px dashed var(--bf-line-strong);
+  border-radius: 14px;
+  background: var(--bf-soft);
+  font-size: .9375rem;
+  line-height: 1.6;
+  color: var(--bf-ink-2);
+  overflow-wrap: anywhere;
+
+  :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.bf-details-text {
+  white-space: pre-line;
+}
+
+.bf-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: .875rem;
+}
+
+.bf-kv-row {
+  margin-top: .375rem;
+}
+
+.bf-balance {
+  padding: .875rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+
+  span {
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--bf-muted);
+  }
+
+  strong {
+    font-family: $headings-font-family;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+
+.bf-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: .625rem;
+}
+
+.bf-preset {
+  min-height: 52px;
+  border: 1px solid var(--bf-line-strong);
+  border-radius: 12px;
+  background: var(--bf-surface);
+  color: var(--bf-ink);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  cursor: pointer;
+
+  &.is-on {
+    border: 2px solid var(--pal-brand);
+    background: var(--bf-pick-bg);
+    color: var(--bs-link-color);
+  }
+}
+
+.bf-amount {
+  position: relative;
+  max-width: 260px;
+
+  .form-control {
+    padding-inline-end: 3.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+}
+
+.bf-amount-code {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: .875rem;
+  transform: translateY(-50%);
+  font-weight: 600;
+  color: var(--bf-muted);
+}
+
+.bf-sent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  font-weight: 600;
+  color: var(--bf-ok);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.bf-activity {
+  display: flex;
+  flex-direction: column;
+}
+
+.bf-activity-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem 0;
+  border-top: 1px solid var(--bf-line);
+  font-size: .9375rem;
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  strong {
+    white-space: nowrap;
+  }
+}
+
+.bf-plus {
+  color: var(--bf-ok);
+}
+
+/* Two-factor sign-in setup: the QR code for the authenticator app (twofactor.js). */
+.clientlix-qr {
+  width: 12.5rem;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* Clientlix: staff replies on a warm background, as in WHMCS, so they stand out from the client's
+   messages. The same colours as the admin area's ticket page (admin_default clientlix.scss). */
+.card.ticket-message-staff {
+  background-color: #fdf7e7;
+  border-color: #ecd9a4;
+}
+
+[data-bs-theme="dark"] .card.ticket-message-staff {
+  background-color: rgba(245, 183, 49, 0.08);
+  border-color: rgba(245, 183, 49, 0.35);
+}
+
+.card.ticket-message-staff > .card-header {
+  background-color: transparent;
+  border-bottom-color: inherit;
+}
+
+// Licence service card (mod_servicelicense_manage): key, check limits and reset.
+.bf-licence-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.bf-licence-head {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+}
+
+.bf-licence-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+
+  .icon {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.bf-licence-label {
+  display: block;
+  margin-bottom: .375rem;
+  color: var(--bs-secondary-color);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+// One click selects the whole key for copying.
+.bf-licence-code {
+  display: block;
+  padding: .75rem 1rem;
+  border: 1px dashed var(--bs-border-color);
+  border-radius: $border-radius;
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-emphasis-color);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.bf-licence-limits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 0;
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    margin: 0;
+  }
+}
+
+.bf-licence-chip {
+  padding: .125rem .5rem;
+  border-radius: 999px;
+  background: var(--bs-tertiary-bg);
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.bf-licence-reset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--bs-border-color);
+
+  > div {
+    flex: 1 1 320px;
+  }
+}
+
+.bf-licence-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  flex: none;
+}
+
+// The service page (mod_order_manage, CF-52): label/value facts in a grid, copy buttons, tabs inside a card,
+// the Manage panel of list rows and the open-invoice strip. The header reuses .clientlix-hosting-hero.
+.bf-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  margin: 0;
+}
+
+.bf-fact {
+  min-width: 0;
+  padding: .875rem 1.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+
+  dt {
+    margin-bottom: .2rem;
+    color: var(--bs-secondary-color);
+    font-size: .78rem;
+    font-weight: 500;
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Facts inside a padded card body.
+.bf-facts-inset .bf-fact {
+  padding-inline: 0;
+}
+
+.bf-copy {
+  flex: none;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  line-height: 0;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(var(--bs-primary-rgb), .08);
+    color: var(--bs-primary);
+  }
+}
+
+.bf-key {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.bf-card-tabs {
+  flex-wrap: nowrap;
+  gap: .25rem;
+  padding: .75rem 1.25rem 0;
+  border-bottom: 1px solid var(--bs-border-color);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    white-space: nowrap;
+
+    &.active {
+      box-shadow: inset 0 -2px 0 var(--bs-primary);
+      color: var(--bs-primary);
+    }
+  }
+}
+
+.bf-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: 1rem 1.25rem;
+}
+
+.bf-pay-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.bf-manage {
+  .list-row {
+    justify-content: flex-start;
+    width: 100%;
+    border-inline: 0;
+    border-top: 0;
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .list-row-title {
+    font-weight: 600;
+  }
+
+  .list-row.is-danger {
+    .clientlix-hosting-tile-icon {
+      background: rgba(var(--bs-danger-rgb), .1);
+      color: var(--bs-danger);
+    }
+
+    .list-row-title {
+      color: var(--bs-danger);
+    }
+  }
+
+  .list-row.is-off {
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+    }
+  }
+}
+
+.bf-chev {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--bs-secondary-color);
+}
+
+[dir="rtl"] .bf-chev {
+  transform: scaleX(-1);
+}
+
+.stat-card .stat-value.is-sm {
+  font-size: 1.15rem;
+}
+
+// Narrow phones: "Sign in" only (the sign-in page links to registration); Arabic labels pushed it off the bar.
+@media (max-width: 399.98px) {
+  .bf-topbar-register {
+    display: none;
+  }
+}
+
+// ---- Network Status page (mod_support_network_status): a status summary, the group switch and one
+// card per issue with a status colour along its start edge.
+.network-status {
+  .ns-ok { --ns: var(--bf-ok); --ns-bg: var(--bf-ok-bg); }
+  .ns-warn { --ns: var(--bf-warn); --ns-bg: var(--bf-warn-bg); }
+  .ns-danger { --ns: var(--bf-tone-1); --ns-bg: var(--bf-tone-1-bg); }
+  .ns-info { --ns: var(--bf-tone-0); --ns-bg: var(--bf-tone-0-bg); }
+}
+
+.ns-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: $border-radius-lg;
+  background: var(--ns-bg);
+  color: var(--bf-ink);
+
+  strong {
+    display: block;
+    font-size: 1.0625rem;
+  }
+
+  span:not(.ns-summary-icon) {
+    color: var(--bf-muted);
+    font-size: .875rem;
+  }
+}
+
+.ns-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--bf-surface);
+  color: var(--ns);
+
+  .icon { width: 1.375rem; height: 1.375rem; }
+}
+
+.ns-tabs {
+  max-width: 34rem;
+
+  .bf-seg-item {
+    flex: 1 1 0;
+    min-height: 42px;
+    text-decoration: none;
+  }
+}
+
+.ns-count {
+  display: inline-block;
+  min-width: 1.5rem;
+  margin-inline-start: .5rem;
+  padding: .0625rem .4375rem;
+  border-radius: 999px;
+  background: var(--bf-surface);
+  color: var(--bf-muted);
+  font-size: .75rem;
+  text-align: center;
+
+  .is-on & { background: var(--bf-seg-bg); }
+}
+
+.ns-issue {
+  margin-bottom: 1rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--bf-line);
+  border-inline-start: 4px solid var(--ns);
+  border-radius: $border-radius-lg;
+  background: var(--bf-surface);
+}
+
+.ns-issue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: .875rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+}
+
+.ns-status {
+  padding: .25rem .625rem;
+  border-radius: 999px;
+  background: var(--ns-bg);
+  color: var(--ns);
+  font-size: .8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ns-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: .75rem 1.5rem;
+  margin: 0 0 .875rem;
+
+  dt {
+    color: var(--bf-muted);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: .125rem 0 0;
+    color: var(--bf-ink);
+    font-size: .9375rem;
+  }
+}
+
+.ns-text {
+  margin: 0 0 .75rem;
+  color: var(--bf-ink-2);
+}
+
+.ns-updated {
+  padding-top: .75rem;
+  border-top: 1px solid var(--bf-line);
+  color: var(--bf-muted);
+  font-size: .8125rem;
+}
+
+.ns-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  padding: 2.5rem 1.25rem;
+  border: 1px dashed var(--bf-line-strong);
+  border-radius: $border-radius-lg;
+  color: var(--bf-muted);
+  text-align: center;
+
+  .icon { width: 2rem; height: 2rem; color: var(--bf-ok); }
+}
+
+// Cart page (mod_cart_index.html.twig) and the top bar's cart.
+.topbar-cart {
+  color: var(--bs-secondary-color);
+
+  .topbar-bell-count {
+    background: var(--bs-primary);
+  }
+}
+
+.bf-cart-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bf-cart-item {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  padding: .875rem 0;
+
+  & + & {
+    border-top: 1px solid var(--bf-line);
+  }
+}
+
+.bf-cart-item-icon,
+.bf-cart-empty-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--bf-soft);
+  color: var(--bs-primary);
+}
+
+.bf-cart-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: .125rem;
+  min-width: 0;
+
+  strong {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: var(--bf-muted);
+    font-size: .875rem;
+  }
+}
+
+.bf-cart-item-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+
+  del {
+    color: var(--bf-muted);
+    font-size: .8125rem;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.bf-cart-remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bf-muted);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger);
+  }
+
+  .icon { width: 18px; height: 18px; }
+}
+
+.bf-cart-signin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    border-radius: 12px;
+  }
+}
+
+.bf-cart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--bf-ink-2);
+}
+
+@include media-breakpoint-down(sm) {
+  .bf-cart-item {
+    flex-wrap: wrap;
+  }
+
+  .bf-cart-item-text {
+    flex-basis: calc(100% - 100px);
+  }
+
+  .bf-cart-item-price {
+    flex-direction: row;
+    gap: .5rem;
+    margin-inline-start: calc(42px + .875rem);
+  }
+}
+
+// Configure step for hosting and domain plans (partials/order_configure.html.twig). The order
+// forms and add-ons are FOSSBilling's templates: their headings become section titles here.
+.bf-configure {
+  gap: 1.25rem;
+
+  h4 {
+    margin: .5rem 0 .25rem !important;
+    font-size: 1.0625rem;
+    font-weight: 650;
+
+    strong { font-weight: inherit; }
+  }
+
+  h6,
+  h6 strong {
+    margin: 0;
+    font-size: .9375rem;
+    font-weight: 600;
+  }
+
+  hr { display: none; }
+
+  .table { --bs-table-bg: transparent; --bs-table-striped-bg: transparent; margin: 0; }
+
+  .table td {
+    padding: .875rem 0;
+    border-top: 1px solid var(--bf-line);
+    vertical-align: middle;
+  }
+
+  .table td p { margin: .125rem 0 0; color: var(--bf-muted); font-size: .875rem; }
+}
+
+.bf-configure-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bf-configure-desc {
+  color: var(--bf-ink-2);
+
+  p { margin-bottom: .5rem; }
+  ul { margin: 0; padding-inline-start: 1.25rem; }
+}
+
+.bf-configure-row {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+  max-width: 420px;
+}
+
+.bf-configure-qty { max-width: 120px; }
+
+.bf-configure-actions {
+  padding-top: 1rem;
+  border-top: 1px solid var(--bf-line);
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+  }
+}
+
+// ---- Modern look (CF-135): ambient glow behind the pages (in the brand and accent colours, so a brand
+// colour chosen in the admin carries through), glass top bar and surfaces, tints on the menu, tables and
+// components, and motion. Surfaces stay plain backgrounds where a modal or a fixed menu could sit inside
+// them: backdrop-filter makes an element the containing block of its fixed children.
+:root {
+  --pal-glass: rgba(255, 255, 255, .78);
+  --pal-ease: cubic-bezier(.2, .8, .2, 1);
+  --pal-glow-1: rgba(var(--pal-accent-rgb), .28);
+  --pal-glow-2: rgba(var(--pal-brand-rgb), .20);
+}
+[data-bs-theme="dark"] {
+  --pal-glass: rgba(16, 34, 47, .74);
+  --pal-glow-1: rgba(var(--pal-accent-rgb), .22);
+  --pal-glow-2: rgba(var(--pal-brand-rgb), .30);
+}
+body { isolation: isolate; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(640px 440px at 92% -4%, var(--pal-glow-1), transparent 70%),
+    radial-gradient(560px 420px at 18% 104%, var(--pal-glow-2), transparent 70%);
+}
+.app-sidebar, .sidebar-panel {
+  @include media-breakpoint-up(lg) {
+    // Glass, as in the admin area: only the panel paints it, so the collapsed rail opened over the page is one layer.
+    background: transparent;
+  }
+}
+.sidebar-panel {
+  @include media-breakpoint-up(lg) {
+    // The admin area's WiseCP rail (clientlix-admin.css .bf-sidebar): solid and deep in light mode, glass in dark
+    // mode (75%, 12px blur), one glow in the top corner. The oklch(from …) values are set only in @supports: with
+    // var() inside, an unsupported browser would drop the whole background.
+    --pal-rail-glow-at: 0 0;
+    --pal-rail-top: color-mix(in srgb, var(--pal-brand) 30%, #0b1220);
+    --pal-rail-bottom: color-mix(in srgb, var(--pal-brand) 22%, #070d16);
+    --pal-rail-glow-1: color-mix(in srgb, var(--pal-brand) 70%, transparent);
+    --pal-rail-glow-2: color-mix(in srgb, var(--pal-accent) 30%, transparent);
+    --pal-rail-blur: none;
+    [data-bs-theme="dark"] & {
+      --pal-rail-top: color-mix(in srgb, color-mix(in srgb, var(--pal-brand) 16%, #151d27) 75%, transparent);
+      --pal-rail-bottom: color-mix(in srgb, color-mix(in srgb, var(--pal-brand) 14%, #101720) 75%, transparent);
+      --pal-rail-blur: blur(12px);
+    }
+    [dir="rtl"] & { --pal-rail-glow-at: 100% 0; }
+    @supports (color: oklch(from red min(l, .5) min(c, .05) h)) {
+      --pal-rail-top: color-mix(in srgb, oklch(from var(--pal-brand) min(l, .45) c h) 30%, #0b1220);
+      --pal-rail-glow-1: color-mix(in srgb, oklch(from var(--pal-brand) max(.45, min(l, .55)) c h) 70%, transparent);
+      --pal-rail-glow-2: color-mix(in srgb, oklch(from var(--pal-accent) max(.45, min(l, .55)) c h) 30%, transparent);
+      [data-bs-theme="dark"] & {
+        --pal-rail-top: color-mix(in srgb, color-mix(in srgb, oklch(from var(--pal-brand) min(l, .42) min(c, .045) h) 16%, #151d27) 75%, transparent);
+        --pal-rail-bottom: color-mix(in srgb, color-mix(in srgb, oklch(from var(--pal-brand) min(l, .42) min(c, .045) h) 14%, #101720) 75%, transparent);
+      }
+    }
+    background:
+      radial-gradient(240px 150px at var(--pal-rail-glow-at), var(--pal-rail-glow-1), var(--pal-rail-glow-2) 55%, transparent 100%),
+      linear-gradient(180deg, var(--pal-rail-top) 0%, var(--pal-rail-bottom) 100%);
+    -webkit-backdrop-filter: var(--pal-rail-blur);
+    backdrop-filter: var(--pal-rail-blur);
+  }
+}
+.card, .stat-card { background-color: var(--pal-glass); transition: transform .35s var(--pal-ease), box-shadow .35s var(--pal-ease), border-color .35s; }
+.stat-card:hover, .stat-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(var(--pal-accent-rgb), .45);
+  box-shadow: 0 14px 32px -14px rgba(var(--pal-brand-rgb), .45);
+}
+.table > thead > tr > th {
+  background: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .09), rgba(var(--pal-brand-rgb), .06));
+  color: var(--bs-secondary-color); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
+}
+.table > tbody > tr > * { transition: background-color .25s; }
+// Row hover: one flat tint over the whole row (WiseCP's table hover).
+.table-hover > tbody > tr:hover > *, .table > tbody > tr:hover > * { --bs-table-bg-state: rgba(51, 79, 97, .07); }
+:where([data-bs-theme="dark"]) :is(.table-hover, .table) > tbody > tr:hover > * { --bs-table-bg-state: rgba(230, 238, 243, .06); }
+.btn { transition: transform .2s var(--pal-ease), box-shadow .25s, background-color .25s, border-color .25s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn-primary, .btn-primary:hover, .btn-primary:focus {
+  background-image: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand)));
+  border-color: transparent; box-shadow: 0 6px 18px -8px var(--pal-brand);
+}
+.btn-primary:hover { box-shadow: 0 10px 26px -8px var(--pal-accent); }
+.badge { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 999px; }
+.nav-tabs .nav-link.active { border-color: transparent; background: linear-gradient(90deg, var(--pal-brand), var(--pal-accent)) bottom / 100% 2px no-repeat; }
+.dropdown-menu { background-color: var(--pal-glass); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); box-shadow: 0 30px 60px -20px rgba(4, 20, 30, .30); }
+.dropdown-menu.show { animation: pal-pop .28s var(--pal-ease) backwards; }
+// A top bar menu opens over a blurred page, as in the admin area (.bf-shell::after): the menu's own blur cannot
+// reach the page from inside the blurred top bar, so without this layer the page showed through, unreadable.
+// Under the top bar (1020); the large-screen side menu stays above it, as in the admin area.
+.app-shell::after {
+  content: ""; position: fixed; inset: 0; z-index: 1015; pointer-events: none; opacity: 0;
+  background: color-mix(in srgb, var(--bs-body-bg) 30%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: opacity .3s var(--pal-ease);
+}
+.app-shell:has(.app-topbar .dropdown-menu.show)::after { opacity: 1; }
+.app-sidebar { @include media-breakpoint-up(lg) { z-index: 1016; } }
+// Solid status badges and alerts become soft chips and tinted panels in their colour.
+.badge:is(.text-bg-success, .bg-success) { background: rgba(var(--bs-success-rgb), .12) !important; color: var(--bs-success-text-emphasis) !important; }
+.badge:is(.text-bg-warning, .bg-warning) { background: rgba(var(--bs-warning-rgb), .14) !important; color: var(--bs-warning-text-emphasis) !important; }
+.badge:is(.text-bg-danger, .bg-danger) { background: rgba(var(--bs-danger-rgb), .12) !important; color: var(--bs-danger-text-emphasis) !important; }
+.badge:is(.text-bg-info, .bg-info, .text-bg-primary, .bg-primary) { background: rgba(var(--pal-brand-rgb), .10) !important; color: var(--bs-primary-text-emphasis) !important; }
+.badge:is(.text-bg-secondary, .bg-secondary) { background: var(--bs-secondary-bg) !important; color: var(--bs-secondary-color) !important; }
+.btn-success, .btn-success:hover, .btn-success:focus { background-image: linear-gradient(135deg, #14a39a, #1bb7a0); border-color: transparent; box-shadow: 0 6px 18px -8px #14a39a; }
+.alert { border-radius: $border-radius-lg; border-inline-start-width: 3px; }
+.alert-warning { background: linear-gradient(110deg, rgba(var(--bs-warning-rgb), .14), rgba(var(--bs-warning-rgb), .04) 70%); }
+.alert-danger { background: linear-gradient(110deg, rgba(var(--bs-danger-rgb), .12), rgba(var(--bs-danger-rgb), .03) 70%); }
+.alert-info, .alert-primary { background: linear-gradient(110deg, rgba(var(--pal-brand-rgb), .10), rgba(var(--pal-brand-rgb), .03) 70%); }
+.alert-success { background: linear-gradient(110deg, rgba(var(--bs-success-rgb), .12), rgba(var(--bs-success-rgb), .03) 70%); }
+// translate and scale, not transform: Popper positions the menu with an inline transform.
+@keyframes pal-pop { from { opacity: 0; translate: 0 -6px; scale: .98; } to { opacity: 1; translate: none; scale: none; } }
+// Client dashboard: the unpaid invoice first, a tinted panel with its amount and Pay; red once overdue.
+.cf-due {
+  --cf-due-rgb: var(--bs-warning-rgb);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: 1.5rem; padding: 1rem 1.25rem;
+  border: 1px solid rgba(var(--cf-due-rgb), .35); border-radius: $border-radius-lg;
+  background: linear-gradient(110deg, rgba(var(--cf-due-rgb), .16), var(--pal-glass) 65%);
+  box-shadow: 0 14px 32px -18px rgba(var(--cf-due-rgb), .6);
+  animation: pal-rise .55s var(--pal-ease) backwards;
+}
+.cf-due.is-late { --cf-due-rgb: var(--bs-danger-rgb); }
+.cf-due-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: $border-radius; background: rgba(var(--cf-due-rgb), .16); color: rgb(var(--cf-due-rgb)); }
+.cf-due-text { flex: 1 1 12rem; min-width: 0; }
+.cf-due-amount { font-family: $headings-font-family; font-size: 1.6rem; font-weight: 800; }
+.cf-due.is-late .cf-due-amount { color: var(--bs-danger-text-emphasis); }
+.stat-card.is-alert { background-image: linear-gradient(110deg, rgba(var(--bs-warning-rgb), .12), transparent 65%); }
+// Store billing cycles: even items that wrap when they do not fit, the saving as a line under each label. On a phone two
+// columns (CF-180: a sideways-scrolling row hid the longest cycles, which save the most).
+.bf-store-bar .bf-seg-cycles {
+  flex: 0 1 auto; max-width: 100%;
+  background: var(--pal-glass); border: 1px solid var(--bs-border-color);
+  @include media-breakpoint-down(sm) { flex: 1 1 100%; }
+  .bf-seg-item { flex: 0 0 auto; min-width: 104px; min-height: 54px; gap: 2px; padding: 8px 14px; white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s; }
+  @include media-breakpoint-down(sm) { .bf-seg-item { flex: 1 1 calc(50% - 3px); min-width: 0; padding-inline: 8px; white-space: normal; text-align: center; } }
+  .bf-seg-item.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); color: #fff; box-shadow: 0 6px 16px -8px var(--pal-brand); }
+  .bf-save { padding: 0; background: none; color: var(--bs-success-text-emphasis); font-size: .8rem; font-weight: 700; }
+  .bf-seg-item.is-on .bf-save { color: rgba(255, 255, 255, .85); }
+}
+.bf-tab.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); border-color: transparent; color: #fff; }
+// The checkout's billing cycles match the store's: the chosen one in the brand gradient.
+[data-bf-cycles] .bf-seg-item.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); color: #fff; box-shadow: 0 6px 16px -8px var(--pal-brand); }
+[data-bf-cycles] .bf-seg-item.is-on .bf-seg-sub { color: rgba(255, 255, 255, .85); }
+// Store hero (with a domain product on sale): a deep panel with glows, the domain search and TLD prices.
+.bf-store-head.has-search {
+  max-width: none; align-items: center; gap: .625rem; padding: 2.75rem 1.5rem 2.25rem; overflow: hidden;
+  border-radius: 1.25rem; color: #fff; text-align: center;
+  background:
+    radial-gradient(460px 280px at 88% -10%, rgba(var(--pal-accent-rgb), .5), transparent 70%),
+    radial-gradient(460px 320px at 8% 115%, rgba(var(--pal-brand-rgb), .75), transparent 70%),
+    linear-gradient(135deg, $navy-900, $navy-850);
+  box-shadow: 0 30px 60px -32px rgba(var(--pal-brand-rgb), .8);
+  animation: pal-rise .55s var(--pal-ease) backwards;
+  h1 { color: #fff; font-size: 2.25rem; }
+  p { color: rgba(255, 255, 255, .72); }
+}
+.bf-domain-search {
+  display: flex; flex-wrap: wrap; gap: .375rem; width: 100%; max-width: 640px; margin-top: .875rem; padding: .375rem;
+  border: 1px solid rgba(255, 255, 255, .18); border-radius: 1rem; background: rgba(255, 255, 255, .09);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  .form-control, .form-select { min-height: 46px; border: 0; background-color: transparent; color: #fff; box-shadow: none; }
+  .form-control { flex: 1 1 12rem; }
+  .form-control::placeholder { color: rgba(255, 255, 255, .6); }
+  .form-select { flex: 0 0 auto; width: auto; --bs-form-select-bg-img: #{escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>"))}; }
+  .form-select option { background-color: var(--bs-body-bg); color: var(--bs-body-color); }
+  .btn { display: inline-flex; align-items: center; gap: .375rem; min-height: 46px; padding-inline: 1.25rem; border-radius: .75rem; }
+  @include media-breakpoint-down(sm) { .btn { flex-grow: 1; justify-content: center; } }
+}
+.bf-tlds {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .375rem;
+  a { padding: .375rem .75rem; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; background: rgba(255, 255, 255, .06); color: #fff; font-weight: 600; font-size: .875rem; text-decoration: none; transition: background-color .25s, transform .25s var(--pal-ease); }
+  a:hover { background: rgba(255, 255, 255, .14); transform: translateY(-1px); }
+  em { margin-inline-start: .25rem; font-style: normal; font-weight: 500; color: $link-hover-color-dark; }
+}
+@keyframes pal-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+// Fill backwards only: a kept transform would trap modals in the card and cancel the hover lift.
+main .card, main .stat-card { animation: pal-rise .55s var(--pal-ease) backwards; }
+main .row > :nth-child(2) > :is(.card, .stat-card) { animation-delay: 50ms; }
+main .row > :nth-child(3) > :is(.card, .stat-card) { animation-delay: 100ms; }
+main .row > :nth-child(4) > :is(.card, .stat-card) { animation-delay: 150ms; }
+main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
+@media (prefers-reduced-motion: reduce) {
+  main .card, main .stat-card, .dropdown-menu.show, .cf-due, .bf-store-head { animation: none; }
+  .btn, .card, .stat-card { transition: none; }
+  .btn:hover, .stat-card:hover { transform: none; }
+}
+
+// ---- CF-135 part 2: client invoice and checkout
+// Invoice page: the amount first, in its status colour (amber unpaid, red overdue, green paid, grey otherwise).
+.cf-pay-hero {
+  --cf-tone-rgb: var(--bs-secondary-rgb);
+  --cf-tone-ink: var(--bf-ink-2);
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: 1rem 1.25rem;
+  border-color: rgba(var(--cf-tone-rgb), .3);
+  background-image: linear-gradient(110deg, rgba(var(--cf-tone-rgb), .14), transparent 65%);
+  box-shadow: 0 18px 40px -26px rgba(var(--cf-tone-rgb), .7);
+  &.is-warn { --cf-tone-rgb: var(--bs-warning-rgb); --cf-tone-ink: var(--bs-warning-text-emphasis); }
+  &.is-bad { --cf-tone-rgb: var(--bs-danger-rgb); --cf-tone-ink: var(--bs-danger-text-emphasis); }
+  &.is-ok { --cf-tone-rgb: var(--bs-success-rgb); --cf-tone-ink: var(--bs-success-text-emphasis); }
+  @include media-breakpoint-down(md) { padding: .875rem 1rem; }
+}
+.cf-pay-hero-text { display: flex; flex: 1 1 18rem; flex-direction: column; gap: .375rem; min-width: 0; }
+.cf-pay-hero-figure {
+  display: flex; flex-direction: column; align-items: flex-end; gap: .125rem;
+  > span { color: var(--bf-muted); font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  strong { font-family: $headings-font-family; font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; color: var(--cf-tone-ink); }
+  @include media-breakpoint-down(sm) { align-items: flex-start; }
+}
+.bf-chip-bad { background: rgba(var(--bs-danger-rgb), .12); color: var(--bs-danger-text-emphasis); }
+// The chosen method's panel carries an accent edge and a larger pay button (full width on a phone).
+.bf-pay-page [data-bf-panel] { border-inline-start: 3px solid var(--pal-accent); }
+// The payment method cards and their instructions sit in one wrapper: the same space between them as between the page's cards.
+.bf-pay-page [data-bf-pay-choose]:not([hidden]) { display: flex; flex-direction: column; gap: 1.125rem; }
+.bf-pay-page [data-bf-panel] .btn-primary.bf-btn-lg {
+  min-height: 52px; padding-inline: 1.75rem; font-size: 1.0625rem;
+  @include media-breakpoint-down(sm) { align-self: stretch; }
+}
+// The billing addresses as quiet tiles.
+.bf-pay-page .bf-grid-2 > .bf-kv { padding: .875rem 1rem; border-radius: 14px; background: var(--bf-soft); }
+// Payment method cards (checkout, invoice, wallet): a lift on hover, the chosen one tinted and lit.
+.bf-pay {
+  transition: border-color .25s, background-color .25s, box-shadow .25s, translate .25s var(--pal-ease);
+  &:hover { border-color: rgba(var(--pal-accent-rgb), .55); translate: 0 -1px; box-shadow: 0 12px 26px -18px rgba(var(--pal-brand-rgb), .6); }
+  &:has(input:checked) {
+    background: linear-gradient(110deg, rgba(var(--pal-accent-rgb), .13), rgba(var(--pal-brand-rgb), .05) 70%);
+    box-shadow: 0 14px 30px -20px rgba(var(--pal-brand-rgb), .8);
+  }
+}
+// Summary card (cart, checkout, invoice): a tinted header band and a soft glow. With a balance due
+// the invoice total above it shrinks, so the last total is the large one.
+.bf-summary {
+  --cf-pad: 1.5rem;
+  border-color: rgba(var(--pal-accent-rgb), .28);
+  box-shadow: 0 24px 50px -30px rgba(var(--pal-brand-rgb), .55);
+  @include media-breakpoint-down(md) { --cf-pad: 1rem; }
+  > h2:first-child {
+    margin: calc(-1 * var(--cf-pad)) calc(-1 * var(--cf-pad)) 0; padding: .875rem var(--cf-pad);
+    border-bottom: 1px solid var(--bf-line);
+    border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0;
+    background: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .09), rgba(var(--pal-brand-rgb), .06));
+    color: var(--bs-secondary-color); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase;
+  }
+}
+.bf-total:has(~ .bf-total) strong { font-size: 1.25rem; }
+.bf-promo { padding: .875rem; border: 1px dashed var(--bf-line-strong); border-radius: 14px; background: var(--bf-soft); }
+// Cart items: a tint on hover and brand-tinted icons.
+.bf-cart-item {
+  margin-inline: -.625rem; padding-inline: .625rem; border-radius: 12px; transition: background-color .25s;
+  &:hover { background-image: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .08), transparent 80%); }
+}
+.bf-cart-item-icon, .bf-cart-empty-icon { background: linear-gradient(135deg, rgba(var(--pal-accent-rgb), .18), rgba(var(--pal-brand-rgb), .12)); }
+.bf-cart-item-price strong { font-size: 1rem; }
+// Confirmation (checkout done, thank-you page): the check pops in with a soft ring.
+.bf-done-icon {
+  box-shadow: 0 0 0 8px rgba(var(--bs-success-rgb), .08), 0 16px 32px -14px rgba(var(--bs-success-rgb), .7);
+  animation: cf-pop-in .5s var(--pal-ease) backwards;
+}
+@keyframes cf-pop-in { from { opacity: 0; scale: .6; } to { opacity: 1; scale: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bf-pay, .bf-cart-item { transition: none; }
+  .bf-pay:hover { translate: none; }
+  .bf-done-icon { animation: none; }
+}
+
+// ---- CF-135 part 2: client services
+// The services list (mod_order_list): one row per service, its columns line up from xl; below that the row
+// stacks (title, then due date and price, then status and Manage).
+.cf-svc-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 8.5rem 10rem 7.5rem auto;
+  grid-template-areas: "icon main due price status action";
+  align-items: center;
+  gap: .5rem 1.25rem;
+  padding: .875rem 1.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  animation: pal-rise .45s var(--pal-ease) backwards;
+  &:last-of-type { border-bottom: 0; }
+  &:hover { background-image: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .08), transparent 80%); }
+  &:nth-child(2) { animation-delay: 40ms; }
+  &:nth-child(3) { animation-delay: 80ms; }
+  &:nth-child(n+4) { animation-delay: 120ms; }
+  .clientlix-hosting-monogram { grid-area: icon; width: 40px; height: 40px; }
+  > .btn { grid-area: action; justify-self: end; }
+  @include media-breakpoint-down(xl) {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "icon main main" ". due price" ". status action";
+  }
+}
+.cf-svc-main { grid-area: main; min-width: 0; }
+.cf-svc-title { display: block; overflow: hidden; color: var(--bs-emphasis-color); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cf-svc-meta, .cf-svc-sub { color: var(--bs-secondary-color); font-size: .8rem; }
+.cf-svc-cell { display: flex; flex-direction: column; min-width: 0; font-size: .875rem; }
+.cf-svc-due { grid-area: due; }
+.cf-svc-price { grid-area: price; }
+.cf-svc-status { grid-area: status; justify-self: start; }
+:is(.cf-svc-row, .cf-svc-figure) .cf-label { color: var(--bs-secondary-color); font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.cf-svc-list > nav { padding: 1rem 1.25rem; border-top: 1px solid var(--bs-border-color); }
+// Status cards over the services list (mod_order_list): small filters, one click on, a second click off.
+.cf-filter-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem;
+  @include media-breakpoint-down(md) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cf-filter-card { flex-direction: row; align-items: center; justify-content: space-between; gap: .5rem; padding: .625rem .875rem;
+  color: var(--bs-body-color); text-decoration: none; transition: border-color .15s, box-shadow .15s;
+  &::before { content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--cf-dot, var(--bs-secondary-color)); }
+  &:hover { color: var(--bs-body-color); border-color: rgba(var(--pal-accent-rgb), .45); }
+  &.active { border-color: rgb(var(--pal-accent-rgb)); box-shadow: 0 0 0 3px rgba(var(--pal-accent-rgb), .18); } }
+.cf-filter-active { --cf-dot: var(--bs-success); }
+.cf-filter-pending_setup { --cf-dot: var(--bs-warning); }
+.cf-filter-suspended { --cf-dot: var(--bs-danger); }
+.cf-filter-cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cf-filter-tk-open { --cf-dot: var(--bs-info); }
+.cf-filter-tk-on_hold { --cf-dot: var(--bs-warning); }
+.cf-filter-label { flex: 1; min-width: 0; overflow: hidden; color: var(--bs-secondary-color); font-size: .8rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cf-filter-count { color: var(--bs-emphasis-color); font-size: 1.125rem; font-weight: 700; }
+
+// The service page (mod_order_manage): a summary card with a glow, the price as the key figure, the next renewal
+// as a pill (amber within 14 days), the service's own actions, then the facts. No overflow, filter or transform
+// here: the actions open confirm dialogs.
+.cf-svc-hero {
+  background:
+    radial-gradient(520px 260px at 100% 0, rgba(var(--pal-accent-rgb), .20), transparent 70%),
+    radial-gradient(420px 240px at 0 100%, rgba(var(--pal-brand-rgb), .12), transparent 70%),
+    var(--pal-glass);
+  .clientlix-hosting-actions { margin-top: 1rem; }
+}
+.cf-svc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+// The invoice status chip (Paid, Unpaid...) in the invoice header: larger, same colours; a long one wraps.
+.bf-chip.cf-status-lg {
+  max-width: 100%; padding: .375rem .875rem; font-size: 1.125rem; line-height: 1.3; white-space: normal; overflow-wrap: anywhere;
+  @include media-breakpoint-down(sm) { font-size: 1rem; }
+}
+.cf-svc-figure {
+  display: flex; flex-direction: column; align-items: flex-end; margin-inline-start: auto; text-align: end;
+  @include media-breakpoint-down(sm) { flex-basis: 100%; align-items: flex-start; margin-inline-start: 0; text-align: start; }
+}
+.cf-svc-amount { color: var(--bs-emphasis-color); font-family: $headings-font-family; font-size: 1.75rem; font-weight: 800; line-height: 1.15; }
+.cf-svc-renew {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin-top: 1rem; padding: .375rem .875rem;
+  border: 1px solid rgba(var(--pal-accent-rgb), .28); border-radius: 1rem; background: rgba(var(--pal-accent-rgb), .10); font-size: .875rem;
+  .icon { color: var(--pal-accent); }
+  &.is-soon { border-color: rgba(var(--bs-warning-rgb), .4); background: rgba(var(--bs-warning-rgb), .14); }
+  &.is-soon .icon { color: var(--bs-warning-text-emphasis); }
+}
+.cf-svc-facts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); border-top: 1px solid var(--bs-border-color); }
+// The Manage panel's actions and the service cards' tabs, in the brand shades.
+.bf-manage .clientlix-hosting-tile-icon { background: linear-gradient(135deg, rgba(var(--pal-accent-rgb), .18), rgba(var(--pal-brand-rgb), .12)); color: var(--pal-accent); }
+.bf-manage .list-row:not(.is-off):hover { background: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .08), transparent 80%); }
+.bf-card-tabs .nav-link.active { box-shadow: none; background: linear-gradient(90deg, var(--pal-brand), var(--pal-accent)) bottom / 100% 2px no-repeat; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-svc-row { animation: none; }
+}
+
+// ---- CF-139: the domain order form's search (mod_servicedomain_order_form, domain-search.js): the TLDs to
+// tick as chips (the pinned ones first, the rest folded away), then one row per TLD as the results arrive.
+.tab-content:has([data-cf-domain-search]) { flex: 1 1 auto; min-width: 0; }
+.cf-ds-sld { flex: 1 1 14rem; max-width: 500px; }
+.cf-ds-tlds { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .875rem 0 0; }
+.cf-ds-tld {
+  display: inline-flex; align-items: center; gap: .375rem; padding: .3rem .75rem;
+  border: 1px solid var(--bs-border-color); border-radius: 999px; background: var(--pal-glass);
+  font-size: .875rem; font-weight: 600; cursor: pointer; transition: border-color .25s, background-color .25s;
+  .form-check-input { margin: 0; }
+  &:has(:checked) { border-color: rgba(var(--pal-accent-rgb), .55); background: rgba(var(--pal-accent-rgb), .10); }
+  &:has(:disabled) { opacity: .55; cursor: default; }
+}
+.cf-ds-more { flex-basis: 100%; }
+.cf-ds-more summary { color: var(--bs-link-color); font-size: .875rem; cursor: pointer; }
+.cf-ds-more-list { display: flex; flex-wrap: wrap; gap: .5rem; max-height: 14rem; margin-top: .5rem; padding: .125rem; overflow-y: auto; }
+.cf-ds-tlds .form-hint { flex-basis: 100%; margin: 0; }
+.cf-ds-results { margin: 1rem 0 0; overflow: hidden; border: 1px solid var(--bs-border-color); border-radius: $border-radius-lg; background: var(--pal-glass); }
+.cf-ds-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .625rem .875rem;
+  border-bottom: 1px solid var(--bs-border-color); animation: pal-rise .35s var(--pal-ease) backwards;
+  &:last-child { border-bottom: 0; }
+  .form-select { flex: 0 1 15rem; width: auto; min-width: 0; margin-inline-start: auto; }
+}
+.cf-ds-name { display: inline-flex; flex: 1 1 10rem; align-items: center; gap: .5rem; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.cf-ds-wait {
+  height: 2.75rem;
+  background: linear-gradient(90deg, transparent, rgba(var(--pal-accent-rgb), .14), transparent) 0 0 / 200% 100%;
+  animation: cf-ds-wait 1.2s linear infinite;
+}
+@keyframes cf-ds-wait { to { background-position: -200% 0; } }
+// Several TLDs' domain fields can show at once: each block is titled with its TLD (isolated left to right).
+.cf-ds-fields [data-domain-fields]::before { content: "\2066" attr(data-domain-fields) "\2069"; display: block; margin-bottom: .25rem; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-ds-row, .cf-ds-wait { animation: none; }
+  .cf-ds-tld { transition: none; }
+}
+
+// ---- CF-135 part 3: client support and account
+// Ticket list (mod_support_tickets): status filter cards first (.cf-filter-cards; answered waits for the client, so
+// its dot is amber), then the table; an answered ticket carries an amber edge at its row start.
+.cf-tk-table {
+  > tbody > tr.is-answered > :first-child { box-shadow: inset 3px 0 0 rgba(var(--bs-warning-rgb), .85); }
+  > tbody > tr.is-answered .cf-tk-subject { font-weight: 700; }
+  .cf-tk-subject { color: var(--bs-emphasis-color); font-weight: 600; text-decoration: none; }
+  .cf-tk-subject:hover { color: var(--bs-link-hover-color); }
+  @include media-breakpoint-up(sm) {
+    > :not(caption) > tr > :first-child { padding-inline-start: 1.25rem; }
+    > :not(caption) > tr > :last-child { padding-inline-end: 1.25rem; }
+  }
+}
+.cf-tk-pages:not(:empty) { padding: .875rem 1.25rem; border-top: 1px solid var(--bs-border-color); }
+.support-tickets .empty-state .icon { width: 2.25rem; height: 2.25rem; color: var(--pal-accent); }
+
+// One ticket (mod_support_ticket): the summary card reuses the service hero (.cf-svc-hero). The thread: the
+// client's messages sit towards the end with an accent edge, staff replies towards the start on their warm
+// background with an amber edge. No transform or filter on the cards: the secrets panel below opens dialogs.
+.cf-tk-number { color: var(--bs-secondary-color); font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.cf-tk-title { margin: .125rem 0 .5rem; font-size: clamp(1.25rem, 4.5vw, 1.625rem); overflow-wrap: anywhere; }
+.cf-tk-thread { display: flex; flex-direction: column; gap: 1rem; }
+.cf-tk-msg {
+  border-inline-start-width: 3px;
+  &.is-client { border-inline-start-color: var(--pal-accent); }
+  &.is-client > .card-header { background: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .10), transparent 80%); }
+  &.is-staff { border-inline-start-color: rgba(var(--bs-warning-rgb), .85); }
+  @include media-breakpoint-up(md) {
+    &.is-client { margin-inline-start: 3rem; }
+    &.is-staff { margin-inline-end: 3rem; }
+  }
+}
+.cf-tk-reply {
+  border-color: rgba(var(--pal-accent-rgb), .35);
+  box-shadow: 0 18px 40px -28px rgba(var(--pal-brand-rgb), .7);
+  &:focus-within { border-color: rgba(var(--pal-accent-rgb), .6); }
+}
+
+// Profile (mod_client_profile): the summary card, then the details form's sections, each titled with a fading rule.
+.cf-pf-avatar { flex: none; box-shadow: 0 0 0 3px var(--bs-body-bg), 0 0 0 5px rgba(var(--pal-accent-rgb), .45); }
+.cf-pf-who {
+  display: flex; flex-wrap: wrap; gap: .25rem .75rem; color: var(--bs-secondary-color);
+  span { color: var(--bs-emphasis-color); font-weight: 600; }
+  bdi { overflow-wrap: anywhere; }
+}
+.cf-pf-section {
+  display: flex; align-items: center; gap: .75rem; margin: 1.75rem 0 1rem;
+  color: var(--bs-secondary-color); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  &::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .4), transparent); }
+}
+
+// Wallet (mod_client_balance): the balance as the key figure (.cf-pay-hero tones), the activity rows tinted on hover.
+// The icon sits beside the title and hint, so the hero stays one short band.
+.cf-wallet-hero .cf-pay-hero-text { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .125rem .875rem; }
+.cf-wallet-icon {
+  display: inline-flex; grid-row: span 2; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border-radius: $border-radius; background: rgba(var(--cf-tone-rgb), .16); color: var(--cf-tone-ink);
+}
+.cf-wallet-hero:not(.is-ok, .is-bad) .cf-wallet-icon { background: rgba(var(--pal-accent-rgb), .14); color: var(--pal-accent); }
+.bf-wallet-page .bf-activity-row {
+  margin-inline: -.5rem; padding-inline: .5rem; border-radius: 10px; transition: background-color .25s;
+  &:hover { background-image: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .08), transparent 80%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-wallet-page .bf-activity-row { transition: none; }
+}
+
+// ---- CF-135 part 3: client billing lists and domain page
+// Invoice list (mod_invoice_index): the summary uses the invoice page's .cf-pay-hero; an overdue row carries a red
+// edge (rtlcss mirrors the inset shadow).
+.cf-inv-list tr:has(.bf-chip-bad) > td:first-child { box-shadow: inset 3px 0 0 var(--bs-danger); }
+.cf-inv-list .table > tbody > tr > td { vertical-align: middle; }
+// Quote page (mod_invoice_quote): the facts in a quiet band, the accept panel with the accent edge of the pay panel.
+.cf-quote-facts { padding-inline: 1rem; border-radius: 14px; background: var(--bf-soft); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.cf-quote-facts .bf-fact { border-bottom: 0; }
+.cf-quote-answer {
+  border-inline-start: 3px solid var(--pal-accent);
+  background: linear-gradient(110deg, rgba(var(--pal-accent-rgb), .09), transparent 70%);
+}
+// Thank-you page (mod_invoice_thankyou): the confirmation centred in a panel with a green glow.
+.cf-thanks {
+  align-items: center; margin-top: 1.5rem; padding: 2.5rem 1.5rem; text-align: center;
+  border: 1px solid rgba(var(--bs-success-rgb), .28); border-radius: 1.25rem;
+  background:
+    radial-gradient(420px 220px at 50% 0, rgba(var(--bs-success-rgb), .18), transparent 70%),
+    var(--pal-glass);
+  box-shadow: 0 28px 60px -34px rgba(var(--bs-success-rgb), .8);
+  animation: pal-rise .55s var(--pal-ease) backwards;
+  .bf-done-actions { justify-content: center; }
+  @include media-breakpoint-down(sm) { padding: 2rem 1rem; }
+}
+// Domain card (mod_servicedomain_manage): each section opens with an icon tile; lock and privacy as two tinted
+// panels side by side (stacked on a phone). No transform or filter here: the actions open confirm dialogs.
+.cf-dom-head {
+  display: flex; align-items: flex-start; gap: .875rem; margin-bottom: 1.25rem;
+  .clientlix-hosting-tile-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, rgba(var(--pal-accent-rgb), .18), rgba(var(--pal-brand-rgb), .12)); color: var(--pal-accent); }
+  > div { min-width: 0; }
+}
+.cf-dom-grid { display: grid; gap: 1rem; @include media-breakpoint-up(md) { grid-template-columns: 1fr 1fr; } }
+.cf-dom-block {
+  display: flex; flex-direction: column; align-items: flex-start; padding: 1.25rem;
+  border: 1px solid var(--bs-border-color); border-radius: 14px;
+  background: linear-gradient(160deg, rgba(var(--pal-accent-rgb), .07), transparent 60%);
+  // The button, or its wrapper when the registrar cannot do the action (disabled with a tooltip).
+  > .btn, > .cf-dom-head + .d-inline-block { margin-top: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-thanks { animation: none; }
+}
+
+// ---- CF-135 part 3: client sign-in, sign-up and product order
+// Sign-in pages (every sign-in style): glows drifting in the side panel, the form on a frosted glass card
+// over a soft glow. Only the card and the glow box get blur and isolation: the top bar's language menu
+// sits outside them.
+.auth-brand {
+  isolation: isolate;
+  &::before, &::after {
+    content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+    filter: blur(60px); animation: cf-drift 18s ease-in-out infinite alternate;
+  }
+  &::before { top: -120px; inset-inline-end: -100px; width: 420px; height: 320px; background: radial-gradient(circle, rgba(var(--pal-accent-rgb), .55), transparent 70%); }
+  &::after { bottom: -140px; inset-inline-start: -60px; width: 380px; height: 340px; background: radial-gradient(circle, rgba(var(--pal-brand-rgb), .6), transparent 70%); animation-delay: -9s; }
+  &.is-light::before, &.is-light::after { opacity: .35; }
+}
+@keyframes cf-drift { from { translate: 0 0; scale: 1; } to { translate: -40px 30px; scale: 1.08; } }
+.auth-body {
+  position: relative; isolation: isolate;
+  &::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; width: min(520px, 100%); height: 60%; margin: auto;
+    border-radius: 50%; pointer-events: none; filter: blur(50px); opacity: .5;
+    background: radial-gradient(circle at 30% 40%, rgba(var(--pal-accent-rgb), .55), transparent 65%), radial-gradient(circle at 70% 65%, rgba(var(--pal-brand-rgb), .5), transparent 65%);
+  }
+}
+.auth-card {
+  max-width: 452px; padding: 2rem;
+  border: 1px solid color-mix(in srgb, var(--bs-border-color) 75%, transparent); border-radius: 1.25rem;
+  background: var(--pal-glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 30px 60px -32px rgba(var(--pal-brand-rgb), .55);
+  animation: pal-rise .55s var(--pal-ease) backwards;
+  @include media-breakpoint-down(sm) { padding: 1.5rem 1.125rem; }
+  .form-control:focus, .form-select:focus { border-color: rgba(var(--pal-accent-rgb), .6); box-shadow: 0 0 0 .25rem rgba(var(--pal-accent-rgb), .16); }
+}
+// Product order (one-page checkout): the plan first in a tinted card with its icon, its billing cycles in
+// one even row like the store's (sideways on a phone), the options only when there are any, and the
+// add-ons as tiles that light up when switched on, like the payment method cards.
+.cf-order-plan {
+  border-color: rgba(var(--pal-accent-rgb), .28);
+  background-image: linear-gradient(115deg, rgba(var(--pal-accent-rgb), .1), transparent 55%);
+  > .bf-label { margin-bottom: -.5rem; }
+}
+.cf-order-plan-name {
+  display: flex; align-items: center; gap: .75rem; min-width: 0;
+  h2 { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
+}
+.cf-order-options:not(:has([data-cf-options])) { display: none; }
+// Clientlix (forum #180): the plan's description folded under its name; an add-on's description as quiet text.
+.cf-order-desc {
+  margin-top: -.5rem;
+  summary { width: fit-content; color: var(--bs-link-color); font-size: .875rem; font-weight: 600; cursor: pointer; }
+  > .bf-product-intro { margin-top: .5rem; }
+}
+.bf-addon-text > .bf-product-intro { color: var(--bf-muted); }
+// Wrapping as the store's, two columns on a phone (CF-180).
+.bf-checkout [data-bf-cycles] {
+  background: var(--pal-glass); border: 1px solid var(--bs-border-color);
+  .bf-seg-item { flex: 1 0 auto; min-width: 104px; min-height: 54px; gap: 2px; padding: 8px 14px; white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s; }
+  @include media-breakpoint-down(sm) { .bf-seg-item { flex: 1 1 calc(50% - 3px); min-width: 0; padding-inline: 8px; white-space: normal; text-align: center; } }
+}
+.cf-order-addons .bf-addon {
+  padding: .875rem 1rem; border: 1px solid var(--bf-line); border-radius: 14px;
+  transition: border-color .25s, background-color .25s, box-shadow .25s;
+  &:hover { border-color: rgba(var(--pal-accent-rgb), .55); }
+  &:has([data-addon-toggle][aria-checked="true"]) {
+    border-color: rgba(var(--pal-accent-rgb), .55);
+    background: linear-gradient(110deg, rgba(var(--pal-accent-rgb), .13), rgba(var(--pal-brand-rgb), .05) 70%);
+    box-shadow: 0 14px 30px -20px rgba(var(--pal-brand-rgb), .8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-brand::before, .auth-brand::after, .auth-card { animation: none; }
+  .bf-checkout [data-bf-cycles] .bf-seg-item, .cf-order-addons .bf-addon { transition: none; }
+}
+
+// ---- CF-135 part 4: client services
+// Service cards inside the service page (mod_service<type>_manage): a licence or API key on a lit panel, a
+// download in one row; their sections open with the domain card's .cf-dom-head. Hosting accounts (/hosting,
+// mod_servicehosting_account*): the account hero reuses .cf-svc-hero; cards, tabs, meters and rows in the brand
+// shades. No transform, filter or isolation on these cards: the API key, Restore and the email tab open dialogs.
+.cf-sv-key {
+  background: linear-gradient(115deg, rgba(var(--pal-accent-rgb), .10), transparent 60%);
+  .bf-licence-code, .form-control { border-color: rgba(var(--pal-accent-rgb), .35); background-color: var(--pal-glass); }
+}
+:is(.cf-sv-file, .clientlix-hosting) .clientlix-hosting-tile-icon { background: linear-gradient(135deg, rgba(var(--pal-accent-rgb), .18), rgba(var(--pal-brand-rgb), .12)); color: var(--pal-accent); }
+:is(.cf-sv-file, .cf-sv-empty) .clientlix-hosting-tile-icon { width: 40px; height: 40px; border-radius: 12px; }
+.cf-sv-file { display: flex; flex-wrap: wrap; align-items: center; gap: .875rem; }
+.cf-sv-file-name { display: block; color: var(--bs-emphasis-color); font-weight: 600; overflow-wrap: anywhere; }
+.cf-sv-empty { display: flex; flex-direction: column; align-items: center; gap: .75rem; }
+// Hosting accounts list: a soft glow in each card, an accent edge and a lift on hover (the lift is the card's own).
+.clientlix-hosting-card {
+  background-image: radial-gradient(320px 180px at 100% 0, rgba(var(--pal-accent-rgb), .14), transparent 70%);
+  &:hover, &:focus-visible { border-color: rgba(var(--pal-accent-rgb), .45); box-shadow: 0 14px 32px -14px rgba(var(--pal-brand-rgb), .45); }
+}
+// One account: the tabs as glass pills, the open one in the brand gradient.
+.clientlix-hosting-tabs .nav-link {
+  background: var(--pal-glass);
+  transition: border-color .25s, box-shadow .25s, color .25s;
+  &:hover { border-color: rgba(var(--pal-accent-rgb), .45); }
+  &.active { border-color: transparent; background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); box-shadow: 0 6px 16px -8px var(--pal-brand); }
+}
+// Usage: meters with a glow and a bar that fills in the brand gradient (amber and red stay), tinted resource tiles.
+.clientlix-hosting-meter { background-image: radial-gradient(360px 200px at 100% 0, rgba(var(--pal-accent-rgb), .12), transparent 70%); }
+.clientlix-hosting-bar .progress-bar {
+  transform-origin: left center;
+  animation: cf-sv-fill .9s var(--pal-ease) backwards;
+  &:not(.bg-warning, .bg-danger) { background-image: linear-gradient(90deg, var(--pal-brand), var(--pal-accent)); }
+}
+@keyframes cf-sv-fill { from { scale: 0 1; } }
+.clientlix-hosting-resource {
+  background: linear-gradient(150deg, rgba(var(--pal-accent-rgb), .08), transparent 60%), var(--pal-glass);
+  transition: border-color .25s;
+  &:hover { border-color: rgba(var(--pal-accent-rgb), .45); }
+}
+// Websites, domains and backups rows: tinted on hover, their facts as tinted chips, a DNS fix as an amber note.
+.clientlix-hosting-site:hover { background-image: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .07), transparent 80%); }
+.clientlix-hosting-site-stats > div { border: 1px solid rgba(var(--pal-accent-rgb), .14); background: rgba(var(--pal-accent-rgb), .06); }
+.clientlix-dns-note { padding: .5rem .75rem; border-inline-start: 3px solid rgba(var(--bs-warning-rgb), .8); border-radius: 8px; background: rgba(var(--bs-warning-rgb), .08); }
+// A backup's restore form: a red-tinted panel, since it replaces the website.
+.clientlix-hosting [data-backup-restore] { padding: .875rem 1rem; border: 1px solid rgba(var(--bs-danger-rgb), .3); border-radius: 12px; background: linear-gradient(110deg, rgba(var(--bs-danger-rgb), .08), transparent 70%); }
+@media (prefers-reduced-motion: reduce) {
+  .clientlix-hosting-bar .progress-bar { animation: none; }
+  .clientlix-hosting-tabs .nav-link, .clientlix-hosting-resource { transition: none; }
+
+}
+
+// ---- CF-135 part 4: client account
+// Users, contacts, invitations, passkeys, saved payment methods, referrals and commissions (the account pages): rows
+// open with an avatar or an icon tile and tint on hover; the one that matters (the method that pays invoices, the
+// affiliate link, a linked Google account, a new backup code) is lit in the accent. No transform or filter on these
+// cards: their forms open confirm dialogs.
+.cf-acct-who { display: flex; align-items: center; gap: .75rem; min-width: 0; flex-wrap: nowrap; > :last-child { min-width: 0; overflow-wrap: anywhere; } }
+.cf-acct-icon {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border-radius: 12px; background: linear-gradient(135deg, rgba(var(--pal-accent-rgb), .18), rgba(var(--pal-brand-rgb), .12)); color: var(--pal-accent);
+}
+.cf-acct-icon-lg { width: 56px; height: 56px; margin-bottom: .875rem; border-radius: 16px; .icon { width: 28px; height: 28px; } }
+.cf-acct-list .list-group-item {
+  transition: background-color .25s;
+  &:hover { background-image: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .08), transparent 80%); }
+}
+.cf-acct-lit, .cf-acct-list .cf-pm-row.is-default {
+  border-color: rgba(var(--pal-accent-rgb), .35);
+  background-image: linear-gradient(110deg, rgba(var(--pal-accent-rgb), .12), rgba(var(--pal-brand-rgb), .04) 70%);
+  box-shadow: 0 18px 40px -28px rgba(var(--pal-brand-rgb), .7);
+}
+.cf-acct-list .cf-pm-row.is-default { box-shadow: inset 3px 0 0 var(--pal-accent); }
+.cf-acct-tile { padding: .875rem 1rem; border: 1px solid rgba(var(--pal-accent-rgb), .35); border-radius: 14px; }
+.cf-acct-code {
+  display: inline-block; margin-bottom: 1rem; padding: .5rem 1rem; border: 1px dashed rgba(var(--pal-accent-rgb), .55); border-radius: 12px;
+  background: var(--pal-glass); font-family: var(--bs-font-monospace); font-size: 1.375rem; font-weight: 600; letter-spacing: .12em; overflow-wrap: anywhere;
+}
+.empty-state > .icon:first-child { display: block; width: 2rem; height: 2rem; margin: 0 auto .625rem; color: var(--pal-accent); }
+// Guest pages (unsubscribe, ticket feedback) and "No access": one centred card.
+.cf-acct-narrow { max-width: 760px; margin-inline: auto; }
+// ID document: the front and back uploads as dashed drop tiles.
+.cf-id-drop {
+  height: 100%; padding: 1rem; border: 1px dashed rgba(var(--pal-accent-rgb), .45); border-radius: 14px;
+  background: linear-gradient(160deg, rgba(var(--pal-accent-rgb), .07), transparent 60%); transition: border-color .25s;
+  &:focus-within { border-color: var(--pal-accent); }
+}
+// Account statement: the period figures as tiles; long amounts shrink instead of overflowing on a phone.
+.cf-st-tile { padding: 1rem; .stat-value { font-size: clamp(1.05rem, 4.2vw, 1.35rem); overflow-wrap: anywhere; } }
+// Ticket feedback: each staff member's question as a tile, the scores as round buttons, the chosen one in the brand gradient.
+.cf-fb-staff { padding: 1rem; border: 1px solid var(--bs-border-color); border-radius: 14px; background: var(--bf-soft); }
+.support-feedback .feedback-score {
+  min-width: 2.25rem; border-radius: 999px;
+  &:focus-within { box-shadow: 0 0 0 .25rem rgba(var(--pal-accent-rgb), .25); }
+  &.active { background-image: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); border-color: transparent; color: #fff; }
+}
+// Sign-in steps (two-factor code, email PIN): the code spaced out like the digits of a code.
+.auth-card [autocomplete="one-time-code"] { font-weight: 600; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+// Google sign-in buttons on the frosted sign-in card.
+.auth-card :is([data-clientlix-google-sign-in], [data-clientlix-google-sign-up]) { background-color: var(--pal-glass); }
+@media (prefers-reduced-motion: reduce) {
+  .cf-acct-list .list-group-item, .cf-id-drop { transition: none; }
+
+}
+
+// ---- CF-135 part 4: client public pages
+// Public pages (knowledge base, news, contact, network status, custom and legal pages): a short hero in the
+// store's glass and glows (the knowledge base home uses the store's search hero), then glass cards.
+.cf-pub-head {
+  max-width: none; gap: .25rem; padding: 1rem 1.25rem;
+  border: 1px solid rgba(var(--pal-accent-rgb), .22); border-radius: 1rem;
+  background:
+    radial-gradient(420px 220px at 100% 0, rgba(var(--pal-accent-rgb), .22), transparent 70%),
+    radial-gradient(380px 220px at 0 100%, rgba(var(--pal-brand-rgb), .16), transparent 70%),
+    var(--pal-glass);
+  box-shadow: 0 24px 50px -34px rgba(var(--pal-brand-rgb), .6);
+  animation: pal-rise .55s var(--pal-ease) backwards;
+  h1 { font-size: clamp(1.375rem, 4vw, 1.625rem); overflow-wrap: anywhere; }
+  p:not(.cf-pub-meta) { font-size: .9375rem; }
+  @include media-breakpoint-down(md) { padding: .875rem 1rem; }
+}
+.cf-pub-title { margin: 0 0 1rem; font-size: 1.0625rem; font-weight: 600; }
+.cf-pub-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .375rem 1rem; color: var(--bs-secondary-color); font-size: .875rem;
+  span { display: inline-flex; align-items: center; gap: .375rem; }
+}
+:is(.kb-index, .news-index) .empty-state > .icon { display: block; width: 2.25rem; height: 2.25rem; margin: 0 auto .75rem; color: var(--pal-accent); }
+
+// Knowledge base: categories as glass tiles that lift on hover, article links as rows tinted on hover.
+.cf-kb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.cf-kb-empty { grid-column: 1 / -1; }
+.cf-kb-cat {
+  display: flex; flex-direction: column; gap: .75rem; padding: 1.25rem;
+  transition: translate .3s var(--pal-ease), border-color .3s, box-shadow .3s;
+  &:hover { translate: 0 -2px; border-color: rgba(var(--pal-accent-rgb), .45); box-shadow: 0 16px 34px -20px rgba(var(--pal-brand-rgb), .55); }
+}
+.cf-kb-cat-head {
+  display: flex; align-items: center; gap: .75rem; min-width: 0;
+  h2 { margin: 0; font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+  h2 a { color: var(--bs-emphasis-color); text-decoration: none; }
+  h2 a:hover { color: var(--bs-link-hover-color); }
+}
+.cf-kb-list {
+  display: flex; flex-direction: column;
+  a {
+    display: flex; align-items: center; gap: .625rem; min-height: 44px; padding: .5rem .625rem; margin-inline: -.625rem;
+    border-radius: 10px; color: var(--bs-body-color); text-decoration: none; transition: background-color .25s, color .25s;
+    &:hover { background-image: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .1), transparent 85%); color: var(--bs-emphasis-color); }
+  }
+  .icon { flex: none; color: var(--pal-accent); }
+  span { min-width: 0; overflow-wrap: anywhere; }
+}
+.cf-kb-list-page {
+  padding: .5rem 1rem;
+  a { margin-inline: 0; border-bottom: 1px solid var(--bf-line); border-radius: 0; }
+  a:last-child { border-bottom: 0; }
+}
+.cf-kb-aside { @include media-breakpoint-up(lg) { position: sticky; top: 1rem; } }
+
+// News: the post title links to the post.
+.cf-news-item h2 a { color: var(--bs-emphasis-color); text-decoration: none; overflow-wrap: anywhere; }
+.cf-news-item h2 a:hover { color: var(--bs-link-hover-color); }
+
+// Contact: the company's details as a quiet list beside the form.
+.cf-contact-list {
+  display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: 0; list-style: none; color: var(--bf-ink-2);
+  li { display: flex; align-items: center; gap: .5rem; min-width: 0; overflow-wrap: anywhere; }
+  .icon { flex: none; color: var(--pal-accent); }
+  &:empty { display: none; }
+}
+
+// Network status: the issues on glass with a tint in their status colour.
+.network-status {
+  .ns-summary { border: 1px solid color-mix(in srgb, var(--ns) 30%, transparent); box-shadow: 0 14px 32px -20px var(--ns); animation: pal-rise .55s var(--pal-ease) backwards; }
+  .ns-issue { background: linear-gradient(110deg, var(--ns-bg), var(--pal-glass) 55%); animation: pal-rise .45s var(--pal-ease) backwards; }
+}
+
+// Maintenance (sign-in shell) and error page.
+.cf-pub-icon { width: 52px; height: 52px; margin-bottom: 1rem; animation: cf-pub-pulse 2.4s ease-in-out infinite; .icon { width: 1.5rem; height: 1.5rem; } }
+@keyframes cf-pub-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--pal-accent-rgb), .35); } 50% { box-shadow: 0 0 0 10px rgba(var(--pal-accent-rgb), 0); } }
+.cf-error {
+  align-items: center; max-width: 640px; margin: 2rem auto; padding: 3rem 1.5rem;
+  background:
+    radial-gradient(420px 220px at 50% 0, rgba(var(--pal-accent-rgb), .2), transparent 70%),
+    var(--pal-glass);
+  box-shadow: 0 28px 60px -34px rgba(var(--pal-brand-rgb), .7);
+  @include media-breakpoint-down(sm) { margin-block: 1rem; padding: 2rem 1rem; }
+}
+
+// Hosting order form (the checkout's domain section, CF-146): the domain choices as one segmented row, the chosen one in
+// the brand gradient as the checkout's billing cycles, its fields on a tinted panel.
+.cf-dc-choice {
+  .bf-seg-item { flex: 1 1 0; min-height: 42px; white-space: nowrap; text-decoration: none; }
+  @include media-breakpoint-down(md) { .bf-seg-item { flex-basis: calc(50% - 3px); } }
+}
+.cf-dc-panel { padding: 1rem; border: 1px solid var(--bf-line); border-radius: 14px; background: linear-gradient(160deg, rgba(var(--pal-accent-rgb), .07), transparent 60%); }
+// Wide enough for a long translated placeholder beside the widest TLD select.
+.cf-dc-input { max-width: 480px; }
+.cf-dc-input > .cf-dc-tld { flex: 0 0 auto; width: auto; min-width: 5.5rem; max-width: 7rem; }
+// A TLD select is sized to its longest TLD (.example.com hid under the arrow at 7rem); the own domain's text field keeps 7rem.
+.cf-dc-input > select.cf-dc-tld { max-width: 11rem; }
+// Phones: the name gets the full row, as on the domain checker, and the TLD sits under it, so a long translated
+// placeholder (Arabic) is not cut beside a wide TLD list.
+@include media-breakpoint-down(sm) {
+  .cf-dc-input:has(> select.cf-dc-tld) {
+    flex-wrap: wrap;
+    > .form-control { flex: 1 0 100%; border-radius: var(--bs-border-radius) var(--bs-border-radius) 0 0 !important; }
+    > select.cf-dc-tld { flex: 1 0 100%; max-width: none; margin: -1px 0 0 !important; border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius) !important; }
+  }
+}
+.cf-dc-code { max-width: 260px; }
+
+// Cookie notice: frosted glass with a brand glow, rising in when it opens.
+.cf-cookie {
+  background: var(--pal-glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 -10px 30px -16px rgba(var(--pal-brand-rgb), .45);
+  animation: pal-rise .45s var(--pal-ease) backwards;
+}
+.cf-cookie-card { @include media-breakpoint-up(sm) { border-color: rgba(var(--pal-accent-rgb), .3); box-shadow: 0 24px 50px -24px rgba(var(--pal-brand-rgb), .6); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-pub-head, .cf-pub-icon, .cf-cookie, .network-status .ns-summary, .network-status .ns-issue { animation: none; }
+  .cf-kb-cat, .cf-kb-list a { transition: none; }
+  .cf-kb-cat:hover { translate: none; }
+}
+
+// ---- CF-135 part 5: print and PDF invoice
+// Printable invoice (mod_invoice_print): the rebuilt invoice page's look on one sheet. On paper the cards keep a
+// thin border and drop their glow, tint and glass: nothing needs a background to be read.
+.cf-print {
+  display: flex; flex-direction: column; gap: 1rem; max-width: 960px; margin-block: 2rem;
+  @include media-breakpoint-down(md) { margin-block: 1rem; }
+}
+.cf-print-head {
+  gap: 1.25rem; padding: 1.5rem;
+  border-color: rgba(var(--pal-accent-rgb), .28);
+  background-image: linear-gradient(110deg, rgba(var(--pal-accent-rgb), .12), rgba(var(--pal-brand-rgb), .05) 65%);
+  box-shadow: 0 18px 40px -26px rgba(var(--pal-brand-rgb), .6);
+  @include media-breakpoint-down(md) { padding: 1.125rem; }
+}
+.cf-print-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.cf-print-logo { max-width: min(100%, 220px); max-height: 56px; }
+.cf-print-company { font-family: $headings-font-family; font-size: 1.25rem; }
+.cf-print-facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem 1.5rem;
+  margin: 0; padding-top: 1rem; border-top: 1px solid var(--bf-line);
+  dt { color: var(--bf-muted); font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  dd { margin: 0; font-weight: 600; }
+}
+[dir="rtl"] .cf-print-facts dt { letter-spacing: 0; }
+.cf-print-box {
+  margin: 0; padding: 1rem 1.25rem; border: 1px solid var(--bf-line); border-radius: 14px; background: var(--bf-soft);
+  font-size: .9375rem; color: var(--bf-ink-2);
+  > :last-child { margin-bottom: 0; }
+}
+.cf-print-totals {
+  width: min(100%, 24rem); margin-inline-start: auto; padding: .25rem 1rem;
+  .table td { text-align: end; }
+  .table td:first-child { text-align: start; color: var(--bf-ink-2); }
+  .table tr:last-child td { border-bottom: 0; }
+  .table > tbody > tr:hover > * { --bs-table-bg-state: transparent; }
+}
+.cf-print-total td { font-size: 1.0625rem; }
+@media print {
+  body::before { display: none; }
+  .cf-print { max-width: none; margin-block: 0; }
+  .cf-print .card, .cf-print-box { border-color: #bbb; background: none; box-shadow: none; }
+  .cf-print .table-responsive { overflow: visible; }
+  .cf-print .badge { border-color: currentColor; }
+}
+
+// ---- CF-146: domain on the checkout
+// A hosting plan's domain section (mod_servicehosting_order_form, hosting-domain.js): the chosen domain choice in
+// the brand gradient as the billing cycles, the years and the transfer hint on the tinted panel, and a long domain
+// name wrapping in the summary instead of pushing a phone sideways.
+.cf-dc-choice .bf-seg-item {
+  transition: background-color .25s, color .25s, box-shadow .25s;
+  &.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); color: #fff; box-shadow: 0 6px 16px -8px var(--pal-brand); }
+}
+.cf-order-domain {
+  .cf-dc-years { width: auto; max-width: 100%; }
+  .form-hint { margin-top: .375rem; font-size: .875rem; color: var(--bf-muted); }
+}
+.bf-checkout [data-bf-lines] .bf-line > :first-child { min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .cf-dc-choice .bf-seg-item { transition: none; }
+}
+
+// A form around a scrollable modal's body and footer: Bootstrap scrolls only a .modal-body inside the flex
+// .modal-content, so the form carries that flex column (forum #173: a long Upgrade list hid Continue).
+.modal-dialog-scrollable .modal-content > form { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
+
+// ---- DNS hosting zone (Servicednshosting mod_servicednshosting_manage): the records table with a monospace value
+// that wraps (a long one clamped to two lines until opened), quieter read-only rows, and on a phone one card per
+// record: name, type and buttons on the first line, the value under them, then TTL and priority.
+.cf-dns-chip { padding: .1875rem .5rem; font-size: .75rem; }
+.cf-dns-head {
+  justify-content: space-between;
+  > h2 { display: inline-flex; align-items: center; gap: .5rem; }
+}
+.cf-dns-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.cf-dns-search { width: 12rem; max-width: 100%; }
+.cf-dns-badge {
+  display: inline-block; min-width: 3.25rem; padding: .1875rem .5rem; border-radius: 6px;
+  background: rgba(var(--bs-primary-rgb), .1); color: var(--bs-primary-text-emphasis);
+  font: 600 .75rem/1.3 var(--bs-font-monospace); text-align: center;
+}
+.cf-dns-table {
+  td { vertical-align: top; }
+  .cf-dns-name { max-width: 14rem; font-weight: 600; overflow-wrap: break-word; }
+  .cf-dns-val { width: 100%; min-width: 10rem; }
+  .cf-dns-ttl, .cf-dns-prio { white-space: nowrap; color: var(--bs-secondary-color); }
+  .cf-dns-actions { white-space: nowrap; text-align: end; .btn + .btn { margin-inline-start: .25rem; } }
+  .cf-dns-ro {
+    td, .cf-dns-name { color: var(--bs-secondary-color); font-weight: 400; }
+    .cf-dns-badge { background: var(--bf-seg-bg); color: var(--bf-ink-2); }
+  }
+}
+.cf-dns-value {
+  display: block; color: inherit; font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere;
+  &.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+}
+.cf-dns-more { display: block; margin-top: .25rem; font-size: .8125rem; }
+.cf-dns-lock { display: inline-flex; padding: .25rem; color: var(--bs-secondary-color); }
+.cf-dns-summary, .cf-dns-ds code {
+  display: block; padding: .5rem .75rem; border-radius: 8px; background: var(--bf-seg-bg); color: var(--bf-ink);
+  font-size: .8125rem; overflow-wrap: anywhere;
+}
+.cf-dns-ds { display: grid; gap: .5rem; li { display: flex; align-items: center; gap: .375rem; } code { flex: 1 1 auto; min-width: 0; } }
+.cf-dns-suffix { max-width: 50%; overflow: hidden; text-overflow: ellipsis; font-size: .875rem; }
+// A left-to-right input group (a record name and its domain, a mailbox and its domain) on a right-to-left page.
+// The RTL file is this file mirrored, so the rule is written mirrored to keep the left-to-right corners and overlap
+// there; the LTR file never matches it. !important: Bootstrap's input-group selectors are more specific.
+[dir="rtl"] .input-group[dir="ltr"] {
+  > :not(:last-child) { border-radius: 0 var(--bs-border-radius) var(--bs-border-radius) 0 !important; }
+  > :not(:first-child) { margin-left: 0 !important; margin-right: calc(-1 * var(--bs-border-width)) !important; border-radius: var(--bs-border-radius) 0 0 var(--bs-border-radius) !important; }
+  > :not(:first-child):not(:last-child) { border-radius: 0 !important; }
+}
+@include media-breakpoint-up(sm) {
+  .cf-dns-table { th:first-child, td:first-child { padding-inline-start: 1.25rem; } th:last-child, td:last-child { padding-inline-end: 1.25rem; } }
+}
+@include media-breakpoint-down(sm) {
+  .cf-dns-head { > h2 { flex: 1 1 auto; } }
+  .cf-dns-tools { flex: 1 1 100%; .cf-dns-search { flex: 1 1 auto; width: auto; } }
+  .table-stack.cf-dns-table {
+    tr:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; padding: .75rem 1rem; }
+    td { display: block; padding: 0; text-align: start; &[data-label]::before { content: none; } &:empty { display: none; } }
+    .cf-dns-val { order: 1; flex: 1 1 100%; min-width: 0; }
+    .cf-dns-ttl, .cf-dns-prio { order: 2; font-size: .8125rem;
+      &[data-label]::before { content: attr(data-label) " "; font-weight: 500; } }
+    .cf-dns-actions { margin-inline-start: auto; }
+    td.empty-state { flex: 1 1 100%; text-align: center; }
+  }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerabilities
+    url: https://github.com/namanxmehrotra/clientlix-management/security/policy
+    about: Report possible security vulnerabilities privately, never in an issue.
+  - name: Questions
+    url: mailto:mailtonaman8@gmail.com
+    about: Ask setup, usage and troubleshooting questions by email.

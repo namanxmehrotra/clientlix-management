@@ -1,0 +1,45 @@
+.vscode
+._*
+.DS_Store
+/cache
+/src/config/config.php
+/src/config/config.old.php
+/src/storage/log/*
+/src/storage/cache/*
+/src/storage/uploads/*
+/src/public/uploads
+/src/storage/update-finalization.json
+/src/.update-lock
+!/src/storage/cache/.gitkeep
+!/src/storage/log/.gitkeep
+!/src/storage/uploads/.gitkeep
+/src/public/assets
+/src/public/themes/*/assets/build
+/src/vendor/*
+build
+
+# Needed for some workflows
+DOCKER_ENV
+docker_tag
+Dockerfile-php-build
+
+### node_modules ###
+node_modules
+
+### friendsofphp/php-cs-fixer ###
+.php-cs-fixer.cache
+src/public/install/php_error.log
+src/app/themes/palisade/config/settings_data.json
+output.log
+
+### Cypress ###
+tests/E2E/Cypress/artifacts
+
+### Clientlix: generated at release time (Dockerfile) ###
+/src/app/modules/Clientlix/pack-manifest.json
+/src/app/themes/admin_default/html_custom/partial_clientlix_asset_version.html.twig
+
+### Clientlix: local test site (dev/), its passwords and state ###
+/dev/.env
+/dev/state/
+/dev/.seeded

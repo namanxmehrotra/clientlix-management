@@ -1,0 +1,253 @@
+{% extends request.ajax ? "layout_blank.html.twig" : "layout_default.html.twig" %}
+{% set active_menu = 'dashboard' %}
+
+{% block meta_title %}{{ 'Dashboard'|trans }}{% endblock %}
+{% block body_class %}dashboard{% endblock %}
+
+{# Theme setting "Hide Dashboard Breadcrumb". #}
+{% block topbar_nav %}
+    {% if not settings.hide_dashboard_breadcrumb|default('0') %}{{ parent() }}{% endif %}
+{% endblock %}
+
+{% import "macro_functions.html.twig" as mf %}
+
+{% block content %}
+    {{ render_widgets('client.index.dashboard.content.before') }}
+
+    {# Theme settings "Showcase": a note above the dashboard (Markdown) with an optional button. #}
+    {% if settings.showcase_enabled|default('0') and settings.showcase_text|default('')|trim %}
+        <div class="card showcase-card mb-4">
+            <div class="card-body">
+                <div class="showcase-text">{{ settings.showcase_text|trim|markdown_to_html }}</div>
+                {% if settings.showcase_button_url|default('')|trim and settings.showcase_button_title|default('')|trim %}
+                    <a class="btn btn-primary" href="{{ settings.showcase_button_url|trim }}">{{ settings.showcase_button_title|trim }}</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if not client %}
+        {{ include('partials/guest_dashboard.html.twig') }}
+    {% else %}
+    {% set dashboard = client.index_get_dashboard %}
+    {% set profile = dashboard.profile %}
+
+    <div class="page-heading d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h1>{{ 'Welcome back, :name'|trans({ ':name': clientlix_user|default(null) ? clientlix_user.user.first_name : profile.first_name }) }}</h1>
+            <p>{{ 'Here is an overview of your account.'|trans }}</p>
+        </div>
+        {# Clientlix core patch: the Support PIN staff ask for in chat or on the phone (Client/SupportPin.php). #}
+        <div class="text-md-end">
+            <div class="small text-muted">{{ 'Support PIN'|trans }}</div>
+            {# Clientlix core patch: the PIN stays hidden until the client presses Show (palisade.js). #}
+            <div class="fs-3 fw-semibold font-monospace">
+                <span data-cf-pin hidden>{{ client.client_support_pin }}</span><span data-cf-pin aria-hidden="true">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary align-middle ms-1" data-cf-pin-toggle aria-pressed="false" data-show="{{ 'Show'|trans }}" data-hide="{{ 'Hide'|trans }}">{{ 'Show'|trans }}</button>
+            </div>
+            <div class="small text-muted">
+                {{ 'Staff may ask for it to confirm who you are.'|trans }}
+                {% if not clientlix_user|default(null) or clientlix_user.owner or 'profile' in clientlix_user.permissions %}
+                    <a href="{{ 'client/support_pin_new'|api_url }}" {{ fb_api_link({ modal: { type: 'confirm', title: 'Make a new Support PIN?'|trans, content: 'The current PIN stops working.'|trans }, reload: true }) }}>{{ 'New PIN'|trans }}</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {{ render_widgets('client.index.dashboard.client.before', { 'dashboard': dashboard, 'profile': profile }) }}
+
+    {# Clientlix: open network issues and scheduled work that affect the client's services
+       (Support/NetworkIssues.php); none while network status is off. Dismissing it keeps it hidden
+       (browser cookie) until an issue is added or updated. #}
+    {% set network_alerts = client.support_network_issue_alerts %}
+    {% if network_alerts %}
+        <div class="alert alert-warning alert-dismissible mb-4" role="status" id="cf-network-alert" data-key="{{ network_alerts|map(a => a.id ~ '-' ~ a.updated_at|date('U'))|join('.') }}">
+            <button type="button" class="btn-close" aria-label="{{ 'Dismiss'|trans }}"></button>
+            <strong>{{ 'Network status'|trans }}:</strong>
+            <ul class="mb-1 mt-1 ps-3">
+                {% for alert in network_alerts %}
+                    <li><span dir="auto">{{ alert.title }}</span> · {{ alert.status_title }} · {{ alert.status == 'scheduled' ? 'Starts %date%'|trans({ '%date%': alert.start_at|format_datetime }) : alert.about }}</li>
+                {% endfor %}
+            </ul>
+            <a class="alert-link" href="{{ 'network-status'|url }}">{{ 'See the network status'|trans }}</a>
+        </div>
+        {# Inline so a dismissed notice never flashes before the bundled scripts load. #}
+        <script nonce="{{ csp_nonce }}">
+            (() => {
+                const alert = document.getElementById('cf-network-alert');
+                const cookie = 'cf_network_dismissed=' + alert.dataset.key;
+                if (document.cookie.split('; ').includes(cookie)) {
+                    alert.remove();
+                    return;
+                }
+                alert.querySelector('.btn-close').addEventListener('click', () => {
+                    document.cookie = cookie + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+                    alert.remove();
+                });
+            })();
+        </script>
+    {% endif %}
+
+    {# Clientlix core patch: the unpaid invoice reads first: one invoice shows its amount, due date and Pay (CF-135 redesign). #}
+    {% if dashboard.invoices is not null and dashboard.invoices.unpaid > 0 %}
+        {% set due_invoice = dashboard.invoices.unpaid == 1 ? client.invoice_get_list({ 'status': 'unpaid', 'per_page': 1 }).list|first : null %}
+        {% set due_late = due_invoice and due_invoice.due_at and due_invoice.due_at|date('U') < 'now'|date('U') %}
+        <div class="cf-due{% if due_late %} is-late{% endif %}" role="alert">
+            <span class="cf-due-icon"><svg class="icon" aria-hidden="true"><use href="#alert-triangle"/></svg></span>
+            {% if due_invoice %}
+                <div class="cf-due-text">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <strong>{{ 'Invoice'|trans }} <bdi>#{{ due_invoice.serie_nr }}</bdi></strong>
+                        <span class="badge {{ due_late ? 'text-bg-danger' : 'text-bg-warning' }}">{{ due_late ? 'Overdue'|trans : 'Unpaid'|trans }}</span>
+                    </div>
+                    {% if due_invoice.due_at %}<div class="small text-muted">{{ 'Due Date'|trans }} {{ due_invoice.due_at|format_date }}</div>{% endif %}
+                </div>
+                <div class="cf-due-amount">{{ due_invoice.balance_due|format_currency(due_invoice.currency ?? default_currency) }}</div>
+                {% if due_invoice.pending_payment|default(null) %}
+                    <a class="btn btn-outline-secondary" href="{{ "invoice/#{due_invoice.hash}"|url }}">{{ 'Payment pending'|trans }}</a>
+                {% else %}
+                    <a class="btn btn-primary" href="{{ "invoice/#{due_invoice.hash}"|url }}">{{ 'Pay now'|trans }}</a>
+                {% endif %}
+            {% else %}
+                <div class="cf-due-text"><strong>{{ 'You have :count unpaid invoice(s).'|trans({ ':count': dashboard.invoices.unpaid }) }}</strong></div>
+                <a class="btn btn-primary" href="{{ 'invoice'|url }}">{{ 'View invoices'|trans }}</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% for ticket in dashboard.recent_tickets %}
+        {% if ticket.status == 'on_hold' %}
+            <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+                <span>{{ 'Ticket #:id has a new reply.'|trans({ ':id': ticket.id }) }}</span>
+                <a class="btn btn-sm btn-primary" href="{{ "support/ticket/#{ticket.id}"|url }}">{{ 'Reply'|trans }}</a>
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    {# Sections are null when an authorized user's permissions do not show them (Clientlix). #}
+    <div class="row g-3 mb-4">
+        {% if dashboard.orders is not null %}
+        <div class="col-6 col-xl-3">
+            <a class="stat-card d-block" href="{{ 'order/service'|url }}">
+                <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#server"/></svg></span>
+                <div class="stat-label">{{ 'Active services'|trans }}</div>
+                <div class="stat-value">{{ dashboard.orders.active }}</div>
+                <div class="stat-meta">{{ ':count in total'|trans({ ':count': dashboard.orders.total }) }}</div>
+            </a>
+        </div>
+        {% endif %}
+        {% if dashboard.invoices is not null %}
+        <div class="col-6 col-xl-3">
+            <a class="stat-card d-block{% if dashboard.invoices.unpaid > 0 %} is-alert{% endif %}" href="{{ 'invoice'|url }}">
+                <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#file-invoice"/></svg></span>
+                <div class="stat-label">{{ 'Unpaid invoices'|trans }}</div>
+                <div class="stat-value">{{ dashboard.invoices.unpaid }}</div>
+                <div class="stat-meta">{{ ':count paid'|trans({ ':count': dashboard.invoices.paid }) }}</div>
+            </a>
+        </div>
+        {% endif %}
+        {% if dashboard.tickets is not null %}
+        <div class="col-6 col-xl-3">
+            <a class="stat-card d-block" href="{{ 'support'|url }}">
+                <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#headset"/></svg></span>
+                <div class="stat-label">{{ 'Open tickets'|trans }}</div>
+                <div class="stat-value">{{ dashboard.tickets.open + dashboard.tickets.on_hold }}</div>
+                <div class="stat-meta">{{ ':count in total'|trans({ ':count': dashboard.tickets.total }) }}</div>
+            </a>
+        </div>
+        {% endif %}
+        {% if dashboard.orders is not null %}
+        <div class="col-6 col-xl-3">
+            <a class="stat-card d-block{% if dashboard.orders.expiring > 0 %} is-alert{% endif %}" href="{{ 'order/service'|url }}">
+                <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#alert-triangle"/></svg></span>
+                <div class="stat-label">{{ 'Expiring soon'|trans }}</div>
+                <div class="stat-value">{{ dashboard.orders.expiring }}</div>
+                <div class="stat-meta">{{ 'Services to renew'|trans }}</div>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% if dashboard.orders is not null %}
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header justify-content-between">
+                    <h2>{{ 'Recent services'|trans }}</h2>
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ 'order/service'|url }}">{{ 'View all'|trans }}</a>
+                </div>
+                {% if dashboard.recent_orders %}
+                    <div>
+                        {% for order in dashboard.recent_orders %}
+                            <a class="list-row" href="{{ "order/service/manage/#{order.id}"|url }}">
+                                <div class="min-w-0">
+                                    <div class="list-row-title text-truncate">{{ order.title|truncate(48) }}</div>
+                                    <div class="list-row-meta">#{{ order.id }}{% if order.expires_at is defined and order.expires_at %} · {{ 'Expires'|trans }} {{ order.expires_at|format_date }}{% endif %}</div>
+                                </div>
+                                {{ mf.status_badge(order.status, 'order') }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">{{ 'You have no services yet.'|trans }}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if dashboard.tickets is not null %}
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header justify-content-between">
+                    <h2>{{ 'Support Tickets'|trans }}</h2>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-primary" href="{{ 'support'|url(query: { 'ticket': 1 }) }}">{{ 'New Ticket'|trans }}</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ 'support'|url }}">{{ 'View all'|trans }}</a>
+                    </div>
+                </div>
+                {% if dashboard.recent_tickets %}
+                    <div>
+                        {% for ticket in dashboard.recent_tickets %}
+                            <a class="list-row" href="{{ "support/ticket/#{ticket.id}"|url }}">
+                                <div class="min-w-0">
+                                    <div class="list-row-title text-truncate"><bdi>{{ ticket.subject|truncate(48) }}</bdi></div>
+                                    <div class="list-row-meta" title="{{ ticket.updated_at|format_date }}">#{{ ticket.id }} · {{ ':time ago'|trans({ ':time': ticket.updated_at|timeago }) }}</div>
+                                </div>
+                                {{ mf.status_badge(ticket.status, 'ticket') }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">{{ 'No recent support tickets'|trans }}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {# Clientlix core patch (ext news): the latest visible posts, pinned first, as WHMCS's Recent News. #}
+    {% set news = guest.extension_is_on({ mod: 'news' }) ? guest.news_get_list({ per_page: 3 }).list : [] %}
+    {% if news %}
+        <div class="card mt-4">
+            <div class="card-header justify-content-between">
+                <h2>{{ 'Recent News'|trans }}</h2>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ 'news'|url }}">{{ 'View all'|trans }}</a>
+            </div>
+            <div>
+                {% for post in news %}
+                    <a class="list-row" href="{{ ('news/' ~ post.slug)|url }}">
+                        <div class="min-w-0">
+                            <div class="list-row-title text-truncate" dir="auto">{{ post.title }}</div>
+                            <div class="list-row-meta text-truncate" dir="auto">{{ (post.publish_at ?? post.created_at)|format_date }} · {{ (post.description ?: post.excerpt ?: post.content)|striptags|truncate(160) }}</div>
+                        </div>
+                        {% if post.pinned %}<span class="badge text-bg-primary">{{ 'Pinned'|trans }}</span>{% endif %}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {{ render_widgets('client.index.dashboard.client.after', { 'dashboard': dashboard, 'profile': profile }) }}
+    {% endif %}
+    {{ render_widgets('client.index.dashboard.content.after') }}
+{% endblock %}

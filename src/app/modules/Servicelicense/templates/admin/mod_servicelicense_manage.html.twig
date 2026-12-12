@@ -1,0 +1,229 @@
+{% set service = admin.order_service({ 'id': order.id }) %}
+{% if service %}
+
+{% import 'macro_functions.html.twig' as mf %}
+{# Clientlix core patch: the licence reads first: its key, plugin, status and the checks it validates, then the facts; the forms follow under ruled headings (CF-135 redesign). #}
+<div class="card-body">
+    <div class="card mb-0">
+        <div class="cf-inv cf-dom">
+            <div class="cf-inv-hero">
+                <div class="min-w-0">
+                    <div class="cf-client-name font-monospace" title="{{ 'Key'|trans }}"><bdi>{{ service.license_key }}</bdi></div>
+                    <div class="text-secondary">{{ 'Plugin'|trans }}: {{ service.plugin }}</div>
+                </div>
+                <div class="cf-inv-chips">
+                    {{ mf.status_badge(order.status, 'order') }}
+                    {% for flag, label in { validate_ip: 'Validate IP', validate_host: 'Validate Host', validate_path: 'Validate Path', validate_version: 'Validate Version' } %}
+                        {% if attribute(service, flag)|default(false) %}<span class="bf-chip bf-tone-ok">{{ label|trans }}</span>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <dl class="cf-facts">
+                <div><dt>{{ 'Plugin'|trans }}</dt><dd>{{ service.plugin }}</dd></div>
+                <div><dt>{{ 'Last ping'|trans }}</dt><dd>{% if service.pinged_at %}{{ service.pinged_at|format_date }} <span class="text-secondary">({{ service.pinged_at|timeago }} {{ 'ago'|trans }})</span>{% else %}-{% endif %}</dd></div>
+            </dl>
+        </div>
+        <div class="card-footer text-center">
+            <div class="btn-list justify-content-center">
+                {{ order_actions|default('') }}
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Clientlix core patch: the client IP addresses, their changes and a request waiting for approval (IpSeats, CF-56). #}
+{% if service.seats is defined %}{{ include('mod_order_ip_seats.html.twig', { 'seats': service.seats, 'order': order, 'api': 'servicelicense' }) }}{% endif %}
+
+{# Clientlix core patch: per-unit billing of the licence (Units.php). #}
+{% if service.units is defined and (service.units.priced or service.units.billing) %}
+{% set units = service.units %}
+<div class="card-body border-top">
+    <div class="mb-3 cf-section-head border-0 pt-0">
+        <h3 class="card-title mb-1">{{ 'Price per Unit'|trans }}</h3>
+        {% if units.priced %}<p class="text-secondary mb-0">{{ 'With per-unit billing on, each usage report sets the order price: the count times :price a month, at least :minimum.'|trans({':price': units.unit_price|format_currency(default_currency), ':minimum': (units.minimum ?? 0)|format_currency(default_currency)}) }}</p>{% endif %}
+    </div>
+    {% if units.held %}
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2">
+        <span class="me-auto">{{ 'A report on :date dropped the count from :old to :new; the price waits for your approval.'|trans({':date': units.held.at|format_date, ':old': units.count, ':new': units.held.count}) }}</span>
+        <a class="btn btn-success" {{ fb_api_link({href: 'servicelicense/units_update'|api_url(query: {order_id: order.id, held: 'approve'}), modal: {type: 'confirm', title: 'Use the lower count?'|trans}, reload: true}) }}>{{ 'Approve'|trans }}</a>
+        <a class="btn btn-outline-secondary" {{ fb_api_link({href: 'servicelicense/units_update'|api_url(query: {order_id: order.id, held: 'refuse'}), modal: {type: 'confirm', title: 'Keep the current count?'|trans}, reload: true}) }}>{{ 'Refuse'|trans }}</a>
+    </div>
+    {% endif %}
+    <form method="post" action="{{ 'servicelicense/units_update'|api_url }}" {{ fb_api_form({message: 'Saved.'|trans, reload: true}) }}>
+        <div class="row g-3">
+            <div class="col-lg-3">
+                <label class="form-label">{{ 'Per-unit billing'|trans }}</label>
+                <div class="d-flex flex-wrap gap-3 pt-1">
+                    <label class="form-check">
+                        <input class="form-check-input" type="radio" name="billing" value="1"{% if units.billing %} checked{% endif %}>
+                        <span class="form-check-label">{{ 'On'|trans }}</span>
+                    </label>
+                    <label class="form-check">
+                        <input class="form-check-input" type="radio" name="billing" value="0"{% if not units.billing %} checked{% endif %}>
+                        <span class="form-check-label">{{ 'Off'|trans }}</span>
+                    </label>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label" for="cf-units-count">{{ 'Count'|trans }}{% if units.unit %} ({{ units.unit }}){% endif %}</label>
+                <input type="number" class="form-control" id="cf-units-count" name="count" min="0" value="{{ units.count ?? '' }}">
+                <div class="form-text">{{ 'For software that cannot report: no warning or suspension until it reports. The next report replaces it.'|trans }}</div>
+            </div>
+            <div class="col-lg-6">
+                <dl class="row mb-0">
+                    <dt class="col-5">{{ 'Last report'|trans }}</dt>
+                    <dd class="col-7">{{ units.at ? units.at|format_date : '-' }}</dd>
+                    <dt class="col-5">{{ 'Reported IP addresses'|trans }}</dt>
+                    <dd class="col-7" dir="ltr">{{ units.ips ? units.ips|join(', ') : '-' }}</dd>
+                    <dt class="col-5">{{ 'Monthly price'|trans }}</dt>
+                    <dd class="col-7">{{ units.monthly is not null ? units.monthly|format_currency(default_currency) : '-' }}</dd>
+                </dl>
+            </div>
+        </div>
+        <input type="hidden" name="order_id" value="{{ order.id }}">
+        <div class="d-flex justify-content-end mt-3">
+            <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="card-body">
+    <form method="post" action="{{ 'servicelicense/update'|api_url }}" {{ fb_api_form({message: 'License Updated'|trans}) }}>
+        <div class="mb-5">
+            <div class="mb-3 cf-section-head">
+                <h3 class="card-title mb-1">{{ 'License Configuration'|trans }}</h3>
+                <p class="text-secondary mb-0">{{ 'Update the generated license key and the plugin used to validate it.'|trans }}</p>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <label class="form-label">{{ 'License Key'|trans }}</label>
+                    <textarea class="form-control" name="license_key" required>{{ request.license_key|default(service.license_key) }}</textarea>
+                </div>
+                <div class="col-lg-6">
+                    <label class="form-label">{{ 'Plugin'|trans }}</label>
+                    <input type="text" class="form-control" name="plugin" value="{{ request.plugin|default(service.plugin) }}" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <div class="mb-3 cf-section-head">
+                <h3 class="card-title mb-1">{{ 'License Validation Rules'|trans }}</h3>
+                <p class="text-secondary mb-0">{{ 'Define which environments are valid for this license and list the specific allowed values for each enabled rule.'|trans }}</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-12">
+                    <label class="form-label">{{ 'Validate IP'|trans }}</label>
+                    <div class="d-flex flex-wrap gap-3 pt-1 mb-2">
+                        <label class="form-check" for="validateIPYes">
+                            <input type="radio" class="form-check-input" name="validate_ip" id="validateIPYes" value="1"{% if service.validate_ip %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Yes'|trans }}</span>
+                        </label>
+                        <label class="form-check" for="validateIPNo">
+                            <input type="radio" class="form-check-input" name="validate_ip" id="validateIPNo" value="0"{% if not service.validate_ip %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'No'|trans }}</span>
+                        </label>
+                    </div>
+                    <textarea class="form-control" name="ips" rows="3" placeholder="{{ 'One IP address per line'|trans }}">{% for value in service.ips %}{{ value }}{{ "\n" }}{% endfor %}</textarea>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">{{ 'Validate Host'|trans }}</label>
+                    <div class="d-flex flex-wrap gap-3 pt-1 mb-2">
+                        <label class="form-check" for="validateHostYes">
+                            <input type="radio" class="form-check-input" name="validate_host" id="validateHostYes" value="1"{% if service.validate_host %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Yes'|trans }}</span>
+                        </label>
+                        <label class="form-check" for="validateHostNo">
+                            <input type="radio" class="form-check-input" name="validate_host" id="validateHostNo" value="0"{% if not service.validate_host %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'No'|trans }}</span>
+                        </label>
+                    </div>
+                    <textarea class="form-control" name="hosts" rows="3" placeholder="{{ 'One host per line'|trans }}">{% for value in service.hosts %}{{ value }}{{ "\n" }}{% endfor %}</textarea>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">{{ 'Validate Path'|trans }}</label>
+                    <div class="d-flex flex-wrap gap-3 pt-1 mb-2">
+                        <label class="form-check" for="validatePathYes">
+                            <input type="radio" class="form-check-input" name="validate_path" id="validatePathYes" value="1"{% if service.validate_path %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Yes'|trans }}</span>
+                        </label>
+                        <label class="form-check" for="validatePathNo">
+                            <input type="radio" class="form-check-input" name="validate_path" id="validatePathNo" value="0"{% if not service.validate_path %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'No'|trans }}</span>
+                        </label>
+                    </div>
+                    <textarea class="form-control" name="paths" rows="3" placeholder="{{ 'One path per line'|trans }}">{% for value in service.paths %}{{ value }}{{ "\n" }}{% endfor %}</textarea>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">{{ 'Validate Version'|trans }}</label>
+                    <div class="d-flex flex-wrap gap-3 pt-1 mb-2">
+                        <label class="form-check" for="validateVerYes">
+                            <input type="radio" class="form-check-input" name="validate_version" id="validateVerYes" value="1"{% if service.validate_version %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Yes'|trans }}</span>
+                        </label>
+                        <label class="form-check" for="validateVerNo">
+                            <input type="radio" class="form-check-input" name="validate_version" id="validateVerNo" value="0"{% if not service.validate_version %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'No'|trans }}</span>
+                        </label>
+                    </div>
+                    <textarea class="form-control" name="versions" rows="3" placeholder="{{ 'One version per line'|trans }}">{% for value in service.versions %}{{ value }}{{ "\n" }}{% endfor %}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <input type="hidden" name="order_id" value="{{ order.id }}">
+        <div class="d-flex justify-content-end">
+            <button class="btn btn-primary" type="submit">{{ 'Update'|trans }}</button>
+        </div>
+    </form>
+</div>
+
+{# Clientlix core patch: the licence's recent checks (Servicelicense/CheckLog.php). #}
+{% if has_permission('servicelicense', 'manage') %}
+{% set checks = admin.servicelicense_check_log({ 'order_id': order.id }) %}
+<div class="card-body border-top">
+    <div class="mb-3 cf-section-head border-0 pt-0">
+        <h3 class="card-title mb-1">{{ 'Recent checks'|trans }}</h3>
+        <p class="text-secondary mb-0">{{ 'The latest checks of this licence key, newest first. How long they are kept and banned domains or IP addresses are set in System Settings > Licences.'|trans }}</p>
+    </div>
+    {% if checks %}
+        <div class="table-responsive">
+            <table class="table card-table table-vcenter table-striped">
+                <thead>
+                    <tr>
+                        <th>{{ 'Date'|trans }}</th>
+                        <th>{{ 'Result'|trans }}</th>
+                        <th>{{ 'Host'|trans }}</th>
+                        <th>{{ 'IP'|trans }}</th>
+                        <th>{{ 'Path'|trans }}</th>
+                        <th>{{ 'Version'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for check in checks %}
+                        <tr>
+                            <td class="text-nowrap">{{ check.created_at|format_datetime }}</td>
+                            <td>{% if check.result == 'Valid' %}<span class="badge bg-success-lt">{{ 'Valid'|trans }}</span>{% else %}<span class="text-danger">{{ check.result }}</span>{% endif %}</td>
+                            <td class="text-break">{{ check.host|default('-') }}</td>
+                            <td class="text-break">{{ check.ip|default('-') }}</td>
+                            <td class="text-break">{{ check.path|default('-') }}</td>
+                            <td>{{ check.version|default('-') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-secondary mb-0">{{ 'No checks are logged for this licence.'|trans }}</p>
+    {% endif %}
+</div>
+{% endif %}
+{% else %}
+<div class="card-body">
+    <div class="alert alert-info" role="alert">{{ 'This order has no active service to manage.'|trans }}</div>
+</div>
+{% endif %}

@@ -1,0 +1,23 @@
+{# Clientlix: a client or authorized user sign-in from a new country or network (Clientlix/SignInAlerts.php). The email layout adds the page, header and footer. #}
+{% block subject %}[{{ guest.system_company.name }}] {{ 'New sign-in to your account'|trans }}{% endblock %}
+{% block content %}
+{% set email_title %}{{ 'New sign-in to your account'|trans }}{% endset %}
+		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ 'New sign-in to your account'|trans }}</h1>
+		<p style="margin:0 0 16px;">{{ 'Hello %name%,'|trans({'%name%': name|default('')}) }}</p>
+		<p style="margin:0 0 16px;">{{ 'Your account was just signed in to from a place it has not been used from before.'|trans }}</p>
+		<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px; font-size:14px; line-height:22px;">
+			<tr><td style="padding:0 8px 4px; color:#64748b;">{{ 'Date/Time'|trans }}</td><td style="padding:0 8px 4px;">{{ signed_in_at|default('') ? signed_in_at|format_datetime : '' }}</td></tr>
+			<tr><td style="padding:0 8px 4px; color:#64748b;">{{ 'IP address'|trans }}</td><td style="padding:0 8px 4px;">{{ ip|default('') }}</td></tr>
+{% if country|default('') %}			<tr><td style="padding:0 8px 4px; color:#64748b;">{{ 'Country'|trans }}</td><td style="padding:0 8px 4px;">{{ country }}</td></tr>{% endif %}
+{% if network|default('') %}			<tr><td style="padding:0 8px 4px; color:#64748b;">{{ 'Network'|trans }}</td><td style="padding:0 8px 4px;">{{ network }}</td></tr>{% endif %}
+{% if browser|default('') %}			<tr><td style="padding:0 8px 4px; color:#64748b;">{{ 'Browser'|trans }}</td><td style="padding:0 8px 4px;">{{ browser }}</td></tr>{% endif %}
+		</table>
+		<p style="margin:0 0 16px;">{{ 'If this was you, there is nothing to do.'|trans }}</p>
+		<p style="margin:0 0 16px;">{{ 'If it was not, someone knows your password. Lock your account: every device is signed out and you choose a new password.'|trans }}</p>
+		<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+			<tr><td bgcolor="#b42318" style="border-radius:999px; background-color:#b42318; mso-padding-alt:13px 30px;">
+				<a href="{{ not_me_url|default('') }}" target="_blank" style="display:inline-block; padding:13px 30px; border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:#ffffff; text-decoration:none;">{{ 'This was not me'|trans }}</a>
+			</td></tr>
+		</table>
+		<p style="margin:0 0 0;">{{ guest.system_email.signature }}</p>
+{% endblock %}

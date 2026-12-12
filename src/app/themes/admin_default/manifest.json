@@ -1,0 +1,19 @@
+{
+  "name": "Clientlix Admin",
+  "version": "1.0.0",
+  "description": "Copy this theme and create your own admin area theme",
+  "icon": "screenshot.jpg",
+  "author": "Clientlix",
+  "author_url": "https://clientlix.medialix.in/",
+  "markdown_attributes": {
+    "\\League\\CommonMark\\Extension\\Table\\Table": {
+      "class": "table table-hover"
+    },
+    "\\League\\CommonMark\\Extension\\CommonMark\\Node\\Inline\\Image": {
+      "class": "img-fluid"
+    },
+    "\\League\\CommonMark\\Extension\\CommonMark\\Node\\Block\\BlockQuote": {
+      "class": "blockquote"
+    }
+  }
+}

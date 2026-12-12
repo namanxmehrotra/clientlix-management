@@ -1,0 +1,357 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+{% import 'macro_functions.html.twig' as mf %}
+
+{% block meta_title %}{{ 'Gateway'|trans }} {{ gateway.title }}{% endblock %}
+
+{% set active_menu = 'system' %}
+
+{% block breadcrumbs %}
+    <ul class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{{ '/'|url }}">
+                <svg class="icon">
+                    <use href="#home" />
+                </svg>
+            </a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{{ 'invoice/gateways'|url }}">{{ 'Payment Gateways'|trans }}</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">{{ gateway.title }}</li>
+    </ul>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    {# Clientlix core patch: the gateway reads first: its tile, title and code, then chips for enabled, test mode and the payment modes (CF-135 redesign). #}
+    <div class="cf-inv cf-pay">
+        <div class="cf-inv-client cf-client-hero">
+            <span class="cf-avatar cf-avatar-lg cf-tile" aria-hidden="true"><svg class="icon"><use href="#credit-card" /></svg></span>
+            <div class="cf-inv-who">
+                <h3 class="cf-client-name mb-0">{{ gateway.title }}</h3>
+                <span class="text-secondary small">{{ gateway.code }}</span>
+                <div class="cf-inv-chips mt-2">
+                    {% if gateway.enabled %}<span class="badge bg-green-lt">{{ 'Enabled'|trans }}</span>{% else %}<span class="badge bg-secondary-lt">{{ 'Disabled'|trans }}</span>{% endif %}
+                    {% if gateway.test_mode %}<span class="badge bg-yellow-lt">{{ 'Test Mode'|trans }}</span>{% endif %}
+                    {% if gateway.allow_single %}<span class="badge bg-blue-lt">{{ 'Allow One-Time Payments'|trans }}</span>{% endif %}
+                    {% if gateway.allow_recurrent %}<span class="badge bg-blue-lt">{{ 'Subscriptions'|trans }}</span>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body d-flex flex-column gap-3 border-top">
+        {# Clientlix core patch: why the gateway is unavailable (its adapter is missing). #}
+        {% if gateway.unavailable is defined %}<div class="alert alert-danger">{{ gateway.unavailable }}</div>{% endif %}
+        {% if gateway.description %}
+            <div class="alert alert-info mb-0">
+                {{ gateway.description|raw }}
+            </div>
+        {% endif %}
+
+        {# Clientlix core patch: the page reloads after a save, so a new title shows in the heading and breadcrumb. #}
+        <form method="post" action="{{ 'invoice/gateway_update'|api_url }}" {{ fb_api_form({message: 'Gateway Updated'|trans, reload: true}) }}>
+            {% embed 'partial_admin_form_card.html.twig' with {
+                title: 'Gateway Basics'|trans,
+                subtitle: 'Define the display title and choose which currencies can use this gateway.'|trans,
+                card_class: 'mb-4'
+            } %}
+                
+                {% block form_content %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="gateway_title">{{ 'Payment Gateway Title'|trans }}</label>
+                            <input class="form-control" id="gateway_title" type="text" name="title" value="{{ gateway.title }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="gateway_accepted_currencies">{{ 'Accepted Currencies'|trans }}</label>
+                            <div class="form-text mb-2">{{ 'Select which currencies can accept this payment gateway. Leave all unselected to allow all currencies.'|trans }}</div>
+                            {% set currencies = guest.currency_get_pairs %}
+                            <select class="form-select" id="gateway_accepted_currencies" name="accepted_currencies[]" multiple size="{{ currencies|length > 8 ? 8 : currencies|length }}">
+                                {% for id, currency in currencies %}
+                                <option value="{{ id }}"{% if id in gateway.accepted_currencies %} selected{% endif %}>{{ currency }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+
+            {# Clientlix core patch: the gateway fee, as HostBill's Gateway Fees (GatewayFees.php, config "fee"); not for a gateway
+               whose adapter is missing: saving its settings would need the adapter (Invoice ServicePayGateway::toUnavailableApiArray()). #}
+            {% if gateway.unavailable is not defined %}
+            {% set fee = gateway.config.fee|default({}) %}
+            {% embed 'partial_admin_form_card.html.twig' with {
+                title: 'Payment fee'|trans,
+                subtitle: 'Clients who pay with this gateway pay this fee: a line added to the invoice, changed when they pick another gateway. Credit pays no fee. Check that your card scheme and local law allow surcharges.'|trans,
+                card_class: 'mb-4'
+            } %}
+                {% block form_content %}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="gateway-fee-percent">{{ 'Percentage of the amount due'|trans }}</label>
+                            <div class="input-group">
+                                <input class="form-control" id="gateway-fee-percent" type="number" name="config[fee][percent]" min="0" max="100" step="0.01" value="{{ fee.percent|default(0) }}" dir="ltr">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="gateway-fee-fixed">{{ 'Fixed amount'|trans }}</label>
+                            <div class="input-group">
+                                <input class="form-control" id="gateway-fee-fixed" type="number" name="config[fee][fixed]" min="0" step="0.01" value="{{ fee.fixed|default(0) }}" dir="ltr">
+                                <span class="input-group-text">{{ default_currency }}</span>
+                            </div>
+                            <small class="form-hint">{{ 'In your default currency; other currencies at the exchange rates.'|trans }}</small>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="hidden" name="config[fee][taxable]" value="0">
+                            <label class="form-check form-switch form-switch-2 mt-md-4">
+                                <input class="form-check-input" type="checkbox" name="config[fee][taxable]" value="1"{% if fee.taxable|default(false) %} checked{% endif %}>
+                                <span class="form-check-label">{{ 'Tax the fee'|trans }}</span>
+                            </label>
+                            <small class="form-hint">{{ "At the invoice's tax rate."|trans }}</small>
+                        </div>
+                        {% set groups = has_permission('client') ? admin.client_group_get_pairs : {} %}
+                        {% if groups %}
+                        <div class="col-12">
+                            <label class="form-label" for="gateway-fee-groups">{{ 'Client groups that pay no fee'|trans }}</label>
+                            <select class="form-select" id="gateway-fee-groups" name="config[fee][exempt_groups][]" multiple size="{{ groups|length > 6 ? 6 : groups|length }}">
+                                {% for id, name in groups %}
+                                <option value="{{ id }}"{% if id in fee.exempt_groups|default([]) %} selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% else %}
+                        {# Staff who cannot see client groups keep the saved ones. #}
+                        {% for id in fee.exempt_groups|default([]) %}<input type="hidden" name="config[fee][exempt_groups][]" value="{{ id }}">{% endfor %}
+                        {% endif %}
+                    </div>
+                {% endblock %}
+            {% endembed %}
+            {% endif %}
+
+            {% if gateway.form %}
+            {% embed 'partial_admin_form_card.html.twig' with {
+                title: 'Gateway Credentials and Adapter Settings'|trans,
+                subtitle: 'Configure the provider-specific credentials and adapter options required by this gateway.'|trans,
+                card_class: 'mb-4'
+            } %}
+                
+                {% block form_content %}
+                    {% import 'macro_functions.html.twig' as mf %}
+                    <div class="d-flex flex-column gap-4">
+                        {% for name, element in gateway.form %}
+                            {% set field_required = mf.compute_field_required(element, gateway) == 'true' %}
+                            {% set is_secret = name in (gateway.secret_fields|default([])) %}
+                            {% set is_set = is_secret and gateway.config[name ~ '_set']|default(false) %}
+                            <div>
+                                {% if element[0] == 'select' %}
+                                    <label class="form-label" for="gateway-config-{{ name }}">{{ element[1].label }}</label>
+                                    {% if element[1].description is defined and element[1].description %}<div class="form-text mb-2">{{ element[1].description|markdown_to_html }}</div>{% endif %}
+                                    <select class="form-select" id="gateway-config-{{ name }}" name="config[{{ name }}]">
+                                        {% for k, v in element[1].multiOptions %}
+                                            <option value="{{ k }}"{% if k == gateway.config[name]|default('') %} selected{% endif %}>{{ v }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% elseif element[0] == 'multiselect' %}
+                                    <label class="form-label" for="gateway-config-{{ name }}">{{ element[1].label }}</label>
+                                    {% if element[1].description is defined and element[1].description %}<div class="form-text mb-2">{{ element[1].description|markdown_to_html }}</div>{% endif %}
+                                    <select class="form-select" id="gateway-config-{{ name }}" name="config[{{ name }}]" multiple>
+                                        {% for k, v in element[1].multiOptions %}
+                                            <option value="{{ k }}"{% if k in gateway.config[name]|default([]) %} selected{% endif %}>{{ v }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% elseif element[0] == 'radio' %}
+                                    {# Clientlix core patch: an unsaved switch shows its default ("default", else the first option, On). #}
+                                    <label class="form-label d-block">{{ element[1].label }}</label>
+                                    {% if element[1].description is defined and element[1].description %}<div class="form-text mb-2">{{ element[1].description|markdown_to_html }}</div>{% endif %}
+                                    <div class="d-flex flex-wrap gap-3">
+                                        {% for k, v in element[1].multiOptions %}
+                                            <label class="form-check">
+                                                <input class="form-check-input" id="gateway-config-{{ name }}-{{ k }}" type="radio" name="config[{{ name }}]" value="{{ k }}"{% if k == (gateway.config[name] ?? element[1].default ?? element[1].multiOptions|keys|first) %} checked{% endif %}>
+                                                <span class="form-check-label">{{ v }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                {% elseif element[0] == 'textarea' %}
+                                    {# Clientlix core patch (forum #181): a text clients read (payment instructions) in other languages (i18n::text()). #}
+                                    {% embed 'mod_system_text_versions.html.twig' with { fields: element[1].translatable|default(false) ? [{ key: name, label: element[1].label, textarea: true, rows: 8 }] : [], values: gateway.config, name_format: 'config[%s]' } %}
+                                        {% block cf_label %}<label class="form-label mb-0" for="gateway-config-{{ name }}">{{ element[1].label }}{% if is_set %} <span class="badge text-bg-success">{{ 'Configured'|trans }}</span>{% endif %}</label>{% endblock %}
+                                        {% block cf_intro %}{% if element[1].description is defined and element[1].description %}<div class="form-text mt-0 mb-2">{{ element[1].description|markdown_to_html }}</div>{% endif %}{% endblock %}
+                                        {% block cf_field %}
+                                    <textarea class="form-control" id="gateway-config-{{ name }}" name="config[{{ name }}]" rows="8" dir="auto"
+                                        {% if field_required and not is_set %} required{% endif %}
+                                        {% if is_set %} placeholder="{{ 'Leave blank to keep the saved credential.'|trans }}"{% endif %}
+                                        {% if not is_set and element[1].required_when is defined and element[1].required_when.enabled is defined %} data-required-when-enabled="{{ element[1].required_when.enabled ? 'true' : 'false' }}"{% endif %}
+                                        {% if not is_set and element[1].required_when is defined and element[1].required_when.test_mode is defined %} data-required-when-test-mode="{{ element[1].required_when.test_mode ? 'true' : 'false' }}"{% endif %}>{{ gateway.config[name]|default('') }}</textarea>
+                                    {% if is_set %}<div class="form-text">{{ 'Leave blank to keep the saved credential.'|trans }}</div>{% endif %}
+                                        {% endblock %}
+                                    {% endembed %}
+                                {% else %}
+                                    <label class="form-label" for="gateway-config-{{ name }}">{{ element[1].label }}{% if is_set %} <span class="badge text-bg-success">{{ 'Configured'|trans }}</span>{% endif %}</label>
+                                    {% if element[1].description is defined and element[1].description %}<div class="form-text mb-2">{{ element[1].description|markdown_to_html }}</div>{% endif %}
+                                    <input class="form-control" id="gateway-config-{{ name }}" type="{{ element[0] }}" name="config[{{ name }}]" value="{{ gateway.config[name]|default('') }}"
+                                        {% if is_secret %} autocomplete="new-password"{% endif %}
+                                        {% if field_required and not is_set %} required{% endif %}
+                                        {# Clientlix core patch: a gateway field may show an example value (placeholder). #}
+                                        {% if is_set %} placeholder="{{ 'Leave blank to keep the saved credential.'|trans }}"{% elseif element[1].placeholder is defined %} placeholder="{{ element[1].placeholder }}"{% endif %}
+                                        {% if not is_set and element[1].required_when is defined and element[1].required_when.enabled is defined %} data-required-when-enabled="{{ element[1].required_when.enabled ? 'true' : 'false' }}"{% endif %}
+                                        {% if not is_set and element[1].required_when is defined and element[1].required_when.test_mode is defined %} data-required-when-test-mode="{{ element[1].required_when.test_mode ? 'true' : 'false' }}"{% endif %}>
+                                    {% if is_set %}<div class="form-text">{{ 'Leave blank to keep the saved credential.'|trans }}</div>{% endif %}
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endblock %}
+            {% endembed %}
+            {% endif %}
+
+            {% embed 'partial_admin_form_card.html.twig' with {
+                title: 'Gateway Behavior'|trans,
+                subtitle: 'Control availability, payment modes, test mode, and the callback URL used by this adapter.'|trans
+            } %}
+                
+                {% block form_content %}
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <input type="hidden" name="enabled" value="0">
+                            <label class="form-check form-switch form-switch-2">
+                                <input class="form-check-input" type="checkbox" name="enabled" value="1"{% if gateway.enabled %} checked{% endif %}>
+                                <span class="form-check-label">{{ 'Enabled'|trans }}</span>
+                            </label>
+                            {# Clientlix core patch: turning off a gateway with unpaid invoices moves them to another one, as WHMCS (ServicePayGateway::update()). #}
+                            {% if gateway.enabled and gateway.unpaid_invoices > 0 %}
+                                <div class="mt-2" data-bf-when-disabled hidden>
+                                    <label class="form-label" for="gateway-replacement">{{ 'Move unpaid invoices to'|trans }}</label>
+                                    <select class="form-select" id="gateway-replacement" name="replacement_id">
+                                        {% for other in admin.invoice_gateway_get_list({ 'per_page': 100 }).list|filter(other => other.enabled and other.id != gateway.id) %}
+                                            <option value="{{ other.id }}">{{ other.title }}</option>
+                                        {% else %}
+                                            <option value="">{{ 'No other enabled gateway'|trans }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <small class="form-hint">{{ 'Unpaid invoices of this gateway: :count. Clients pay them with the gateway you choose.'|trans({ ':count': gateway.unpaid_invoices }) }}</small>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if gateway.supports_one_time_payments %}
+                        <div class="col-lg-6">
+                            <input type="hidden" name="allow_single" value="0">
+                            <label class="form-check form-switch form-switch-2">
+                                <input class="form-check-input" type="checkbox" name="allow_single" value="1"{% if gateway.allow_single %} checked{% endif %}>
+                                <span class="form-check-label">{{ 'Allow One Time Payments'|trans }}</span>
+                            </label>
+                        </div>
+                        {% else %}
+                        <input type="hidden" name="allow_single" value="0">
+                        {% endif %}
+
+                        {% if gateway.supports_subscriptions %}
+                        {# Clientlix core patch: the subscription switch says what it does; renewals never depend on it. #}
+                        <div class="col-lg-6">
+                            <input type="hidden" name="allow_recurrent" value="0">
+                            <label class="form-check form-switch form-switch-2">
+                                <input class="form-check-input" type="checkbox" name="allow_recurrent" value="1"{% if gateway.allow_recurrent %} checked{% endif %}>
+                                <span class="form-check-label">{{ 'Offer subscriptions for renewing services'|trans }}</span>
+                            </label>
+                            <small class="form-hint">{{ 'The client can subscribe once with this gateway instead of paying each renewal invoice. Turning this off does not stop renewals: renewal invoices can always be paid with every gateway.'|trans }}</small>
+                        </div>
+                        {% else %}
+                        <input type="hidden" name="allow_recurrent" value="0">
+                        {% endif %}
+
+                        <div class="col-lg-6">
+                            <input type="hidden" name="test_mode" value="0">
+                            <label class="form-check form-switch form-switch-2">
+                                <input class="form-check-input" type="checkbox" name="test_mode" value="1"{% if gateway.test_mode %} checked{% endif %}>
+                                <span class="form-check-label">{{ 'Enable Test Mode'|trans }}</span>
+                            </label>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="gateway_callback">{{ 'IPN Callback URL'|trans }}</label>
+                            <input class="form-control" id="gateway_callback" type="text" value="{{ gateway.callback }}" readonly>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="id" value="{{ gateway.id }}">
+                {% endblock %}
+
+                {% block form_actions %}
+                    <button type="submit" class="btn btn-primary">{{ 'Update Gateway'|trans }}</button>
+                {% endblock %}
+            {% endembed %}
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script nonce="{{ csp_nonce }}">
+    (function () {
+        // Clientlix: the replacement choice shows while Enabled is off.
+        const enabled = document.querySelector('input[type="checkbox"][name="enabled"]');
+        const replacement = document.querySelector('[data-bf-when-disabled]');
+        if (enabled && replacement) {
+            enabled.addEventListener('change', function () { replacement.hidden = enabled.checked; });
+        }
+    })();
+    (function () {
+        const enabledCheckbox = document.querySelector('input[type="checkbox"][name="enabled"]');
+        const testModeCheckbox = document.querySelector('input[type="checkbox"][name="test_mode"]');
+
+        if (!enabledCheckbox && !testModeCheckbox) {
+            return;
+        }
+
+        const managedInputs = document.querySelectorAll(
+            '[data-required-when-enabled], [data-required-when-test-mode]'
+        );
+
+        if (managedInputs.length === 0) {
+            return;
+        }
+
+        function updateRequiredStates() {
+            const enabledChecked = enabledCheckbox ? enabledCheckbox.checked : null;
+            const testModeChecked = testModeCheckbox ? testModeCheckbox.checked : null;
+
+            managedInputs.forEach(function (input) {
+                const requiredEnabled = input.getAttribute('data-required-when-enabled');
+                const requiredTestMode = input.getAttribute('data-required-when-test-mode');
+
+                let required = true;
+
+                if (requiredEnabled !== null) {
+                    if (enabledChecked === null) {
+                        required = false;
+                    } else if (String(enabledChecked) !== requiredEnabled) {
+                        required = false;
+                    }
+                }
+
+                if (required && requiredTestMode !== null) {
+                    if (testModeChecked === null) {
+                        required = false;
+                    } else if (String(testModeChecked) !== requiredTestMode) {
+                        required = false;
+                    }
+                }
+
+                if (required) {
+                    input.setAttribute('required', '');
+                } else {
+                    input.removeAttribute('required');
+                }
+            });
+        }
+
+        if (enabledCheckbox) {
+            enabledCheckbox.addEventListener('change', updateRequiredStates);
+        }
+        if (testModeCheckbox) {
+            testModeCheckbox.addEventListener('change', updateRequiredStates);
+        }
+    })();
+</script>
+{% endblock %}

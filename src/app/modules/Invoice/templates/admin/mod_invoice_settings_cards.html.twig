@@ -1,0 +1,75 @@
+{# Clientlix: automatic payments with saved cards and PayPal accounts, on the Invoices settings page
+   (Invoice/SavedCards.php). Kept in mod_invoice; saved with invoice/card_settings_update. #}
+{% set cards = admin.extension_config_get({ 'ext': 'mod_invoice' }) %}
+{% set is_rtl = active_locale|default('en_US') is rtl %}
+{# Clientlix core patch: the section starts under a ruled heading, its Save row stays in view (CF-135 redesign). #}
+<div class="card clientlix-settings" id="saved-cards" dir="{{ is_rtl ? 'rtl' : 'ltr' }}">
+	<form method="post" action="{{ 'invoice/card_settings_update'|api_url }}" {{ fb_api_form({ message: 'Settings Updated'|trans, reload: true }) }}>
+		<div class="clientlix-settings-intro cf-section-head border-0">
+			<h3 class="card-title">{{ 'Automatic payments'|trans }}</h3>
+			<p>{{ 'Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these.'|trans }}</p>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="card_days_before">{{ 'Charge days before the due date'|trans }}</label>
+				<div class="clientlix-setting-hint">{{ '0 charges the card on the due date.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<input class="form-control" type="number" min="0" max="30" id="card_days_before" name="card_days_before" value="{{ cards.card_days_before|default(0) }}">
+			</div>
+		</div>
+		{% set retry_count = cards.card_retry_count is defined ? cards.card_retry_count : (cards.card_retries|default('1') == '0' ? 0 : 2) %}
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="card_retry_count">{{ 'Retries after a failed charge'|trans }}</label>
+				<div class="clientlix-setting-hint">{{ '0 tries once. The client gets an email after each failed charge.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<input class="form-control" type="number" min="0" max="5" id="card_retry_count" name="card_retry_count" value="{{ retry_count }}">
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="card_retry_every">{{ 'Days between retries'|trans }}</label>
+			</div>
+			<div class="clientlix-setting-control">
+				<input class="form-control" type="number" min="1" max="30" id="card_retry_every" name="card_retry_every" value="{{ cards.card_retry_every|default(7) }}">
+			</div>
+		</div>
+		<div class="clientlix-settings-actions cf-set-save">
+			<button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+		</div>
+	</form>
+	<div class="clientlix-setting clientlix-setting-row" data-cf-card-find data-done-text="{{ 'Checked :checked clients, found :found saved cards.'|trans }}">
+		<div class="clientlix-setting-label">
+			<span class="form-label">{{ 'Find saved cards in Stripe'|trans }}</span>
+			<div class="clientlix-setting-hint">{{ 'After a move from WHMCS with the same Stripe account: for each client without a saved card, takes the default card (or the newest card) of the Stripe customer with the client\'s email.'|trans }}</div>
+		</div>
+		<div class="clientlix-setting-control">
+			<button type="button" class="btn btn-outline-primary">{{ 'Find saved cards'|trans }}</button>
+			<div class="form-text" role="status" data-cf-card-find-status></div>
+		</div>
+	</div>
+</div>
+<script nonce="{{ csp_nonce }}">
+	// Clientlix: runs invoice/card_find 25 clients at a time until every client was checked.
+	document.querySelector('[data-cf-card-find] button')?.addEventListener('click', async (event) => {
+		const button = event.currentTarget;
+		const box = document.querySelector('[data-cf-card-find]');
+		const status = box.querySelector('[data-cf-card-find-status]');
+		button.disabled = true;
+		let after = 0, checked = 0, found = 0;
+		try {
+			while (after !== null) {
+				const result = await new Promise((resolve, reject) => Clientlix.api.admin.post('invoice/card_find', { after_id: after }, resolve, reject));
+				checked += result.checked;
+				found += result.found;
+				after = result.next;
+				status.textContent = box.dataset.doneText.replace(':checked', checked).replace(':found', found);
+			}
+		} catch (error) {
+			Clientlix.message(error?.message || String(error), 'error');
+		}
+		button.disabled = false;
+	});
+</script>

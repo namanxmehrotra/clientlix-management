@@ -1,0 +1,626 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * Copyright 2022-2025 FOSSBilling
+ * SPDX-License-Identifier: Apache-2.0.
+ *
+ * @copyright FOSSBilling (https://www.fossbilling.org)
+ * @license http://www.apache.org/licenses/LICENSE-2.0 Apache-2.0
+ */
+
+/**
+ *Email logs and templates management.
+ */
+
+namespace Clientlix\Mod\Email\Api;
+
+use Clientlix\Mod\Staff\Entity\AdminGroup;
+use Clientlix\PaginationOptions;
+use Clientlix\Validation\Api\RequiredParams;
+
+class Admin extends \Clientlix\Api\AbstractApi
+{
+    /**
+     * Get list of sent emails.
+     *
+     * @return array
+     */
+    public function email_get_list($data)
+    {
+        $this->checkPermissions('email', 'view_email_history');
+
+        $repo = $this->getService()->getActivityClientEmailRepository();
+
+        // Clientlix core patch: staff see the emails built on their sites only (Clientlix\Site::staffFilter()).
+        return \Clientlix\Site::filtered($this->getDi(), \Clientlix\Site::staffFilter($this->getDi(), null), 'activity_client_email', fn (): array => $this->getDi()['pager']->paginateDoctrineQuery(
+            $repo->getSearchQueryBuilder($data),
+            PaginationOptions::fromArray($data),
+        ));
+    }
+
+    /**
+     * Get sent email details.
+     *
+     * @return array
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed'])]
+    public function email_get($data)
+    {
+        $this->checkPermissions('email', 'view_email_history');
+
+        $model = $this->getService()->getActivityClientEmailRepository()->findOneByIdOrFail((int) $data['id']);
+
+        return $model->toApiArray();
+    }
+
+    /**
+     * Email send.
+     *
+     * @optional int $client_id - log this message to client history
+     * @optional string $from - sender email; default: the sender of the recipient client's site, as for template emails
+     * @optional string $from_name - sender name; default as $from
+     */
+    #[RequiredParams([
+        'to' => 'Receiver email is required',
+        'to_name' => 'Receiver name is required',
+        'subject' => 'Email subject is required',
+        'content' => 'Email content is required',
+    ])]
+    public function send(array $data): bool
+    {
+        $this->checkPermissions('email', 'send_emails');
+
+        $client_id = $data['client_id'] ?? null;
+        $emailService = $this->getService();
+        // Clientlix core patch: an email to a client is built and queued on the client's site (Clientlix\Site::forRecord()).
+        $send = function () use ($data, $client_id, $emailService): bool {
+            // Clientlix core patch: the message goes out in the email layout (Email/Layout.php); plain text keeps its lines.
+            $content = (string) ($data['content'] ?? '');
+            if (!\Clientlix\Mod\Email\Layout::isPage($content)) {
+                $content = $emailService->renderHtmlInLayout($content === strip_tags($content) ? nl2br(htmlspecialchars($content, ENT_QUOTES, 'UTF-8', false)) : $content, 'client', ['c' => ['email' => (string) ($data['to'] ?? '')]]);
+            }
+
+            $from = (string) ($data['from'] ?? '');
+            $fromName = (string) ($data['from_name'] ?? '');
+            if ($from === '' || $fromName === '') {
+                // Clientlix core patch: without a named sender, the sender of the client's site, as sendTemplate() picks it.
+                $sender = \Clientlix\Mod\Email\SiteMail::presentation($this->getDi());
+                $settings = $this->getDi()['mod']('email')->getConfig();
+                $from = $from ?: ($sender['from_email'] ?? '') ?: ($settings['from_email'] ?? '') ?: $this->getDi()['mod_service']('system')->getParamValue('company_email');
+                $fromName = $fromName ?: ($sender['from_name'] ?? '') ?: ($settings['from_name'] ?? '') ?: $this->getDi()['mod_service']('system')->getParamValue('company_name');
+                if ($from === '') {
+                    throw new \Clientlix\InformationException('The "from" email address cannot be empty');
+                }
+            }
+
+            return $emailService->sendMail(
+                $data['to'] ?? null,
+                $from,
+                $data['subject'] ?? null,
+                $content,
+                $data['to_name'] ?? null,
+                $fromName,
+                $client_id
+            );
+        };
+
+        return is_numeric($client_id) && (int) $client_id > 0 ? \Clientlix\Site::within($this->getDi(), \Clientlix\Site::forRecord($this->getDi(), 'client', (int) $client_id), $send) : $send();
+    }
+
+    /**
+     * Resend email.
+     *
+     * @return bool
+     *
+     * @throws \Clientlix\Exception
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed'])]
+    public function email_resend($data)
+    {
+        $this->checkPermissions('email', 'send_emails');
+
+        $model = $this->getService()->getActivityClientEmailRepository()->findOneByIdOrFail((int) $data['id']);
+
+        return $this->getService()->resend($model);
+    }
+
+    /**
+     * Delete sent email from logs.
+     *
+     * @throws \Clientlix\Exception
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed'])]
+    public function email_delete($data): bool
+    {
+        $this->checkPermissions('email', 'delete_email_history');
+
+        $em = $this->getDi()['em'];
+        $model = $this->getService()->getActivityClientEmailRepository()->findOneByIdOrFail((int) $data['id']);
+
+        $id = $model->getId();
+        $em->remove($model);
+        $em->flush();
+
+        $this->getDi()['logger']->info('Deleted email #%s', $id);
+
+        return true;
+    }
+
+    /**
+     * Return list of email templates.
+     *
+     * @return array
+     */
+    public function template_get_list($data)
+    {
+        $this->checkPermissions('email', 'view_templates');
+
+        $pager = $this->getService()->getTemplateList($data);
+
+        foreach ($pager['list'] as $key => $item) {
+            $pager['list'][$key] = [
+                'id' => $item['id'] ?? '',
+                'action_code' => $item['action_code'] ?? '',
+                'category' => $item['category'] ?? '',
+                'enabled' => $item['enabled'] ?? '',
+                'subject' => $item['subject'] ?? '',
+                'title' => $this->listTitle($item['subject'] ?? '', $item['action_code'] ?? ''),
+                'description' => $item['description'] ?? '',
+                'is_custom' => $item['is_custom'] ?? false,
+                'has_default' => $item['has_default'] ?? false,
+                'is_overridden' => $item['is_overridden'] ?? false,
+                'has_error' => $item['has_error'] ?? false,
+                'last_error' => $item['last_error'] ?? null,
+            ];
+        }
+
+        return $pager;
+    }
+
+    /**
+     * Clientlix core patch: the template list names a template by its subject as staff read it (WHMCS lists names):
+     * each Twig tag becomes its first translated text, or nothing; a subject of variables only shows the action code.
+     */
+    private function listTitle(string $subject, string $code): string
+    {
+        // The first branch of an if/else subject only ("approved: …refused: …" ran together); a branch holding other tags stays.
+        $subject = (string) preg_replace('/{%-?\s*else(?:if\b.*?)?\s*-?%}(?:(?!{%(?!-?\s*else)).)*(?={%-?\s*endif\b)/s', '', $subject);
+        $title = preg_replace_callback('/{{.*?}}|{%.*?%}/s', static function (array $tag): string {
+            // The first quoted string the tag translates, as in {{ 'Invoice #%number% is ready'|trans({...}) }}.
+            if (!preg_match('/([\'"])((?:\\\\.|(?!\1).)*)\1\s*\|\s*trans\b/s', $tag[0], $text)) {
+                return '';
+            }
+
+            return __trans(stripslashes($text[2]));
+        }, $subject);
+        // "[{{ guest.system_company.name }}] Text" leaves empty brackets.
+        $title = trim(preg_replace(['/\[\s*\]/', '/\s+/'], ['', ' '], $title));
+
+        return $title !== '' ? $title : $code;
+    }
+
+    /**
+     * Get email template full details.
+     *
+     * @return array
+     *
+     * @throws \Clientlix\Exception
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed'])]
+    public function template_get($data)
+    {
+        $this->checkPermissions('email', 'view_templates');
+
+        $model = $this->getService()->getTemplate((int) $data['id']);
+
+        return $this->getService()->templateToApiArray($model, true);
+    }
+
+    /**
+     * Delete email template.
+     *
+     * @throws \Clientlix\Exception
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed'])]
+    public function template_delete($data): bool
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        $service = $this->getService();
+        $template = $service->getTemplate((int) $data['id']);
+        if (!$template->isCustom() && $service->hasDefaultTemplate($template->getActionCode())) {
+            throw new \Clientlix\Exception('Only custom email templates can be deleted');
+        }
+
+        $id = $template->getId();
+        $service->getTemplateGroupRepository()->deleteAssociationsForTemplate((int) $id);
+        // Clientlix core patch: the template's language versions go with it (Email/Translations.php).
+        \Clientlix\Mod\Email\Translations::forget($this->getDi(), (int) $id);
+        $this->getDi()['em']->remove($template);
+        $this->getDi()['em']->flush();
+
+        $this->getDi()['logger']->info('Deleted email template #%s', $id);
+
+        return true;
+    }
+
+    /**
+     * Create new email template. Creating new email template can be
+     * combined with custom event hook.
+     *
+     * @return int - newly created template id
+     *
+     * @throws \Clientlix\Exception
+     */
+    #[RequiredParams([
+        'action_code' => 'Email template code is required',
+        'subject' => 'Email template subject is required',
+        'content' => 'Email template content is required',
+    ])]
+    public function template_create($data)
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        $this->assertCanEditSignInTemplate((string) $data['action_code']);
+        $enabled = $data['enabled'] ?? 0;
+        $category = $data['category'] ?? null;
+
+        $template = $this->getService()->templateCreate($data['action_code'], $data['subject'], $data['content'], $enabled, $category);
+
+        return $template->getId();
+    }
+
+    /**
+     * Update email template.
+     *
+     * @return bool
+     *
+     * @throws \Clientlix\Exception
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed'])]
+    public function template_update($data)
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        $enabled = $data['enabled'] ?? null;
+        $category = $data['category'] ?? null;
+        $subject = $data['subject'] ?? null;
+        $content = $data['content'] ?? null;
+
+        $model = $this->getService()->getTemplate((int) $data['id']);
+        // Clientlix core patch: `translations` (lang => subject, content) replaces the language versions; left out, they stay.
+        $translations = array_key_exists('translations', $data) ? (is_array($data['translations']) ? $data['translations'] : []) : null;
+        // Switching the email on or off and its category stay with the template permission.
+        if ($subject !== null || $content !== null || $translations !== null) {
+            $this->assertCanEditSignInTemplate((string) $model->getActionCode());
+        }
+
+        return $this->getService()->updateTemplate($model, $enabled, $category, $subject, $content, $translations);
+    }
+
+    // Clientlix core patch: only Super Administrators change the emails that carry a sign-in link or code (staff who edit templates could send the reset link to themselves).
+    private function assertCanEditSignInTemplate(string $code): void
+    {
+        if (in_array($code, \Clientlix\Mod\Email\Service::SIGN_IN_LINK_TEMPLATES, true) && !$this->getDi()['mod_service']('Staff')->isSuperAdministrator()) {
+            throw new \Clientlix\InformationException('Only a Super Administrator can change this email: it carries a sign-in link or code.', [], 403);
+        }
+    }
+
+    /**
+     * Clientlix core patch: the start of a new language version, the subject and message written out in `lang`.
+     *
+     * @return array{subject: string, content: string}
+     */
+    public function template_localize($data): array
+    {
+        $this->checkPermissions('email', 'manage_templates');
+        $lang = $data['lang'] ?? '';
+        if (!in_array($lang, \Clientlix\i18n::getLocales(), true)) {
+            throw new \Clientlix\InformationException('Invalid locale code: :code', [':code' => is_string($lang) ? $lang : '']);
+        }
+        $text = fn (string $key): string => is_string($data[$key] ?? null) ? $data[$key] : '';
+
+        return [
+            'subject' => \Clientlix\Mod\Email\Translations::localize($text('subject'), $lang),
+            'content' => \Clientlix\Mod\Email\Translations::localize($text('content'), $lang),
+        ];
+    }
+
+    /**
+     * List the staff groups a template is restricted to.
+     *
+     * @return array
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed'])]
+    public function template_group_get_list($data)
+    {
+        $this->checkPermissions('email', 'view_templates');
+
+        $service = $this->getService();
+        $template = $service->getTemplate((int) $data['id']);
+        $groupIds = $service->getTemplateGroupIds($template);
+
+        if ($groupIds === []) {
+            return [];
+        }
+
+        $groups = $this->getDi()['mod_service']('staff')->getAdminGroupRepository()->findBy(['id' => $groupIds]);
+
+        return array_map(
+            static fn (AdminGroup $group): array => [
+                'id' => $group->getId(),
+                'name' => $group->getName(),
+                'protected' => $group->isProtected(),
+            ],
+            $groups,
+        );
+    }
+
+    /**
+     * Restrict an email template to an additional staff group.
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed', 'group_id' => 'Staff group ID was not passed'])]
+    public function template_group_add($data): bool
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        $service = $this->getService();
+        $template = $service->getTemplate((int) $data['id']);
+
+        return $service->addTemplateToGroup($template, (int) $data['group_id']);
+    }
+
+    /**
+     * Remove a staff group restriction from an email template.
+     */
+    #[RequiredParams(['id' => 'Email ID was not passed', 'group_id' => 'Staff group ID was not passed'])]
+    public function template_group_remove($data): bool
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        $service = $this->getService();
+        $template = $service->getTemplate((int) $data['id']);
+
+        return $service->removeTemplateFromGroup($template, (int) $data['group_id']);
+    }
+
+    /**
+     * Reset email template to default.
+     *
+     * @return bool
+     */
+    #[RequiredParams(['code' => 'Email template code was not passed'])]
+    public function template_reset($data)
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        return $this->getService()->resetTemplateByCode($data['code']);
+    }
+
+    /**
+     * Generates email template preview.
+     *
+     * @optional string $_tpl - string to be rendered. Default is email template.
+     *
+     * @return string
+     */
+    public function template_render($data)
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        $model = $this->getService()->getTemplate((int) $data['id']);
+        $t = $this->getService()->templateToApiArray($model, true);
+        $vars = $t['vars'];
+        $vars['_tpl'] = $data['_tpl'] ?? $t['content'];
+        $systemService = $this->getDi()['mod_service']('System');
+
+        // Clientlix core patch: a language version previews in its language (`lang`, a turned-on language).
+        $locale = in_array($data['lang'] ?? null, \Clientlix\i18n::getLocales(), true) ? $data['lang'] : null;
+
+        // Clientlix core patch: `layout` previews a message inside the email layout (Layout.php).
+        if (!empty($data['layout'])) {
+            return html_entity_decode($this->getService()->renderMessage($vars['_tpl'], $vars, null, $locale), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+
+        // Preview-only output, which the modal re-escapes for display: decoded
+        // form keeps subject previews accurate, content previews unchanged.
+        return $systemService->renderEmailSubjectString($vars['_tpl'], $vars, null, $locale);
+    }
+
+    /**
+     * Clientlix core patch: the email layout (Email Settings > Email Layout, Layout.php): the parts in use, the
+     * built-in defaults, and whether this staff member may change it.
+     */
+    public function layout_get(): array
+    {
+        $this->checkPermissions('email', 'manage_templates');
+        $config = $this->getDi()['mod']('email')->getConfig();
+
+        return [
+            'layout' => array_intersect_key($config, array_flip(\Clientlix\Mod\Email\Layout::KEYS)) + array_fill_keys(\Clientlix\Mod\Email\Layout::KEYS, ''),
+            'defaults' => \Clientlix\Mod\Email\Layout::defaults(),
+            'can_edit' => $this->getDi()['mod_service']('Staff')->isSuperAdministrator(),
+        ];
+    }
+
+    /**
+     * Clientlix core patch: saves the email layout. Only Super Administrators: the layout wraps the emails that
+     * carry a sign-in link or code (SIGN_IN_LINK_TEMPLATES).
+     */
+    public function layout_save($data): bool
+    {
+        if (!$this->getDi()['mod_service']('Staff')->isSuperAdministrator()) {
+            throw new \Clientlix\InformationException('Only a Super Administrator can change the email layout.', [], 403);
+        }
+
+        return $this->getService()->saveLayout(is_array($data) ? $data : []);
+    }
+
+    /**
+     * Regenerate built-in email templates from their file-backed defaults.
+     */
+    public function batch_template_generate()
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        return $this->getService()->templateBatchRegenerate();
+    }
+
+    /**
+     * Disable all email templates at once.
+     *
+     * @return bool
+     */
+    public function batch_template_disable($data)
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        return $this->getService()->templateBatchDisable();
+    }
+
+    /**
+     * Enable all email templates at once.
+     *
+     * @return bool
+     */
+    public function batch_template_enable($data)
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        return $this->getService()->templateBatchEnable();
+    }
+
+    /**
+     * Validate all email templates for Twig syntax errors.
+     * Returns a summary of valid and invalid templates with error details.
+     *
+     * @return array
+     */
+    public function template_validate_all()
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        return $this->getService()->validateAllTemplates();
+    }
+
+    /**
+     * Sends the test email to the currently authenticated admin / staff member.
+     */
+    public function send_test(array $data): bool
+    {
+        $this->checkPermissions('email', 'send_emails');
+
+        $currentUser = $this->getDi()['loggedin_admin'] ?? null;
+
+        $email = [
+            'code' => 'mod_email_test',
+            'to' => $currentUser->email ?? '',
+            'to_name' => $currentUser->name ?? '',
+            'send_now' => true,
+            'throw_exceptions' => true,
+            'staff_member_name' => $currentUser->name ?? '',
+        ];
+
+        return $this->getService()->sendTemplate($email);
+    }
+
+    public function batch_sendmail()
+    {
+        $this->checkPermissions('email', 'send_emails');
+
+        $extensionService = $this->getDi()['mod_service']('extension');
+        if ($extensionService->isExtensionActive('mod', 'demo')) {
+            return false;
+        }
+
+        return $this->getService()->batchSend();
+    }
+
+    /**
+     * Send email template to email, client or staff members. If template with code does not exist,
+     * it will be created. Default email template file must exist at mod_example/templates/email/mod_example_code.html.twig file.
+     *
+     * @optional string $to_staff - True to send to all active staff members. Default false
+     * @optional string $to_client - Set client ID to send email to client. Default null. Cannot be combined with `to`.
+     * @optional string $to - receivers email. Only for non-client emails; ignored for client-bound sends.
+     * @optional string $from - from email. Default - company email
+     * @optional string $from_name - from name. Default - company name
+     * @optional string $default_subject - Default email subject if template does not exist
+     * @optional string $default_template - Default email content if template does not exist
+     * @optional string $default_description - Default template description if template does not exist.
+     * @optional mixed $custom - All parameters passed to this method are also available in email template: {{ custom }}
+     *
+     * @return bool
+     */
+    #[RequiredParams(['code' => 'Template code not passed'])]
+    public function template_send($data)
+    {
+        $this->checkPermissions('email', 'send_emails');
+
+        if (!isset($data['to']) && !isset($data['to_staff']) && !isset($data['to_client'])) {
+            throw new \Clientlix\InformationException('Receiver is not defined. Define to or to_client or to_staff parameter');
+        }
+
+        if (isset($data['client_billing_email'])) {
+            throw new \Clientlix\InformationException('client_billing_email cannot be set via the API');
+        }
+
+        if (!empty($data['to_client']) && !empty($data['to'])) {
+            throw new \Clientlix\InformationException('Parameters `to` and `to_client` cannot be combined. Client-bound emails are always sent to the client\'s registered email address.');
+        }
+
+        return $this->getService()->sendTemplate($data);
+    }
+
+    /**
+     * Deletes email templates with given IDs.
+     */
+    #[RequiredParams(['ids' => 'IDs were not passed'])]
+    public function batch_template_delete($data): bool
+    {
+        $this->checkPermissions('email', 'manage_templates');
+
+        foreach ($data['ids'] as $id) {
+            $template = $this->getService()->getTemplate((int) $id);
+            if (!$template->isCustom() && $this->getService()->hasDefaultTemplate($template->getActionCode())) {
+                continue;
+            }
+            // Clientlix core patch: its staff-group links go too, as in template_delete.
+            $this->getService()->getTemplateGroupRepository()->deleteAssociationsForTemplate((int) $template->getId());
+            // Clientlix core patch: deleted with its language versions.
+            \Clientlix\Mod\Email\Translations::forget($this->getDi(), (int) $template->getId());
+            $this->getDi()['em']->remove($template);
+        }
+        $this->getDi()['em']->flush();
+
+        return true;
+    }
+
+    /**
+     * Deletes email logs with given IDs.
+     */
+    #[RequiredParams(['ids' => 'IDs were not passed'])]
+    public function batch_delete($data): bool
+    {
+        $this->checkPermissions('email', 'delete_email_history');
+
+        foreach ($data['ids'] as $id) {
+            $this->email_delete(['id' => $id]);
+        }
+
+        return true;
+    }
+
+    public function get_queue(array $data)
+    {
+        $this->checkPermissions('email', 'view_email_history');
+
+        $repo = $this->getService()->getQueuedEmailRepository();
+
+        return $this->getDi()['pager']->paginateDoctrineQuery(
+            $repo->getSearchQueryBuilder($data),
+            PaginationOptions::fromArray($data),
+        );
+    }
+}

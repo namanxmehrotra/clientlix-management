@@ -1,0 +1,2004 @@
+/* Clientlix admin frame (themes/admin_default/assets/clientlix/clientlix-admin.css): the sidebar,
+   header, footer, Ctrl+K search and dashboard of html_custom/, and the counter cards at the top
+   of FOSSBilling's list pages. Everything else is FOSSBilling's own admin theme. Light and dark
+   follow FOSSBilling's switch (data-bs-theme on <html>); the frame reads right to left in Arabic
+   (logical properties throughout). Fonts: Geist, Plus Jakarta Sans and IBM Plex Sans Arabic
+   (SIL Open Font Licence, fonts/). */
+
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/geist-400.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/geist-500.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/geist-600.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/geist-700.woff2") format("woff2"); }
+@font-face { font-family: "Jakarta"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/jakarta-700.woff2") format("woff2"); }
+@font-face { font-family: "Jakarta"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/jakarta-800.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-sans-arabic-400.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/ibm-plex-sans-arabic-600.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+
+:root {
+  --bf-brand: #0e5a7a;
+  --bf-brand-hover: #0a4862;
+  --bf-bg: #f2f6f8;
+  --bf-surface: #ffffff;
+  --bf-surface-2: #f5f8fa;
+  --bf-line: #e2e9ee;
+  --bf-ink: #14212b;
+  --bf-muted: #566778;
+  --bf-soft: #e2f2f1;
+  --bf-soft-ink: #0b5470;
+  --bf-side: #0c2738;
+  --bf-side-ink: #d9e7ee;
+  --bf-side-muted: #8fb0c2;
+  --bf-side-hover: rgba(255, 255, 255, .07);
+  --bf-side-active: rgba(31, 168, 156, .22);
+  --bf-ok: #15803d;
+  --bf-ok-soft: #e8f6ee;
+  --bf-warn: #b45309;
+  --bf-warn-soft: #fdf3e4;
+  --bf-bad: #b91c1c;
+  --bf-bad-soft: #fdecec;
+  --bf-violet: #6d28d9;
+  --bf-violet-soft: #f2edfd;
+  --bf-teal: #0f8f86;
+  --bf-teal-soft: #e2f4f2;
+  --bf-shadow: 0 1px 2px rgba(16, 40, 60, .04), 0 4px 16px rgba(16, 40, 60, .05);
+  --bf-glass: rgba(255, 255, 255, .78);
+  --bf-glow-1: rgba(64, 199, 186, .30);
+  --bf-glow-2: rgba(110, 165, 230, .26);
+  --bf-glow-3: rgba(150, 135, 240, .12);
+  --bf-ease: cubic-bezier(.2, .8, .2, 1);
+  --tblr-primary: var(--bf-brand);
+  --tblr-primary-rgb: 14, 90, 122;
+  --tblr-link-color: var(--bf-brand);
+  --tblr-link-color-rgb: 14, 90, 122;
+  --bf-side-w: 264px;
+  --bf-font: "Geist", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --bf-font-h: "Jakarta", "IBM Plex Sans Arabic", "Geist", system-ui, sans-serif;
+  --tblr-font-sans-serif: var(--bf-font);
+}
+
+[data-bs-theme="dark"] {
+  --bf-brand: #3d9cc4;
+  --bf-brand-hover: #5fb4d8;
+  --bf-bg: #0a1821;
+  --bf-surface: #10222f;
+  --bf-surface-2: #132938;
+  --bf-line: #1c3445;
+  --bf-ink: #e6eef3;
+  --bf-muted: #9db0bd;
+  --bf-soft: #123a3c;
+  --bf-soft-ink: #7fd6cc;
+  --bf-side: #071a26;
+  --bf-side-muted: #7d9cad;
+  --bf-side-hover: rgba(255, 255, 255, .06);
+  --bf-side-active: rgba(31, 168, 156, .20);
+  --bf-ok: #4ade80;
+  --bf-ok-soft: #0f2a1c;
+  --bf-warn: #fbbf24;
+  --bf-warn-soft: #2b2110;
+  --bf-bad: #f87171;
+  --bf-bad-soft: #2d1416;
+  --bf-violet: #a78bfa;
+  --bf-violet-soft: #221a3d;
+  --bf-teal: #2dd4bf;
+  --bf-teal-soft: #0f2f30;
+  --bf-shadow: none;
+  --bf-glass: rgba(16, 34, 47, .74);
+  --bf-glow-1: rgba(15, 143, 134, .26);
+  --bf-glow-2: rgba(31, 95, 154, .28);
+  --bf-glow-3: rgba(75, 63, 154, .16);
+  --tblr-primary-rgb: 61, 156, 196;
+  --tblr-link-color-rgb: 61, 156, 196;
+}
+
+/* Tabler's dark colours are neutral grey (cards, dropdowns, modals, forms and tables on the navy shell looked dated
+   and out of place); in the dark theme they take the Clientlix navy. */
+:root[data-bs-theme="dark"] {
+  --tblr-body-bg: var(--bf-bg);
+  --tblr-body-color: var(--bf-ink);
+  --tblr-bg-surface: var(--bf-surface);
+  --tblr-bg-surface-secondary: var(--bf-surface-2);
+  --tblr-bg-surface-tertiary: var(--bf-surface-2);
+  --tblr-bg-forms: var(--bf-surface-2);
+  --tblr-secondary-bg: var(--bf-surface-2);
+  --tblr-tertiary-bg: var(--bf-surface-2);
+  --tblr-border-color: var(--bf-line);
+  --tblr-border-color-translucent: var(--bf-line);
+  --tblr-dark: var(--bf-surface-2);
+  --tblr-gray-800: var(--bf-surface-2);
+  --tblr-gray-900: var(--bf-bg);
+  --tblr-light-bg-subtle: var(--bf-surface-2);
+  --tblr-dark-bg-subtle: var(--bf-surface-2);
+  --tblr-light-border-subtle: var(--bf-line);
+  --tblr-dark-border-subtle: var(--bf-line);
+}
+[data-bs-theme="dark"] .dropdown-menu {
+  --tblr-dropdown-bg: var(--bf-surface-2);
+  --tblr-dropdown-border-color: var(--bf-line);
+  --tblr-dropdown-link-hover-bg: var(--bf-side-active);
+  --tblr-dropdown-divider-bg: var(--bf-line);
+  border: 1px solid var(--bf-line);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+}
+
+/* Open dropdown lists take the app's look (rounded panel, hover, check mark) where the browser has customizable
+   selects (Chrome and Edge 135+; the others keep their own list). The select stays a real select, so scripts that
+   read or change its options work unchanged. The form-select chevron stays, the browser's own icon is hidden. */
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
+  select:not([multiple]):not([size])::picker-icon { display: none; }
+  select::picker(select) {
+    margin-block: 4px;
+    padding: 4px;
+    max-block-size: min(60vh, 420px);
+    overflow-y: auto;
+    color: var(--bf-ink);
+    background: var(--bf-surface);
+    border: 1px solid var(--bf-line);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(16, 26, 43, .16);
+  }
+  select option { gap: 10px; padding: 7px 10px; border-radius: 6px; font-size: 14px; }
+  select option:hover,
+  select option:focus-visible { color: var(--bf-soft-ink); background: var(--bf-soft); outline: none; }
+  select option:checked { font-weight: 600; }
+  select option::checkmark { order: 1; margin-inline-start: auto; color: var(--bf-brand); }
+  select optgroup { padding-block: 4px; font-size: 12px; font-weight: 600; color: var(--bf-muted); }
+  [data-bs-theme="dark"] select::picker(select) { background: var(--bf-surface-2); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
+}
+
+/* The rich text editor (CKEditor) was white in the dark theme: its own colour variables take the navy. */
+:root[data-bs-theme="dark"] {
+  --ck-color-base-background: var(--bf-surface-2);
+  --ck-color-base-foreground: var(--bf-surface);
+  --ck-color-base-border: var(--bf-line);
+  --ck-color-text: var(--bf-ink);
+  --ck-color-focus-border: var(--bf-brand);
+  --ck-color-shadow-drop: rgba(0, 0, 0, .5);
+  --ck-color-toolbar-background: var(--bf-surface);
+  --ck-color-toolbar-border: var(--bf-line);
+  --ck-color-button-default-hover-background: var(--bf-side-active);
+  --ck-color-button-default-active-background: var(--bf-side-active);
+  --ck-color-button-on-background: var(--bf-soft);
+  --ck-color-button-on-hover-background: var(--bf-side-active);
+  --ck-color-button-on-active-background: var(--bf-side-active);
+  --ck-color-button-on-color: var(--bf-soft-ink);
+  --ck-color-split-button-hover-background: var(--bf-side-active);
+  --ck-color-split-button-hover-border: var(--bf-line);
+  --ck-color-dropdown-panel-background: var(--bf-surface-2);
+  --ck-color-dropdown-panel-border: var(--bf-line);
+  --ck-color-panel-background: var(--bf-surface-2);
+  --ck-color-panel-border: var(--bf-line);
+  --ck-color-input-background: var(--bf-surface);
+  --ck-color-input-border: var(--bf-line);
+  --ck-color-input-text: var(--bf-ink);
+  --ck-color-labeled-field-label-background: var(--bf-surface-2);
+  --ck-color-list-background: var(--bf-surface-2);
+  --ck-color-list-button-hover-background: var(--bf-side-active);
+  --ck-color-list-button-on-background: var(--bf-soft);
+  --ck-color-list-button-on-background-focus: var(--bf-soft);
+  --ck-color-list-button-on-text: var(--bf-soft-ink);
+  --ck-color-tooltip-background: var(--bf-side);
+  --ck-color-tooltip-text: var(--bf-ink);
+  --ck-color-link-default: var(--bf-soft-ink);
+  --ck-color-widget-blurred-border: var(--bf-line);
+  --ck-color-widget-hover-border: var(--bf-brand);
+  --ck-color-widget-editable-focus-background: var(--bf-surface-2);
+  --ck-color-image-caption-background: var(--bf-surface);
+  --ck-color-image-caption-text: var(--bf-ink);
+  --ck-content-font-color: var(--bf-ink);
+  --ck-content-color-image-caption-background: var(--bf-surface);
+  --ck-content-color-image-caption-text: var(--bf-ink);
+  --ck-content-color-table-caption-background: var(--bf-surface);
+  --ck-content-color-table-caption-text: var(--bf-ink);
+}
+/* CKEditor sets no colour on its Source view, so the browser's own dark grey showed there. */
+[data-bs-theme="dark"] .ck-source-editing-area textarea { color: var(--bf-ink); background: var(--bf-surface-2); }
+
+body { font-family: var(--bf-font); }
+
+/* ---- Shell. A grid, so markup a page closes too early (a stray </div> in some FOSSBilling pages
+   ends .bf-main before the footer) still lands under the main column, never beside it. */
+.bf-shell { display: grid; grid-template-columns: var(--bf-side-w) minmax(0, 1fr); align-items: start; min-height: 100vh; background: var(--bf-bg); }
+.bf-shell > * { grid-column: 2; min-width: 0; }
+.bf-shell > .bf-sidebar { grid-column: 1; grid-row: 1 / span 20; align-self: start; }
+.bf-main { min-height: 100vh; display: flex; flex-direction: column; background: var(--bf-bg); }
+.bf-body { flex: 1 0 auto; padding-block: 24px 32px; }
+.bf-h { font-family: var(--bf-font-h); letter-spacing: -.01em; }
+.bf-muted { color: var(--bf-muted); }
+.bf-small { font-size: 13px; }
+.bf-strong { font-weight: 600; }
+.bf-nowrap { white-space: nowrap; }
+.bf-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[dir="rtl"] .bf-flip { transform: scaleX(-1); }
+/* A translated placeholder in a left-to-right box (domain names) reads and starts on its own side, so it is not cut. */
+[dir="rtl"] :is(input, textarea)[dir="ltr"]::placeholder { unicode-bidi: plaintext; text-align: start; }
+/* Tabler's right-to-left build mirrors the breadcrumb "/" into "\" and its padding with it: a plain "/" reads right. */
+[dir="rtl"] .breadcrumb-item + .breadcrumb-item::before { transform: none; }
+/* FOSSBilling's back/next arrows on the inner pages point the reading way. */
+[dir="rtl"] svg:has(> use[href="#chevron-left"], > use[href="#chevron-right"], > use[href="#arrow-left"], > use[href="#arrow-right"]) { transform: scaleX(-1); }
+.bf-shell .icon { width: 20px; height: 20px; flex: none; }
+
+/* ---- Sidebar */
+.bf-sidebar {
+  position: sticky; top: 0; z-index: 1030;
+  flex: none; width: var(--bf-side-w); height: 100vh;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 16px 12px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bf-side); color: var(--bf-side-ink);
+  scrollbar-width: none;
+}
+/* The menu scrolls without a visible scrollbar (wheel, touch, keyboard). */
+.bf-sidebar::-webkit-scrollbar { display: none; }
+.bf-brand { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 12px; }
+.bf-brand-link { display: flex; align-items: center; min-width: 0; color: #ffffff; text-decoration: none; }
+.bf-brand-link:hover { text-decoration: none; }
+/* A wide logo shrinks inside its link instead of running over the Admin tag. */
+.bf-brand-logo { display: block; min-width: 0; height: 26px; width: auto; max-width: min(150px, 100%); object-fit: contain; object-position: left center; }
+[dir="rtl"] .bf-brand-logo { object-position: right center; }
+.bf-brand-name { font-family: var(--bf-font-h); font-weight: 800; font-size: 18px; color: #ffffff; }
+.bf-brand-tag { flex: none; white-space: nowrap; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bf-side-muted); }
+.bf-brand-collapse { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; margin-inline-start: auto; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--bf-side-muted); cursor: pointer; }
+.bf-brand-collapse:hover { background: var(--bf-side-hover); color: var(--bf-side-ink); }
+.bf-brand-collapse:focus-visible { outline: 2px solid var(--bf-brand); outline-offset: 1px; }
+.bf-brand-collapse .icon { width: 18px; height: 18px; }
+.bf-sidebar .bf-menu-close { display: none; margin-inline-start: auto; }
+.bf-nav { display: flex; flex-direction: column; gap: 2px; }
+.bf-nav-title { padding: 16px 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bf-side-muted); }
+.bf-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--bf-side-ink);
+  font: inherit; font-size: 14px; font-weight: 500; text-align: start; text-decoration: none; cursor: pointer;
+  list-style: none;
+}
+.bf-item::-webkit-details-marker { display: none; }
+.bf-item:hover, .bf-item:focus-visible { background: var(--bf-side-hover); color: #ffffff; text-decoration: none; }
+.bf-item.is-active { background: var(--bf-side-active); color: #ffffff; }
+.bf-item:focus-visible, .bf-sub:focus-visible { outline: 2px solid var(--bf-brand); outline-offset: -2px; }
+.bf-item .bf-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-item .bf-chevron { flex: none; width: 12px; height: 12px; opacity: .7; transition: transform .15s ease; }
+.bf-group[open] > .bf-item .bf-chevron { transform: rotate(90deg); }
+[dir="rtl"] .bf-item .bf-chevron { transform: scaleX(-1); }
+[dir="rtl"] .bf-group[open] > .bf-item .bf-chevron { transform: rotate(90deg); }
+.bf-badge {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px;
+  background: #dc2626; color: #ffffff; font-size: 12px; font-weight: 700;
+}
+.bf-subnav { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 6px; }
+.bf-sub {
+  display: flex; align-items: center; min-height: 36px; padding-inline: 44px 12px; border-radius: 8px;
+  color: var(--bf-side-muted); font-size: 13px; text-decoration: none;
+}
+.bf-sub:hover { background: var(--bf-side-hover); color: #ffffff; text-decoration: none; }
+.bf-sub.is-active { color: #ffffff; font-weight: 600; }
+.bf-nav-foot { margin-top: auto; padding-top: 24px; display: flex; flex-direction: column; gap: 2px; }
+.bf-nav-foot .dropdown-menu { min-width: 220px; }
+.bf-collapse .bf-label { color: var(--bf-side-muted); }
+
+@media (min-width: 992px) {
+  html.bf-collapsed { --bf-side-w: 76px; }
+  html.bf-collapsed .bf-sidebar .bf-label,
+  html.bf-collapsed .bf-sidebar .bf-brand-tag,
+  html.bf-collapsed .bf-sidebar .cf-mod-badge,
+  html.bf-collapsed .bf-sidebar .bf-subnav { display: none; }
+  html.bf-collapsed .bf-sidebar .bf-item { justify-content: center; padding: 0; position: relative; }
+  html.bf-collapsed .bf-sidebar .bf-badge { position: absolute; top: 4px; inset-inline-end: 6px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
+  html.bf-collapsed .bf-sidebar .bf-nav-title { height: 1px; margin: 10px 8px; padding: 0; background: var(--bf-side-active); }
+  html.bf-collapsed .bf-brand { justify-content: center; padding-inline: 0; }
+  html.bf-collapsed .bf-brand-collapse { display: none; }
+  html.bf-collapsed .bf-brand-logo { width: 30px; height: 26px; object-fit: cover; object-position: left center; }
+  [dir="rtl"] .bf-brand-logo { object-position: right center; }
+  .bf-menu-open { display: none !important; }
+  .bf-backdrop { display: none !important; }
+}
+
+@media (max-width: 991.98px) {
+  .bf-shell { grid-template-columns: minmax(0, 1fr); }
+  .bf-shell > * { grid-column: 1; }
+  .bf-sidebar {
+    position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 1045;
+    width: min(300px, 86vw); height: auto;
+    transform: translateX(-100%); transition: transform .2s ease; visibility: hidden;
+  }
+  /* The drawer is the screen's height and scrolls inside: the large-screen align-self: start
+     also applies to a fixed box, which then took its content's height and ran off a short
+     screen (the page behind is locked). dvh follows the phone's address bar. */
+  .bf-shell > .bf-sidebar { align-self: stretch; height: 100vh; height: 100dvh; }
+  [dir="rtl"] .bf-sidebar { transform: translateX(100%); }
+  html.bf-menu-shown .bf-sidebar { transform: none; visibility: visible; }
+  .bf-sidebar .bf-menu-close { display: inline-flex; color: var(--bf-side-ink); border-color: var(--bf-side-active); background: transparent; }
+  .bf-collapse, .bf-brand-collapse { display: none; }
+  .bf-backdrop { position: fixed; inset: 0; z-index: 1040; background: rgba(6, 10, 18, .55); }
+  html.bf-menu-shown { overflow: hidden; }
+}
+
+/* ---- Header */
+.bf-header {
+  position: sticky; top: 0; z-index: 1020;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  min-height: 60px; padding: 10px 28px;
+  background: var(--bf-surface); border-bottom: 1px solid var(--bf-line); color: var(--bf-ink);
+}
+.bf-header-gap { flex: 1 1 0; min-width: 0; }
+.bf-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 42px; height: 42px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--bf-line); background: var(--bf-surface); color: var(--bf-ink);
+  font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.bf-icon-btn:hover { background: var(--bf-surface-2); color: var(--bf-ink); text-decoration: none; }
+.bf-icon-btn .icon { width: 18px; height: 18px; }
+/* The header's own buttons: quiet 36px icons, a soft background only on hover or when open. */
+.bf-header .bf-icon-btn { min-width: 36px; height: 36px; padding: 0 8px; gap: 6px; border-color: transparent; background: transparent; color: var(--bf-muted); }
+.bf-header .bf-icon-btn:hover, .bf-header .bf-icon-btn[aria-expanded="true"] { background: var(--bf-surface-2); color: var(--bf-ink); }
+.bf-header .bf-icon-btn:focus-visible, .bf-profile:focus-visible { outline: 2px solid var(--bf-brand); outline-offset: 2px; }
+.bf-header .bf-icon-btn .icon { width: 20px; height: 20px; }
+/* The theme toggle is a bare icon: less room on both sides of it. */
+.bf-header .js-theme-toggler { min-width: 28px; padding-inline: 4px; margin-inline: -4px; }
+.js-theme-toggler .icon { transition: transform .35s ease; }
+.js-theme-toggler:hover .icon { transform: rotate(-20deg) scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .js-theme-toggler .icon { transition: none; } }
+/* min-width 0: a long placeholder ends in "…" instead of widening the header on a phone. */
+.bf-search {
+  flex: 1 1 280px; min-width: 0; max-width: 520px; display: flex; align-items: center; gap: 10px;
+  min-height: 38px; padding: 0 12px; border: 1px solid var(--bf-line); border-radius: 10px;
+  background: var(--bf-surface-2); color: var(--bf-muted); font: inherit; font-size: 14px; text-align: start; cursor: pointer;
+}
+.bf-search:hover { border-color: var(--bf-brand); }
+.bf-search .icon { width: 18px; height: 18px; }
+.bf-search-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-kbd {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 0 6px; border-radius: 6px;
+  border: 1px solid var(--bf-line); background: var(--bf-surface-2); box-shadow: none;
+  color: var(--bf-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600;
+}
+.bf-new { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 9px; font-weight: 600; }
+.bf-new .icon { width: 18px; height: 18px; margin: 0; }
+.bf-lang-code { font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.bf-lang-list { max-height: min(60vh, 24rem); overflow-y: auto; overflow-x: hidden; }
+/* The notifications list scrolls without a visible scrollbar, as the side menu. */
+.bf-bell-list { scrollbar-width: none; }
+.bf-bell-list::-webkit-scrollbar { display: none; }
+/* The language list shows a thin scrollbar so more languages below are seen (left side in RTL, by dir). */
+.bf-lang-list { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--bf-muted) 45%, transparent) transparent; }
+.bf-lang-list::-webkit-scrollbar { width: 6px; }
+.bf-lang-list::-webkit-scrollbar-track { background: transparent; }
+.bf-lang-list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--bf-muted) 45%, transparent); border-radius: 6px; }
+.bf-profile { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; text-decoration: none; }
+.bf-initials {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bf-brand); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .02em;
+  transition: box-shadow .2s;
+}
+.bf-profile:hover .bf-initials, .bf-profile[aria-expanded="true"] .bf-initials { box-shadow: 0 0 0 3px var(--bf-soft); }
+.bf-profile-menu { min-width: 220px; }
+.bf-profile-head { display: flex; flex-direction: column; padding: 6px 16px 4px; line-height: 1.3; }
+.bf-profile-name { font-weight: 600; font-size: 13px; color: var(--bf-ink); }
+.bf-profile-mail { font-size: 12px; color: var(--bf-muted); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-bell .bf-icon-btn { position: relative; }
+.bf-bell-count {
+  position: absolute; top: 3px; inset-inline-end: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  background: #b91c1c; color: #fff; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center; /* dark --bf-bad gave white text 2.8:1 */
+  box-shadow: 0 0 0 2px var(--bf-surface);
+}
+.bf-bell-count[hidden] { display: none; }
+.bf-bell-menu { width: min(360px, calc(100vw - 24px)); padding: 0; overflow: hidden; }
+.bf-bell-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--bf-line); }
+.bf-bell-title { font-weight: 600; font-size: 14px; color: var(--bf-ink); }
+.bf-bell-all { border: 0; background: none; padding: 0; color: var(--bf-brand); font: inherit; font-size: 12px; cursor: pointer; }
+.bf-bell-all:hover { text-decoration: underline; }
+.bf-bell-list { max-height: min(420px, 70vh); overflow-y: auto; }
+.bf-bell-row { position: relative; border-bottom: 1px solid var(--bf-line); }
+.bf-bell-row:last-child { border-bottom: 0; }
+.bf-bell-item {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; padding-inline-start: 28px; padding-inline-end: 72px; position: relative;
+  color: var(--bf-muted); font-size: 13px; line-height: 1.4; text-decoration: none;
+}
+.bf-bell-actions { position: absolute; top: 6px; inset-inline-end: 8px; display: flex; gap: 2px; }
+.bf-bell-act {
+  display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 6px; background: none; color: var(--bf-muted); cursor: pointer;
+}
+.bf-bell-act:hover, .bf-bell-act:focus-visible { background: var(--bf-surface-2); color: var(--bf-ink); }
+.bf-bell-act .icon { width: 16px; height: 16px; }
+.bf-bell-item:hover, .bf-bell-item:focus-visible { background: var(--bf-surface-2); color: var(--bf-ink); }
+.bf-bell-item.is-unread { color: var(--bf-ink); font-weight: 500; }
+.bf-bell-item.is-unread::before {
+  content: ""; position: absolute; inset-inline-start: 12px; top: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--bf-brand);
+}
+.bf-bell-when { font-size: 11px; font-weight: 400; color: var(--bf-muted); }
+.bf-bell-empty { margin: 0; padding: 24px 16px; text-align: center; color: var(--bf-muted); font-size: 13px; }
+@media (max-width: 767.98px) {
+  /* FOSSBilling's pages on a phone: list footers (records, pages, export) and search boxes wrap
+     instead of widening the page. */
+  .bf-body .card-footer { flex-wrap: wrap; gap: 12px; }
+  .bf-body .card-footer > .d-flex, .bf-body .card-footer .pagination { flex-wrap: wrap; min-width: 0; }
+  .bf-body .search-input-group, .bf-body .search-input-group .form-control { min-width: 0; }
+  .bf-body .search-input-group { width: 100%; }
+  .bf-header { padding: 10px 16px; }
+  .bf-search { order: 10; flex-basis: 100%; max-width: none; }
+  .bf-search .bf-kbd, .bf-new span { display: none; }
+  .bf-body > .container-xl { padding-inline: 16px; }
+}
+
+/* ---- Footer */
+.bf-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 14px 28px 18px; font-size: 12px; color: var(--bf-muted);
+  /* Room for the back-to-top button (.bf-top, fixed at the bottom end corner) so it never covers the version. */
+  padding-inline-end: calc(1.5rem + 3rem + 16px);
+}
+.bf-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.bf-footer a { color: var(--bf-muted); text-decoration: none; }
+.bf-footer a:hover { color: var(--bf-ink); text-decoration: underline; }
+
+/* ---- Staff sign-in screens (layout_login, partial_admin_auth_card): a brand panel on large
+   screens and the form, like the client area's sign-in. */
+.bf-auth-page { min-height: 100vh; background: var(--bf-bg); color: var(--bf-ink); }
+.bf-auth { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
+.bf-auth-brand {
+  display: none; position: relative; overflow: hidden; padding: 48px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(59, 130, 246, .28), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(30, 58, 138, .55), transparent 50%),
+    linear-gradient(160deg, #0b1424, #05080f);
+  color: #e6ebf3;
+}
+.bf-auth-brand-logo img { display: block; height: 36px; width: auto; max-width: 220px; }
+.bf-auth-brand-name { font-family: var(--bf-font-h); font-size: 24px; font-weight: 800; color: #ffffff; }
+.bf-auth-tag { display: inline-block; margin-bottom: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(59, 130, 246, .18); color: #9cc2ff; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.bf-auth-headline { max-width: 18ch; margin: 0 0 10px; font-family: var(--bf-font-h); font-size: 34px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; color: #ffffff; }
+.bf-auth-lead { max-width: 40ch; margin: 0; color: #b5c0d1; font-size: 15px; }
+.bf-auth-list { display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; color: #c6cfdc; }
+.bf-auth-list li { display: flex; align-items: center; gap: 12px; }
+.bf-auth-list .icon { width: 20px; height: 20px; color: #60a5fa; }
+.bf-auth-brand small { color: #8d99ac; }
+.bf-auth-panel { display: flex; flex-direction: column; min-height: 100vh; padding: 20px 16px; }
+.bf-auth-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bf-auth-logo { display: inline-flex; color: var(--bf-ink); text-decoration: none; }
+.bf-auth-logo img { display: block; height: 30px; width: auto; max-width: 180px; }
+.bf-auth-tools { display: flex; gap: 8px; margin-inline-start: auto; }
+.bf-auth-body { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; padding: 32px 0; }
+.bf-auth-card { width: 100%; max-width: 400px; }
+.bf-auth-title { margin: 0 0 6px; font-family: var(--bf-font-h); font-size: 28px; font-weight: 800; letter-spacing: -.01em; color: var(--bf-ink); }
+.bf-auth-subtitle { margin: 0 0 24px; color: var(--bf-muted); }
+.bf-auth-title + form, .bf-auth-title + div { margin-top: 24px; }
+.bf-auth-card .form-label { font-weight: 500; color: var(--bf-ink); }
+.bf-auth-card .form-control { min-height: 46px; padding: 10px 14px; border-radius: 10px; border-color: var(--bf-line); background: var(--bf-surface); color: var(--bf-ink); font-size: 15px; }
+.bf-auth-card .form-control:focus { border-color: var(--bf-brand); box-shadow: 0 0 0 3px rgba(var(--tblr-primary-rgb), .18); }
+.bf-auth-card .form-label-description a { font-weight: 500; }
+.bf-auth-card .form-footer { margin-top: 24px; }
+.bf-auth-card .form-footer .btn { width: 100%; min-height: 46px; border-radius: 10px; background: var(--bf-brand); border-color: var(--bf-brand); font-size: 15px; font-weight: 600; }
+.bf-auth-card .form-footer .btn:hover, .bf-auth-card .form-footer .btn:focus-visible { background: var(--bf-brand-hover); border-color: var(--bf-brand-hover); }
+.bf-auth-note { margin-top: 20px; color: var(--bf-muted); text-align: center; }
+.bf-auth-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--bf-muted); font-size: 13px; }
+.bf-auth-footer a { color: var(--bf-muted); }
+.bf-auth-footer a:hover { color: var(--bf-ink); }
+@media (min-width: 768px) {
+  .bf-auth-panel { padding: 32px 48px; }
+}
+@media (min-width: 992px) {
+  .bf-auth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .bf-auth-brand { display: flex; flex-direction: column; justify-content: space-between; }
+  .bf-auth-top .bf-auth-logo { visibility: hidden; }
+  .bf-auth-footer { justify-content: center; }
+  .bf-auth-footer-copy { display: none; }
+}
+
+/* ---- Ctrl+K search */
+.bf-palette { position: fixed; inset: 0; z-index: 1090; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
+.bf-palette[hidden] { display: none; }
+.bf-palette-backdrop { position: absolute; inset: 0; background: rgba(6, 10, 18, .55); }
+.bf-palette-box {
+  position: relative; width: 100%; max-width: 640px; overflow: hidden;
+  background: var(--bf-surface); color: var(--bf-ink); border: 1px solid var(--bf-line); border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(6, 10, 18, .35); font-family: var(--bf-font);
+}
+.bf-palette-head { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--bf-line); color: var(--bf-muted); }
+.bf-palette-head .icon { width: 20px; height: 20px; }
+.bf-palette-input { flex: 1 1 auto; min-width: 0; min-height: 56px; border: 0; outline: none; background: transparent; color: var(--bf-ink); font: inherit; font-size: 16px; }
+.bf-palette-input::-webkit-search-cancel-button { display: none; }
+.bf-palette-list { max-height: min(420px, 60vh); overflow: auto; padding: 8px; }
+.bf-palette-group { padding: 10px 12px 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bf-muted); }
+.bf-result {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 6px 12px;
+  border-radius: 10px; color: var(--bf-ink); text-decoration: none;
+}
+.bf-result:hover { color: var(--bf-ink); text-decoration: none; background: var(--bf-surface-2); }
+.bf-result.is-sel { background: var(--bf-soft); color: var(--bf-soft-ink); }
+.bf-result-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.bf-result-label { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-result-meta, .bf-result-kind { font-size: 12px; color: var(--bf-muted); }
+
+/* A setting picked in the Ctrl+K search, for a moment after its page opens (findSetting). */
+.bf-found { border-radius: 8px; background-color: var(--bf-soft); box-shadow: 0 0 0 3px var(--bf-soft), 0 0 0 5px var(--bf-brand); transition: background-color .6s, box-shadow .6s; }
+.bf-palette-note { padding: 24px 12px; text-align: center; color: var(--bf-muted); }
+.bf-palette-foot { display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--bf-line); background: var(--bf-surface-2); font-size: 12px; color: var(--bf-muted); }
+.bf-palette-foot > span { display: inline-flex; align-items: center; gap: 4px; }
+html.bf-palette-shown { overflow: hidden; }
+
+/* ---- Cards, rows, chips (dashboard) */
+.bf-card { background: var(--bf-surface); border: 1px solid var(--bf-line); border-radius: 14px; box-shadow: var(--bf-shadow); color: var(--bf-ink); min-width: 0; overflow: hidden; }
+.bf-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 18px 20px 12px; }
+.bf-card-title { margin: 0; font-size: 17px; font-weight: 700; }
+.bf-link { font-weight: 600; font-size: 13px; color: var(--bf-brand); text-decoration: none; }
+.bf-link:hover { text-decoration: underline; }
+.bf-row {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px;
+  border-top: 1px solid var(--bf-line); color: var(--bf-ink); text-decoration: none;
+}
+a.bf-row:hover { background: var(--bf-surface-2); color: var(--bf-ink); text-decoration: none; }
+.bf-row-top { align-items: flex-start; padding-block: 12px; }
+.bf-row-static { padding-block: 10px; }
+.bf-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding-block: 8px; }
+.bf-row-action { font-weight: 600; color: var(--bf-brand); white-space: nowrap; }
+.bf-tile { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: var(--bf-surface-2); color: var(--bf-muted); }
+.bf-chip { flex: none; display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: var(--bf-surface-2); color: var(--bf-muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.bf-tone-ok { background: var(--bf-ok-soft); color: var(--bf-ok); }
+.bf-tone-warn { background: var(--bf-warn-soft); color: var(--bf-warn); }
+.bf-tone-bad { background: var(--bf-bad-soft); color: var(--bf-bad); }
+/* PayPal balance card: the tile in the brand colour, the amount at the end of each gateway row. */
+.bf-paypal .bf-tile { background: var(--bf-soft); color: var(--bf-brand); }
+.bf-paypal-amount { flex: none; font-size: 20px; font-weight: 800; line-height: 1.25; }
+.bf-paypal-note { margin: 0; padding: 10px 20px 14px; border-top: 1px solid var(--bf-line); }
+.bf-state { display: inline-flex; align-items: center; gap: 6px; background: none; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.bf-state-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+/* The activity dot sits at the middle of its row. */
+.bf-dot { flex: none; align-self: center; width: 10px; height: 10px; border-radius: 50%; background: var(--bf-line); }
+.bf-dot-client { background: var(--bf-brand); }
+/* Links inside a row: the client's name and the IP lookup (new tab). */
+.bf-name-link { color: inherit; text-decoration: none; }
+.bf-name-link:hover, .bf-name-link:focus-visible { color: var(--bf-brand); text-decoration: underline; }
+.bf-ip { color: inherit; text-decoration: underline dotted; text-underline-offset: 2px; }
+.bf-ip:hover, .bf-ip:focus-visible { color: var(--bf-brand); text-decoration-style: solid; }
+.bf-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 16px;
+  border-radius: 10px; border: 1px solid var(--bf-line); background: var(--bf-surface); color: var(--bf-ink);
+  font-weight: 600; font-size: 14px; text-decoration: none;
+}
+.bf-btn:hover { background: var(--bf-surface-2); color: var(--bf-ink); text-decoration: none; }
+
+/* ---- Dashboard */
+.bf-dash { display: flex; flex-direction: column; gap: 24px; color: var(--bf-ink); }
+.bf-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.bf-hero-text { display: flex; flex-direction: column; gap: 4px; }
+.bf-hero-text p { margin: 0; }
+.bf-hero-title { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.2; }
+.bf-dash > .row { margin-block: 0; }
+.bf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.bf-kpi { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; text-decoration: none; }
+.bf-kpi:hover { border-color: var(--bf-brand); color: var(--bf-ink); text-decoration: none; }
+.bf-kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 500; }
+.bf-kpi-head .icon { width: 16px; height: 16px; }
+.bf-kpi-value { font-size: 30px; font-weight: 800; line-height: 1.1; text-align: start; }
+.bf-kpi-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* The all-time footer: quiet, below the monthly figure. The MRR tooltip, as wide as the footer
+   above it, shows on hover and when the card has keyboard focus (the card is a link, so it holds
+   no button). */
+.bf-kpi { overflow: visible; }
+.bf-kpi-total { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--bf-line); color: var(--bf-muted); }
+.bf-kpi-total .bf-strong { color: var(--bf-ink); font-weight: 600; }
+.bf-tip { border-bottom: 1px dotted currentColor; cursor: help; font-weight: 600; }
+.bf-tip-box { position: absolute; z-index: 30; bottom: calc(100% + 8px); inset-inline: -8px; padding: 12px 14px; border-radius: 12px; background: var(--bf-side); color: var(--bf-side-ink); font-size: 12.5px; font-weight: 400; line-height: 1.5; text-align: start; box-shadow: 0 12px 32px rgba(10, 17, 29, .28); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease, visibility .15s; pointer-events: none; }
+.bf-tip-box strong { display: block; margin-bottom: 4px; color: #fff; font-weight: 600; }
+.bf-tip:hover .bf-tip-box, .bf-kpi:focus-visible .bf-tip-box { opacity: 1; visibility: visible; transform: translateY(0); }
+[data-bs-theme="dark"] .bf-tip-box { background: #1d2b45; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
+@media (prefers-reduced-motion: reduce) { .bf-tip-box { transition: none; } }
+/* The dashboard cards: two columns, each card right under the one above it (as WHMCS), one column
+   on small screens. Super Administrators arrange them: in arranging mode each card shows a bar
+   with its grip and move buttons, the cards themselves are inert, and the columns are drop zones. */
+.bf-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+.bf-board-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.bf-board-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bf-board-tools[hidden], .bf-board-bar [hidden] { display: none; }
+.bf-btn-sm { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.bf-btn-sm .icon { width: 16px; height: 16px; }
+.bf-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.bf-slot { min-width: 0; }
+.bf-slot-tools { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; border: 1px dashed var(--bf-brand); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--bf-soft); color: var(--bf-soft-ink); cursor: grab; }
+.bf-slot-tools[hidden] { display: none; }
+.bf-slot-grip .icon { width: 18px; height: 18px; }
+.bf-slot-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-slot-tools .bf-icon-btn { min-width: 32px; height: 32px; padding: 0 6px; }
+.bf-board.is-arranging .bf-col { min-height: 120px; padding: 8px; border: 2px dashed var(--bf-line); border-radius: 16px; }
+.bf-board.is-arranging .bf-slot > .bf-card { border-top-left-radius: 0; border-top-right-radius: 0; opacity: .9; }
+.bf-slot.is-dragging { opacity: .45; }
+@media (max-width: 991.98px) { .bf-board { grid-template-columns: minmax(0, 1fr); } }
+.bf-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--bf-surface-2); border: 1px solid var(--bf-line); }
+.bf-tab { min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--bf-muted); font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
+.bf-tab.is-on { background: var(--bf-soft); color: var(--bf-soft-ink); }
+.bf-tab:focus-visible { outline: 2px solid var(--bf-brand); outline-offset: 1px; }
+/* A card's own tabs (Recent activity): a full row under the title, equal widths. */
+.bf-tabs-wide { flex: 1 1 100%; order: 3; }
+/* A long label (Arabic on a phone) wraps inside its tab instead of being cut. */
+.bf-tabs-wide .bf-tab { flex: 1 1 0; min-width: 0; padding-block: 4px; line-height: 1.2; overflow-wrap: anywhere; }
+.bf-income-total { display: flex; flex-direction: column; padding: 0 20px; }
+.bf-income-value { font-size: 22px; font-weight: 800; text-align: start; }
+.bf-income-chart { padding: 8px 12px 14px; min-height: 200px; }
+/* The chart's figure picker reads as the card title. */
+.bf-metric { position: relative; display: inline-flex; align-items: center; }
+.bf-metric-select {
+  appearance: none; -webkit-appearance: none; margin: 0; min-height: 36px; padding-block: 0; padding-inline: 10px 30px; margin-inline-start: -10px;
+  border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--bf-ink);
+  font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
+}
+.bf-metric-select:hover { background: var(--bf-surface-2); border-color: var(--bf-line); }
+.bf-metric-select:focus-visible { outline: 2px solid var(--bf-brand); outline-offset: 1px; }
+.bf-metric-select option { color: var(--bf-ink); background: var(--bf-surface); font-size: 15px; font-weight: 500; }
+.bf-metric-chevron { position: absolute; inset-inline-end: 8px; width: 16px; height: 16px; color: var(--bf-muted); pointer-events: none; }
+.bf-income.bf-loading .bf-income-chart, .bf-income.bf-loading .bf-income-total { opacity: .55; }
+
+/* System health: the dashboard card and the page (modules/Clientlix, Health.php). */
+.bf-text-ok { color: var(--bf-ok); } .bf-text-warn { color: var(--bf-warn); } .bf-text-bad { color: var(--bf-bad); }
+.bf-health-summary { display: flex; align-items: center; gap: 14px; padding: 4px 20px 14px; }
+.bf-health-rating-text { font-size: 24px; font-weight: 800; line-height: 1.2; }
+.bf-health-bar { height: 12px; margin: 0 20px; border-radius: 999px; background: var(--bf-surface-2); overflow: hidden; }
+.bf-health-fill { height: 100%; border-radius: inherit; background: var(--bf-ok);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, .22) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, .22) 50%, rgba(255, 255, 255, .22) 75%, transparent 75%, transparent);
+  background-size: 18px 18px; }
+.bf-health-fill-warn { background-color: var(--bf-warn); }
+.bf-health-fill-bad { background-color: var(--bf-bad); }
+.bf-health-mini { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 8px 16px; padding: 14px 20px 4px; }
+.bf-health-mini-item { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none; }
+a.bf-health-mini-item:hover { text-decoration: underline; }
+.bf-health-mini-item .icon { width: 18px; height: 18px; }
+.bf-health-when { margin: 0; padding: 8px 20px 18px; text-align: center; }
+/* Billing and Client activity cards: figure tiles, each in its own colour. */
+.bf-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 4px 20px 18px; }
+.bf-figure { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 16px; border-radius: 12px; border-inline-start: 3px solid currentColor; text-decoration: none; }
+a.bf-figure:hover { text-decoration: none; filter: brightness(.97); }
+.bf-figure-label { color: var(--bf-muted); font-weight: 500; }
+.bf-figure-value { font-size: 22px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; text-align: start; }
+.bf-figure-brand { background: var(--bf-soft); color: var(--bf-brand); }
+.bf-figure-ok { background: var(--bf-ok-soft); color: var(--bf-ok); }
+.bf-figure-violet { background: var(--bf-violet-soft); color: var(--bf-violet); }
+.bf-figure-teal { background: var(--bf-teal-soft); color: var(--bf-teal); }
+.bf-seen-list { border-top: 1px solid var(--bf-line); }
+/* Amounts stay whole on phones. */
+@media (max-width: 479.98px) { .bf-billing .bf-figures { grid-template-columns: minmax(0, 1fr); } }
+.bf-health { display: flex; flex-direction: column; gap: 16px; }
+.bf-health-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 20px; align-items: center; padding: 20px; }
+.bf-health-head .bf-health-bar, .bf-health-head .bf-health-counts, .bf-health-head .bf-health-error { grid-column: 1 / -1; margin: 0; }
+.bf-health-rating { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.bf-health-title { margin: 2px 0; font-size: 26px; font-weight: 800; }
+.bf-health-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.bf-health-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.bf-health-count { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 12px; text-decoration: none; }
+button.bf-health-count { border: 0; font: inherit; text-align: start; cursor: pointer; }
+button.bf-health-count:hover { filter: brightness(.97); }
+.bf-health-number { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.bf-health-error { color: var(--bf-bad); }
+.bf-health .bf-row .bf-chip { align-self: center; }
+@media (max-width: 575.98px) {
+  .bf-health-head { grid-template-columns: minmax(0, 1fr); }
+  .bf-health-actions { justify-content: flex-start; }
+  .bf-health-counts { gap: 8px; }
+  .bf-health-count { padding: 10px; }
+  /* Phones: the text gets the whole row; the group chip and Open go under it. */
+  .bf-health .bf-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; }
+  .bf-health .bf-row > .bf-tile { grid-row: 1 / span 2; }
+  .bf-health .bf-row-main { grid-column: 2 / -1; padding-bottom: 4px; }
+  .bf-health .bf-row .bf-chip { justify-self: start; }
+}
+.bf-bars { display: flex; flex-direction: column; gap: 14px; padding: 4px 20px 20px; }
+.bf-bar { display: flex; flex-direction: column; gap: 6px; }
+.bf-bar-text { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.bf-bar-track { height: 8px; border-radius: 4px; background: var(--bf-surface-2); border: 1px solid var(--bf-line); overflow: hidden; }
+.bf-bar-fill { height: 100%; border-radius: 4px; background: var(--bf-brand); }
+.bf-w-0 { width: 0; } .bf-w-5 { width: 5%; } .bf-w-10 { width: 10%; } .bf-w-15 { width: 15%; } .bf-w-20 { width: 20%; }
+.bf-w-25 { width: 25%; } .bf-w-30 { width: 30%; } .bf-w-35 { width: 35%; } .bf-w-40 { width: 40%; } .bf-w-45 { width: 45%; }
+.bf-w-50 { width: 50%; } .bf-w-55 { width: 55%; } .bf-w-60 { width: 60%; } .bf-w-65 { width: 65%; } .bf-w-70 { width: 70%; }
+.bf-w-75 { width: 75%; } .bf-w-80 { width: 80%; } .bf-w-85 { width: 85%; } .bf-w-90 { width: 90%; } .bf-w-95 { width: 95%; } .bf-w-100 { width: 100%; }
+
+/* Avatars keep their size in flex rows (a shrunk avatar-xl turned into a tall pill). */
+.bf-body .d-flex > .avatar, .bf-body .row > .col-auto > .avatar { flex-shrink: 0; }
+@media (max-width: 575.98px) { .bf-body .avatar-xl { --tblr-avatar-size: 4rem; } }
+
+/* ---- Counter cards at the top of FOSSBilling's list pages (clients, orders, invoices, tickets) */
+.filter-panel-summary .card-sm {
+  border: 1px solid var(--bf-line); border-radius: 14px; background: var(--bf-surface); box-shadow: var(--bf-shadow);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.filter-panel-summary .card-sm:hover { border-color: var(--bf-brand); box-shadow: 0 0 0 3px var(--bf-soft); }
+.filter-panel-summary .card-sm.is-on { border-color: var(--bf-brand); box-shadow: 0 0 0 3px var(--bf-soft); background: var(--bf-surface); }
+.filter-panel-summary .card-sm.is-on .font-weight-medium { color: var(--bf-ink); font-weight: 600; }
+.bf-body .table-responsive.bf-loading { opacity: .55; transition: opacity .15s ease; }
+.filter-panel-summary .card-sm .card-body { padding: 16px 18px; }
+.filter-panel-summary .card-sm .avatar {
+  width: auto; min-width: 48px; height: 48px; padding: 0 10px; border-radius: 12px;
+  font-family: var(--bf-font-h); font-size: 20px; font-weight: 800;
+  background: var(--bf-soft) !important; color: var(--bf-soft-ink) !important;
+}
+.filter-panel-summary .card-sm .avatar.bg-success, .filter-panel-summary .card-sm .avatar.bg-green { background: var(--bf-ok-soft) !important; color: var(--bf-ok) !important; }
+.filter-panel-summary .card-sm .avatar.bg-warning, .filter-panel-summary .card-sm .avatar.bg-orange, .filter-panel-summary .card-sm .avatar.bg-yellow { background: var(--bf-warn-soft) !important; color: var(--bf-warn) !important; }
+.filter-panel-summary .card-sm .avatar.bg-danger, .filter-panel-summary .card-sm .avatar.bg-red { background: var(--bf-bad-soft) !important; color: var(--bf-bad) !important; }
+.filter-panel-summary .card-sm .avatar.bg-secondary, .filter-panel-summary .card-sm .avatar.bg-gray, .filter-panel-summary .card-sm .avatar.bg-muted { background: var(--bf-surface-2) !important; color: var(--bf-muted) !important; }
+.filter-panel-summary .card-sm .font-weight-medium { color: var(--bf-muted); font-size: 14px; font-weight: 500; }
+
+@media (max-width: 575.98px) {
+  .filter-panel-summary > [class*="col-"] { flex: 0 0 50%; max-width: 50%; }
+  .filter-panel-summary .card-sm .card-body { padding: 12px; }
+  /* A two-column phone grid left the label ~60px: "Suspended" broke as "Suspende/d". */
+  .filter-panel-summary .card-sm .avatar { min-width: 40px; height: 40px; font-size: 17px; }
+  .filter-panel-summary .card-sm .row { --tblr-gutter-x: .5rem; }
+  .filter-panel-summary .card-sm .font-weight-medium { font-size: 13px; overflow-wrap: normal; word-break: normal; hyphens: auto; }
+  .bf-tab { padding: 0 9px; }
+}
+
+@media print {
+  .bf-shell { display: block; }
+  .bf-body { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-sidebar, .bf-item .bf-chevron, .filter-panel-summary .card-sm { transition: none; }
+}
+
+/* ---- Ticket attachments (Support/TicketFiles.php): the files of a message and those picked for a
+   staff reply (mod_support_ticket_message_files, mod_support_ticket_reply_files). Own classes: the
+   admin theme's build has no list-unstyled or px-* utilities. */
+.bf-files-box { margin-top: .875rem; padding-top: .75rem; border-top: 1px solid var(--bf-line); }
+.bf-files-title { margin-bottom: .5rem; color: var(--bf-muted); font-size: .75rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.bf-files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.bf-file { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; min-height: 2.25rem; padding-block: .25rem; padding-inline: .625rem .375rem; border: 1px solid var(--bf-line); border-radius: 8px; background: var(--bf-surface-2); font-size: .8125rem; line-height: 1.25; }
+.bf-file-name { display: inline-flex; align-items: center; gap: .375rem; min-width: 0; color: var(--bf-ink); font-weight: 500; text-decoration: none; }
+.bf-file-name > span { overflow: hidden; max-width: 18rem; text-overflow: ellipsis; white-space: nowrap; }
+a.bf-file-name:hover, a.bf-file-name:focus-visible { color: var(--bf-brand); }
+.bf-file-name .icon { flex: none; width: 1rem; height: 1rem; color: var(--bf-muted); }
+a.bf-file-name:hover .icon { color: inherit; }
+.bf-file-size { color: var(--bf-muted); font-size: .75rem; white-space: nowrap; }
+.bf-file-remove { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--bf-muted); font-size: 1.125rem; line-height: 1; cursor: pointer; }
+.bf-file-remove:hover, .bf-file-remove:focus-visible { background: var(--bf-bad-soft); color: var(--bf-bad); }
+.bf-file-remove .icon { width: 1rem; height: 1rem; }
+.bf-file.is-removed { background: none; border-style: dashed; }
+.bf-file.is-removed .bf-file-name { color: var(--bf-muted); }
+.bf-file.is-removed .bf-file-name > span { text-decoration: line-through; }
+
+.bf-health > section[id^="bf-health-"] { scroll-margin-top: 84px; }
+
+/* Ticket list "With Selected" bars, above and below the list (mod_support_tickets_bulk). */
+.bf-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.bf-bulk-label { margin-inline-end: .25rem; font-size: .8125rem; color: var(--tblr-secondary, #667382); }
+.bf-bulk .btn-sm { padding: .125rem .5rem; font-size: .75rem; line-height: 1.4; }
+.bf-bulk-top { padding: .5rem 1rem; border-bottom: 1px solid var(--tblr-border-color, #e6e7e9); }
+.bf-pin { width: 1rem; height: 1rem; margin-inline-end: .25rem; color: var(--tblr-orange, #f76707); vertical-align: -.15em; }
+
+/* Quote lines (Invoices > Quotes): number fields sized to their content. */
+.bf-quote-desc { min-width: 16rem; }
+.bf-quote-qty { width: 5.5rem; }
+.bf-quote-price { width: 8rem; }
+.bf-quote-discount { width: 6rem; }
+/* Server Groups: the position of a server in its group (mod_servicehosting_index). */
+.cf-input-position { width: 7rem; }
+[data-bf-issue-for][hidden] { display: none; }
+.bf-bulk-products { max-height: 20rem; }
+
+/* Toasts (Clientlix.message() in clientlix.ts): a card with a tinted icon, title, message, close
+   button and a bar that counts down to auto-close. Hovering keeps a toast open (Bootstrap restarts
+   the countdown afterwards, and so does the bar). Errors stay 8 s, the others 5 s. */
+.toast-container.cf-toasts {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  width: min(380px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.cf-toast {
+  --cf-toast-tone: var(--bf-brand);
+  --cf-toast-soft: var(--bf-soft);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: .875rem .875rem 1rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--bf-line);
+  border-radius: 14px;
+  background: var(--bf-surface);
+  color: var(--bf-ink);
+  font-family: var(--bf-font);
+  box-shadow: 0 12px 32px -12px rgba(16, 26, 43, .28), 0 2px 6px rgba(16, 26, 43, .06);
+  pointer-events: auto;
+}
+.cf-toasts > .cf-toast { margin: 0; }
+/* In when it appears (display none → block); out with Bootstrap's fade, sinking a little. */
+.cf-toast { animation: cf-toast-in .32s cubic-bezier(.2, .8, .2, 1); }
+.cf-toast.fade { transition: opacity .2s ease, transform .2s ease; }
+.cf-toast.showing { transform: translateY(6px) scale(.98); }
+.cf-toast-success { --cf-toast-tone: var(--bf-ok); --cf-toast-soft: var(--bf-ok-soft); }
+.cf-toast-error { --cf-toast-tone: var(--bf-bad); --cf-toast-soft: var(--bf-bad-soft); }
+.cf-toast-warning { --cf-toast-tone: var(--bf-warn); --cf-toast-soft: var(--bf-warn-soft); }
+.cf-toast-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  background: var(--cf-toast-soft);
+  color: var(--cf-toast-tone);
+}
+.cf-toast-icon .icon { width: 1.25rem; height: 1.25rem; }
+.cf-toast-content { flex: 1; min-width: 0; padding-block-start: .0625rem; }
+.cf-toast-title { display: block; font-weight: 600; font-size: .9rem; line-height: 1.35; }
+.cf-toast-message { margin-block-start: .125rem; color: var(--bf-muted); font-size: .85rem; line-height: 1.45; overflow-wrap: anywhere; }
+.cf-toast-close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -.125rem -.125rem 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bf-muted);
+  cursor: pointer;
+}
+.cf-toast-close:hover, .cf-toast-close:focus-visible { background: var(--bf-surface-2); color: var(--bf-ink); }
+.cf-toast-close .icon { width: 1rem; height: 1rem; }
+.cf-toast-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 3px;
+  background: var(--cf-toast-tone);
+  opacity: .7;
+  transform-origin: left center;
+  animation: cf-toast-countdown 5s linear forwards;
+}
+[dir="rtl"] .cf-toast-bar { transform-origin: right center; }
+.cf-toast-error .cf-toast-bar { animation-duration: 8s; }
+.cf-toast:hover .cf-toast-bar, .cf-toast:focus-within .cf-toast-bar { animation: none; opacity: 0; }
+@keyframes cf-toast-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes cf-toast-countdown { to { transform: scaleX(0); } }
+@media (max-width: 575.98px) {
+  .toast-container.cf-toasts { inset-inline: .75rem; inset-block-end: .75rem; width: auto; }
+}
+
+/* Back to top (ui/backToTop.ts): a round button that fades in after some scrolling; its ring fills
+   as the page goes down (--bf-top-progress, 0 to 100). */
+.bf-top {
+  --bf-top-progress: 0;
+  position: fixed;
+  inset-block-end: 1.5rem;
+  inset-inline-end: 1.5rem;
+  z-index: 1030;
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bf-surface);
+  color: var(--bf-brand);
+  box-shadow: 0 10px 24px -10px rgba(16, 26, 43, .35);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(.9);
+  transition: opacity .25s ease, transform .25s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .25s, background-color .2s ease, color .2s ease;
+}
+.bf-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+.bf-top:hover, .bf-top:focus-visible { background: var(--bf-brand); color: #fff; transform: translateY(-2px); }
+.bf-top:focus-visible { outline: 2px solid var(--bf-brand); outline-offset: 3px; }
+.bf-top > .icon { position: relative; width: 1.25rem; height: 1.25rem; }
+.bf-top-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.bf-top-ring circle { fill: none; stroke-width: 2.5; }
+.bf-top-track { stroke: var(--bf-line); }
+.bf-top-progress {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--bf-top-progress));
+  transition: stroke-dashoffset .1s linear;
+}
+.bf-top:hover .bf-top-progress, .bf-top:focus-visible .bf-top-progress { stroke: rgba(255, 255, 255, .7); }
+.bf-top:hover .bf-top-track, .bf-top:focus-visible .bf-top-track { stroke: rgba(255, 255, 255, .2); }
+@media (max-width: 575.98px) {
+  .bf-top { inset-block-end: 1rem; inset-inline-end: 1rem; width: 2.75rem; height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-toast { animation: none; }
+  .cf-toast.showing { transform: none; }
+  .cf-toast-bar { display: none; }
+  .bf-top, .bf-top-progress { transition: none; }
+}
+
+/* ---- Modern look (CF-135): ambient glow behind the pages, glass surfaces, tints on menus, tables and
+   components, and motion. Surfaces stay plain backgrounds (no backdrop-filter) where a modal or a
+   fixed menu could sit inside them: backdrop-filter and filter make an element the containing block
+   of its fixed children. */
+/* The glow is the frame's own fixed background: a layer behind it would need a stacking context, and that
+   would put the in-page modals under Bootstrap's backdrop. */
+.bf-shell {
+  position: relative;
+  background:
+    radial-gradient(640px 440px at 92% -4%, var(--bf-glow-1), transparent 70%) fixed,
+    radial-gradient(560px 420px at 22% 104%, var(--bf-glow-2), transparent 70%) fixed,
+    radial-gradient(420px 320px at 58% 46%, var(--bf-glow-3), transparent 70%) fixed,
+    var(--bf-bg);
+}
+.bf-main { background: transparent; }
+/* One blur layer for the page behind the opened menu (collapsed sidebar on hover) or a header menu. */
+.bf-shell::after {
+  content: ""; position: fixed; inset: 0; z-index: 1025; pointer-events: none; opacity: 0;
+  background: color-mix(in srgb, var(--bf-bg) 30%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: opacity .3s var(--bf-ease);
+}
+.bf-shell:has(.bf-header .dropdown-menu.show)::after { opacity: 1; z-index: 1015; }
+
+/* Header: glass over the glow. */
+.bf-header {
+  background: color-mix(in srgb, var(--bf-surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+  border-bottom-color: color-mix(in srgb, var(--bf-line) 70%, transparent);
+}
+.bf-search { border-radius: 999px; background: var(--bf-glass); transition: border-color .2s, box-shadow .2s; }
+.bf-search:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bf-teal) 14%, transparent); }
+.bf-header .bf-icon-btn:hover, .bf-header .bf-icon-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--bf-teal) 14%, transparent); color: var(--bf-brand); }
+[data-bs-theme="dark"] .bf-header .bf-icon-btn:hover, [data-bs-theme="dark"] .bf-header .bf-icon-btn[aria-expanded="true"] { color: var(--bf-soft-ink); }
+.bf-initials { background: linear-gradient(135deg, var(--bf-brand), var(--bf-teal)); }
+.bf-header .dropdown-menu, .bf-bell-menu {
+  border-radius: 16px; border: 1px solid var(--bf-line);
+  background: var(--bf-glass); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 30px 60px -20px rgba(4, 20, 30, .35);
+}
+.bf-header .dropdown-menu.show { animation: bf-pop .28s var(--bf-ease) backwards; }
+/* translate and scale, not transform: Popper positions the menu with an inline transform. */
+@keyframes bf-pop { from { opacity: 0; translate: 0 -6px; scale: .98; } to { opacity: 1; translate: none; scale: none; } }
+
+/* Sidebar: WiseCP's rail. Light mode: a solid deep rail (the brand mixed into near-black navy), as WiseCP does; glass
+   on a light page turned grey. Dark mode: glass, a near-black slate lightly tinted with the brand at 75% with a 12px
+   blur. One glow in the top corner in both. The oklch(from …) values are set only in @supports: with var() inside,
+   an unsupported browser would drop the whole background at computed time instead of keeping the plain values. */
+.bf-sidebar {
+  --bf-rail-brand: var(--pal-brand, #0e5a7a); --bf-rail-accent: var(--pal-accent, #14a39a); --bf-rail-glow-at: 0 0;
+  --bf-rail-top: color-mix(in srgb, var(--bf-rail-brand) 30%, #0b1220);
+  --bf-rail-bottom: color-mix(in srgb, var(--bf-rail-brand) 22%, #070d16);
+  --bf-rail-glow-1: color-mix(in srgb, var(--bf-rail-brand) 70%, transparent);
+  --bf-rail-glow-2: color-mix(in srgb, var(--bf-rail-accent) 30%, transparent);
+  --bf-rail-blur: none;
+  background:
+    radial-gradient(240px 150px at var(--bf-rail-glow-at), var(--bf-rail-glow-1), var(--bf-rail-glow-2) 55%, transparent 100%),
+    linear-gradient(180deg, var(--bf-rail-top) 0%, var(--bf-rail-bottom) 100%);
+  -webkit-backdrop-filter: var(--bf-rail-blur); backdrop-filter: var(--bf-rail-blur);
+  border-inline-end: 1px solid rgba(221, 233, 245, .09);
+}
+[data-bs-theme="dark"] .bf-sidebar {
+  --bf-rail-top: color-mix(in srgb, color-mix(in srgb, var(--bf-rail-brand) 16%, #151d27) 75%, transparent);
+  --bf-rail-bottom: color-mix(in srgb, color-mix(in srgb, var(--bf-rail-brand) 14%, #101720) 75%, transparent);
+  --bf-rail-blur: blur(12px);
+}
+@supports (color: oklch(from red min(l, .5) min(c, .05) h)) {
+  .bf-sidebar {
+    --bf-rail-top: color-mix(in srgb, oklch(from var(--bf-rail-brand) min(l, .45) c h) 30%, #0b1220);
+    --bf-rail-glow-1: color-mix(in srgb, oklch(from var(--bf-rail-brand) max(.45, min(l, .55)) c h) 70%, transparent);
+    --bf-rail-glow-2: color-mix(in srgb, oklch(from var(--bf-rail-accent) max(.45, min(l, .55)) c h) 30%, transparent);
+  }
+  [data-bs-theme="dark"] .bf-sidebar {
+    --bf-rail-top: color-mix(in srgb, color-mix(in srgb, oklch(from var(--bf-rail-brand) min(l, .42) min(c, .045) h) 16%, #151d27) 75%, transparent);
+    --bf-rail-bottom: color-mix(in srgb, color-mix(in srgb, oklch(from var(--bf-rail-brand) min(l, .42) min(c, .045) h) 14%, #101720) 75%, transparent);
+  }
+}
+[dir="rtl"] .bf-sidebar { --bf-rail-glow-at: 100% 0; }
+.bf-item, .bf-sub { transition: background .25s, color .25s; }
+.bf-item.is-active {
+  background: linear-gradient(90deg, rgba(31, 168, 156, .30), rgba(47, 143, 209, .10));
+}
+[dir="rtl"] .bf-item.is-active { background: linear-gradient(270deg, rgba(31, 168, 156, .30), rgba(47, 143, 209, .10)); }
+.bf-badge { background: linear-gradient(135deg, #e0435b, #c92a4a); box-shadow: 0 0 0 2px color-mix(in srgb, var(--bf-side) 70%, transparent); }
+@media (min-width: 992px) {
+  /* Collapsed: the icon rail opens over the page on hover, the page blurs behind it. */
+  html.bf-collapsed .bf-sidebar { transition: width .35s var(--bf-ease) .12s, box-shadow .35s; }
+  html.bf-collapsed .bf-sidebar:hover { width: 264px; box-shadow: 24px 0 70px rgba(4, 16, 24, .35); }
+  [dir="rtl"] html.bf-collapsed .bf-sidebar:hover, html[dir="rtl"].bf-collapsed .bf-sidebar:hover { box-shadow: -24px 0 70px rgba(4, 16, 24, .35); }
+  html.bf-collapsed .bf-sidebar:hover .bf-label,
+  html.bf-collapsed .bf-sidebar:hover .bf-brand-tag { display: revert; }
+  html.bf-collapsed .bf-sidebar:hover .bf-group[open] > .bf-subnav { display: flex; }
+  html.bf-collapsed .bf-sidebar:hover .cf-mod-badge { display: inline-flex; }
+  html.bf-collapsed .bf-sidebar:hover .bf-item { justify-content: flex-start; padding: 0 12px; }
+  html.bf-collapsed .bf-sidebar:hover .bf-badge { position: static; min-width: 22px; height: 22px; padding: 0 7px; font-size: 12px; }
+  html.bf-collapsed .bf-sidebar:hover .bf-nav-title { height: auto; margin: 0; padding: 16px 12px 6px; background: none; }
+  html.bf-collapsed .bf-sidebar:hover .bf-brand { justify-content: flex-start; padding: 0 8px 12px; }
+  html.bf-collapsed .bf-sidebar:hover .bf-brand-logo { width: auto; object-fit: contain; }
+  html.bf-collapsed .bf-shell:has(> .bf-sidebar:hover)::after { opacity: 1; }
+}
+
+/* Cards: a translucent surface over the glow, rounder, a soft lift on the small figure cards. */
+.bf-body .card {
+  --tblr-card-bg: var(--bf-glass);
+  border-radius: 14px; border-color: color-mix(in srgb, var(--bf-line) 85%, transparent); box-shadow: var(--bf-shadow);
+  transition: transform .35s var(--bf-ease), box-shadow .35s var(--bf-ease), border-color .35s;
+}
+.bf-body .card-sm:hover, .bf-body .bf-lift:hover {
+  transform: translateY(-2px); border-color: color-mix(in srgb, var(--bf-teal) 35%, var(--bf-line));
+  box-shadow: 0 14px 32px -14px color-mix(in srgb, var(--bf-brand) 40%, transparent);
+}
+.bf-body .card-header { border-bottom-color: color-mix(in srgb, var(--bf-line) 70%, transparent); }
+
+/* Tables: a tinted header row and a tinted hover. */
+.bf-body .table > thead > tr > th, .bf-body .table > thead > tr > td {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bf-teal) 9%, var(--bf-surface)), color-mix(in srgb, var(--bf-brand) 6%, var(--bf-surface)));
+  color: var(--bf-muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+}
+.bf-body .table > tbody > tr { transition: background-color .25s; }
+/* Row hover: one flat tint over the whole row (WiseCP's table hover). */
+.bf-body .table > tbody > tr:hover > * { --tblr-table-bg-state: rgba(51, 79, 97, .07); }
+:where([data-bs-theme="dark"]) .bf-body .table > tbody > tr:hover > * { --tblr-table-bg-state: rgba(230, 238, 243, .06); }
+/* Row actions: plain icons without a box, a soft round tint on hover; delete turns red. */
+.bf-body td .btn-icon:not([class*="ghost"]) { border-color: transparent; border-radius: 999px; background: transparent; box-shadow: none; color: var(--bf-muted); }
+.bf-body td .btn-icon:not([class*="ghost"]):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--bf-teal) 12%, transparent); color: var(--bf-teal); }
+.bf-body td .btn-icon:not([class*="ghost"]):has(use[href="#trash"]):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--bf-bad) 12%, transparent); color: var(--bf-bad); }
+
+/* Buttons: a navy-to-teal primary with a soft glow, a small press (also on the setup wizard, a page without the shell). */
+:is(.bf-shell, .cf-setup) .btn { transition: transform .2s var(--bf-ease), box-shadow .25s, background-color .25s, border-color .25s; }
+:is(.bf-shell, .cf-setup) .btn:hover { transform: translateY(-1px); }
+:is(.bf-shell, .cf-setup) .btn:active { transform: translateY(0) scale(.98); }
+/* Secondary buttons hover in the theme's soft teal instead of Tabler's flat grey fill. */
+:is(.bf-shell, .cf-setup) :is(.btn-outline-secondary, .btn-ghost-secondary) {
+  --tblr-btn-hover-bg: var(--bf-soft); --tblr-btn-hover-color: var(--bf-soft-ink);
+  --tblr-btn-hover-border-color: color-mix(in srgb, var(--bf-teal) 45%, transparent);
+  --tblr-btn-active-bg: var(--bf-soft); --tblr-btn-active-color: var(--bf-soft-ink);
+  --tblr-btn-active-border-color: color-mix(in srgb, var(--bf-teal) 60%, transparent);
+}
+:is(.bf-shell, .cf-setup) .btn-primary, :is(.bf-shell, .cf-setup) .btn-primary:hover, :is(.bf-shell, .cf-setup) .btn-primary:focus {
+  background-image: linear-gradient(135deg, var(--bf-brand), color-mix(in srgb, var(--bf-teal) 80%, var(--bf-brand)));
+  border-color: transparent; box-shadow: 0 6px 18px -8px var(--bf-brand);
+}
+:is(.bf-shell, .cf-setup) .btn-primary:hover { box-shadow: 0 10px 26px -8px var(--bf-teal); }
+/* Dark mode: primary buttons keep the client area's deep brand gradient (the lighter dark --bf-brand is for text and links). */
+[data-bs-theme="dark"] :is(.bf-shell, .cf-setup) :is(.btn-primary, .btn-primary:hover, .btn-primary:focus) {
+  background-image: linear-gradient(135deg, var(--pal-brand, #0e5a7a), color-mix(in srgb, var(--pal-accent, #14a39a) 80%, var(--pal-brand, #0e5a7a)));
+  box-shadow: 0 6px 18px -8px var(--pal-brand, #0e5a7a);
+}
+[data-bs-theme="dark"] :is(.bf-shell, .cf-setup) .btn-primary:hover { box-shadow: 0 10px 26px -8px var(--pal-accent, #14a39a); }
+.bf-shell .btn-success { background-image: linear-gradient(135deg, #14a39a, #1bb7a0); border-color: transparent; }
+
+/* Tabs: the active one underlined in navy to teal. */
+.bf-body .nav-tabs .nav-link { transition: color .25s, border-color .25s; }
+.bf-body .nav-tabs .nav-link.active { border-color: transparent; background: linear-gradient(90deg, var(--bf-brand), var(--bf-teal)) bottom / 100% 2px no-repeat; }
+
+/* Badges and status chips: a tinted border in their own colour. */
+.bf-body .badge { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 999px; font-weight: 600; }
+
+/* Solid status badges (status_badge in macro_functions and the pages) become soft chips in their colour. */
+.bf-shell .badge:is(.text-bg-success, .bg-success, .bg-green) { background: var(--bf-ok-soft) !important; color: var(--bf-ok) !important; }
+.bf-shell .badge:is(.text-bg-warning, .bg-warning, .bg-yellow, .bg-orange) { background: var(--bf-warn-soft) !important; color: var(--bf-warn) !important; }
+.bf-shell .badge:is(.text-bg-danger, .bg-danger, .bg-red) { background: var(--bf-bad-soft) !important; color: var(--bf-bad) !important; }
+.bf-shell .badge:is(.text-bg-info, .text-bg-primary, .bg-primary, .bg-blue, .bg-info) { background: var(--bf-soft) !important; color: var(--bf-soft-ink) !important; }
+.bf-shell .badge:is(.text-bg-secondary, .bg-secondary, .bg-gray, .bg-default) { background: var(--bf-surface-2) !important; color: var(--bf-muted) !important; border-color: var(--bf-line); }
+
+/* Summary-first record pages (invoice, client): the figure in its status colour, chips, the person,
+   then the facts as a grid of label and value. */
+.cf-inv { display: flex; flex-direction: column; }
+.cf-inv-hero { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 4px 20px 18px; }
+.cf-inv-figure { font-family: var(--bf-font-h); font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+.cf-tone-bad { color: var(--bf-bad); } .cf-tone-warn { color: var(--bf-warn); } .cf-tone-ok { color: var(--bf-ok); } .cf-tone-muted { color: var(--bf-ink); }
+.cf-inv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* The status chip in the invoice header (Paid, Unpaid...) and the status and priority chips in the staff ticket header: larger, same colours; a long one wraps. */
+.cf-status-lg > .badge { max-width: 100%; padding: 6px 14px; font-size: 18px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; }
+.cf-status-lg ~ .badge { align-self: center; } /* the small chips beside it keep their height */
+@media (max-width: 575.98px) { .cf-status-lg > .badge { font-size: 16px; } }
+.cf-status-lg.cf-status-md > .badge { padding: 5px 12px; font-size: 16px; } /* the staff ticket header: a step smaller */
+@media (max-width: 575.98px) { .cf-status-lg.cf-status-md > .badge { font-size: 14px; } }
+.cf-inv-note { padding: 0 20px 14px; }
+.cf-inv-client { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-top: 1px solid var(--bf-line); }
+.cf-inv-who { display: flex; flex-direction: column; min-width: 0; }
+.cf-inv-who a { font-weight: 600; font-size: 15px; }
+.cf-avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--bf-teal) 22%, transparent), color-mix(in srgb, var(--bf-brand) 18%, transparent));
+  color: var(--bf-brand); font-family: var(--bf-font-h); font-weight: 700; font-size: 15px;
+}
+[data-bs-theme="dark"] .cf-avatar { color: var(--bf-soft-ink); }
+.cf-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin: 0; border-top: 1px solid var(--bf-line); }
+/* Each fact spans two rows of the grid (label, value) as a subgrid, so a label that wraps to two lines moves its
+   whole row: the values of a row always start on the same line. */
+.cf-facts > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; padding: 14px 20px; border-bottom: 1px solid color-mix(in srgb, var(--bf-line) 60%, transparent); }
+.cf-facts dt, .cf-label { margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bf-muted); }
+.cf-facts dd { margin: 0; font-weight: 500; }
+.cf-inv-notes { padding: 14px 20px; }
+.cf-inv-notes p:last-child { margin-bottom: 0; }
+.cf-client-hero { border-top: 0; padding-top: 4px; }
+.cf-avatar-lg { width: 64px; height: 64px; font-size: 20px; }
+.cf-client-name { font-family: var(--bf-font-h); font-size: 20px; font-weight: 700; }
+.cf-facts-wide { grid-column: 1 / -1; }
+/* Invoice totals under the items: quiet rows, the total larger. */
+.bf-body .table tfoot td:is(.currency, .text-end) { padding: 8px 20px; border: 0; text-align: end; color: var(--bf-muted); font-weight: 500 !important; background: transparent; }
+.bf-body .table tfoot tr:first-child td:is(.currency, .text-end) { padding-top: 16px; border-top: 1px solid var(--bf-line); }
+.bf-body .table tfoot tr:last-child td:is(.currency, .text-end) { padding-bottom: 18px; color: var(--bf-ink); font-family: var(--bf-font-h); font-size: 18px; font-weight: 800 !important; }
+.bf-body .table:has(> tfoot) { border-bottom: 0; }
+
+/* Dashboard: glass cards, key figures that lift with a drawn 30-day trend line, attention rows tinted by tone. */
+.bf-dash .bf-card { background: var(--bf-glass); }
+.bf-kpi { padding-bottom: 0; transition: transform .25s var(--bf-ease), box-shadow .25s var(--bf-ease), border-color .25s; }
+.bf-kpi:hover { transform: translateY(-3px); box-shadow: 0 16px 32px -16px rgba(var(--tblr-primary-rgb), .45); }
+.bf-kpi-value { font-variant-numeric: tabular-nums; }
+.bf-kpi > :last-child:not(.bf-spark) { margin-bottom: 18px; }
+.bf-spark { display: block; width: calc(100% + 40px); height: 46px; margin: 0 -20px; border-radius: 0 0 13px 13px; overflow: hidden; }
+.bf-spark polygon { fill: var(--bf-teal-soft); opacity: .8; }
+.bf-spark polyline { fill: none; stroke: var(--bf-teal); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: bf-draw 1.4s var(--bf-ease) .3s forwards; }
+@keyframes bf-draw { to { stroke-dashoffset: 0; } }
+.bf-attention a.bf-row { --bf-row-tint: transparent; background: linear-gradient(90deg, var(--bf-row-tint), transparent 65%); transition: background-color .2s, padding .25s var(--bf-ease); }
+[dir="rtl"] .bf-attention a.bf-row { background: linear-gradient(270deg, var(--bf-row-tint), transparent 65%); }
+.bf-attention a.bf-row:has(> .bf-tone-bad) { --bf-row-tint: color-mix(in srgb, var(--bf-bad) 10%, transparent); }
+.bf-attention a.bf-row:has(> .bf-tone-warn) { --bf-row-tint: color-mix(in srgb, var(--bf-warn) 10%, transparent); }
+.bf-attention a.bf-row:hover { background-color: var(--bf-surface-2); padding-inline-start: 26px; }
+.bf-kpis > :nth-child(2) { animation-delay: 60ms; }
+.bf-kpis > :nth-child(3) { animation-delay: 120ms; }
+.bf-kpis > :nth-child(4) { animation-delay: 180ms; }
+.bf-dash > section:not(.bf-kpis), .bf-kpi { animation: bf-rise .55s var(--bf-ease) backwards; }
+
+/* Motion: cards rise in one after another when a page opens. Fill backwards only: a transform kept after the
+   animation would make each card a stacking context, trapping its modals, and would cancel the hover lift. */
+@keyframes bf-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.bf-body .card { animation: bf-rise .55s var(--bf-ease) backwards; }
+.bf-body .row > :nth-child(2) > .card { animation-delay: 50ms; }
+.bf-body .row > :nth-child(3) > .card { animation-delay: 100ms; }
+.bf-body .row > :nth-child(4) > .card { animation-delay: 150ms; }
+.bf-body .row > :nth-child(5) > .card { animation-delay: 200ms; }
+.bf-body .row > :nth-child(6) > .card { animation-delay: 250ms; }
+.bf-body .row > :nth-child(n+7) > .card { animation-delay: 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  .bf-body .card, .bf-header .dropdown-menu.show, .bf-dash > section:not(.bf-kpis), .bf-kpi { animation: none; }
+  .bf-spark polyline { animation: none; stroke-dashoffset: 0; }
+  .bf-kpi, .bf-attention a.bf-row { transition: none; }
+  .bf-kpi:hover { transform: none; }
+  .bf-shell .btn, .bf-body .card, .bf-sidebar, html.bf-collapsed .bf-sidebar, .bf-shell::after { transition: none; }
+  .bf-shell .btn:hover, .bf-body .card-sm:hover, .bf-body .bf-lift:hover { transform: none; }
+}
+
+/* ---- CF-135 part 2: admin lists ---- */
+/* Lists (clients, invoices, orders, tickets, transactions): the counter cards become pill status tabs
+   with their counts in one glass bar; clientlix-admin.js still filters in place and marks .is-on. */
+.bf-body .filter-panel-summary {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--bf-line) 85%, transparent); border-radius: 14px;
+  background: var(--bf-glass); box-shadow: var(--bf-shadow);
+}
+.bf-body .filter-panel-summary > [class*="col-"] { flex: 0 0 auto; width: auto; max-width: none; margin: 0; padding: 0; }
+.bf-body .filter-panel-summary .card-sm { border-color: transparent; border-radius: 999px; background: transparent; box-shadow: none; }
+.bf-body .filter-panel-summary .card-sm:hover { transform: none; border-color: transparent; background: color-mix(in srgb, var(--bf-teal) 10%, transparent); box-shadow: none; }
+.bf-body .filter-panel-summary .card-sm.is-on { border-color: color-mix(in srgb, var(--bf-brand) 45%, transparent); background: var(--bf-soft); box-shadow: none; }
+.bf-body .filter-panel-summary .card-sm .card-body { padding-block: 5px; padding-inline: 14px 5px; }
+.bf-body .filter-panel-summary .card-sm .row { flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0; }
+.bf-body .filter-panel-summary .card-sm .row > * { flex: 0 0 auto; width: auto; padding: 0; }
+.bf-body .filter-panel-summary .card-sm .col-auto { order: 2; }
+.bf-body .filter-panel-summary .card-sm .avatar {
+  min-width: 26px; height: 24px; padding: 0 8px; border-radius: 999px;
+  font-family: var(--bf-font); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.bf-body .filter-panel-summary .card-sm .font-weight-medium { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.bf-body .filter-panel-summary .card-sm.is-on .font-weight-medium { color: var(--bf-soft-ink); }
+
+/* Search: a rounded field with a soft glow; the filter panel a tinted glass box with pill status choices. */
+.bf-body .search-input-group { border-radius: 999px; }
+.bf-body .search-input-group > :first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; padding-inline-start: 14px; }
+.bf-body .search-input-group > :last-child { border-start-end-radius: 999px; border-end-end-radius: 999px; padding-inline-end: 14px; }
+.bf-body .search-input-group:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bf-teal) 14%, transparent); }
+.bf-body #page-search-filters > form {
+  --tblr-bg-opacity: .6;
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--bf-teal) 6%, transparent), transparent 70%);
+}
+.bf-body #page-search-filters .btn-check + .btn { border-radius: 999px; padding-inline: 14px; }
+.bf-body #page-search-filters .btn-check:checked + .btn { border-color: color-mix(in srgb, var(--bf-brand) 45%, transparent); background: var(--bf-soft); color: var(--bf-soft-ink); box-shadow: none; }
+
+/* Rows: initials avatars, amounts in even figures. */
+.cf-avatar-sm { width: 32px; height: 32px; font-size: 12px; }
+.bf-body .table > tbody > tr > td.text-end { font-variant-numeric: tabular-nums; }
+
+/* An empty list: the list's own text under a soft tray icon. The padding beats a py-* utility on the cell (Email
+   Queue, Email Templates), or the icon covers the text and is clipped. */
+.bf-body .table > tbody > tr:only-child > td[colspan].text-muted:only-child { position: relative; padding-block: 88px 36px !important; text-align: center; font-weight: 500; }
+.bf-body .table > tbody > tr:only-child > td[colspan].text-muted:only-child::before {
+  content: ""; position: absolute; top: 28px; left: 50%; translate: -50% 0; width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--bf-teal) 22%, transparent), color-mix(in srgb, var(--bf-brand) 16%, transparent));
+}
+.bf-body .table > tbody > tr:only-child > td[colspan].text-muted:only-child::after {
+  content: ""; position: absolute; top: 40px; left: 50%; translate: -50% 0; width: 24px; height: 24px; background: var(--bf-teal);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3Cpath d='M4 13h3l3 3h4l3-3h3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3Cpath d='M4 13h3l3 3h4l3-3h3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Rows ticked for a bulk action: tinted, and the footer with the bulk buttons sticks to the bottom
+   of the screen as a raised bar. No backdrop-filter: the footer holds the page-size menu. */
+.bf-body .table > tbody > tr:has(> td > input.batch-delete-checkbox:checked) > * { --tblr-table-bg-state: color-mix(in srgb, var(--bf-teal) 9%, transparent); }
+.bf-body .card:has(input.batch-delete-checkbox:checked) .card-footer {
+  position: sticky; inset-block-end: 0; z-index: 3; border-radius: 0 0 14px 14px;
+  border-top-color: color-mix(in srgb, var(--bf-brand) 30%, var(--bf-line));
+  background: color-mix(in srgb, var(--bf-surface) 94%, transparent);
+  box-shadow: 0 -12px 28px -16px color-mix(in srgb, var(--bf-brand) 45%, transparent);
+  animation: cf-bulk-in .3s var(--bf-ease) backwards;
+}
+.bf-body .card:has(input.batch-delete-checkbox:checked) .bf-bulk-label { color: var(--bf-brand); font-weight: 600; }
+[data-bs-theme="dark"] .bf-body .card:has(input.batch-delete-checkbox:checked) .bf-bulk-label { color: var(--bf-soft-ink); }
+@keyframes cf-bulk-in { from { opacity: .4; translate: 0 8px; } to { opacity: 1; translate: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bf-body .card:has(input.batch-delete-checkbox:checked) .card-footer { animation: none; }
+}
+
+/* ---- CF-135 part 2: order and ticket pages ---- */
+/* Summary-first order and ticket pages reuse the invoice classes; the service title or ticket subject sits above the figure. */
+.cf-inv-hero .cf-client-name { overflow-wrap: anywhere; }
+.cf-inv-hero .cf-client-name + .cf-inv-figure { margin-top: 4px; }
+.cf-facts dd .btn-sm { margin-block: 2px; }
+/* The ticket conversation as a chat: client messages on a teal tint at the start, staff replies on the warm
+   tint (as WHMCS and the client area) at the other side, each with the author's initials. */
+.bf-body .conversation > .ticket-message {
+  --tblr-card-bg: color-mix(in srgb, var(--bf-teal) 6%, var(--bf-surface));
+  background-color: var(--tblr-card-bg);
+  border-color: color-mix(in srgb, var(--bf-teal) 22%, var(--bf-line));
+  border-radius: 16px; border-start-start-radius: 4px; overflow: clip;
+}
+.bf-body .conversation > .ticket-message-staff {
+  --tblr-card-bg: color-mix(in srgb, var(--bf-warn) 7%, var(--bf-surface));
+  border-color: color-mix(in srgb, var(--bf-warn) 28%, var(--bf-line));
+  border-start-start-radius: 16px; border-start-end-radius: 4px;
+}
+.bf-body .conversation > .ticket-message > .card-header { background: transparent; border-bottom-color: color-mix(in srgb, currentColor 8%, transparent); }
+.ticket-message .cf-avatar { width: 36px; height: 36px; font-size: 13px; }
+.ticket-message-staff .cf-avatar { background: linear-gradient(135deg, var(--bf-brand), var(--bf-teal)); color: #fff; }
+@media (min-width: 768px) {
+  .bf-body .conversation > .ticket-message { width: 88%; }
+  .bf-body .conversation > .ticket-message-staff { align-self: flex-end; }
+}
+
+/* ---- CF-135 part 3: admin catalogue and staff ---- */
+/* Record heroes (product, addon, category, promotion, staff member, staff group, own profile): a glass card
+   with a soft glow behind the name, the price or discount at the end, the facts grid under it. */
+.cf-hero-card {
+  overflow: hidden;
+  background-image:
+    radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--bf-teal) 13%, transparent), transparent 55%),
+    radial-gradient(90% 140% at 100% 0%, color-mix(in srgb, var(--bf-brand) 10%, transparent), transparent 60%);
+  animation: cf-hero-in .45s var(--bf-ease) backwards;
+}
+[dir="rtl"] .cf-hero-card {
+  background-image:
+    radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--bf-teal) 13%, transparent), transparent 55%),
+    radial-gradient(90% 140% at 0% 0%, color-mix(in srgb, var(--bf-brand) 10%, transparent), transparent 60%);
+}
+.cf-hero-card > .cf-inv > .cf-client-hero { flex-wrap: wrap; padding: 20px; }
+.cf-hero-card .cf-facts { margin-bottom: -1px; }
+.cf-hero-card .cf-client-name { overflow-wrap: anywhere; }
+.cf-hero-price { margin-inline-start: auto; text-align: end; }
+.cf-fact-num { font-family: var(--bf-font-h); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@keyframes cf-hero-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: none; } }
+
+/* Product, addon and group tiles: the avatar shape rounded square with an icon. */
+.cf-tile { border-radius: 10px; }
+.cf-avatar-lg.cf-tile { border-radius: 18px; }
+.cf-tile .icon { width: 18px; height: 18px; }
+.cf-avatar-lg.cf-tile .icon { width: 30px; height: 30px; }
+.cf-tile-link { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+.cf-tile-link:hover { text-decoration: none; }
+.cf-tile-link:hover > span:last-child { text-decoration: underline; }
+.cf-priority { width: 64px; margin-inline: auto; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Product settings: each section starts under a rule with a navy-to-teal mark. */
+.cf-section-head { padding-top: 20px; border-top: 1px solid var(--bf-line); }
+.cf-section-head > .card-title { display: flex; align-items: center; gap: 8px; }
+.cf-section-head > .card-title::before { content: ""; flex: none; width: 4px; height: 16px; border-radius: 2px; background: linear-gradient(180deg, var(--bf-teal), var(--bf-brand)); }
+
+/* Promotions: the code as a dashed coupon chip, a thin meter for uses against the limit. */
+.cf-code {
+  display: inline-block; padding: 2px 10px; border: 1px dashed color-mix(in srgb, var(--bf-teal) 55%, transparent); border-radius: 8px;
+  background: var(--bf-teal-soft); color: var(--bf-soft-ink); font-family: var(--tblr-font-monospace); font-weight: 600; letter-spacing: .04em;
+  transition: border-color .25s, background-color .25s;
+}
+.cf-code:hover { text-decoration: none; border-style: solid; background: color-mix(in srgb, var(--bf-teal) 18%, var(--bf-surface)); }
+.cf-code-lg { font-family: var(--tblr-font-monospace); letter-spacing: .06em; overflow-wrap: anywhere; }
+.cf-meter { width: 100%; max-width: 160px; height: 6px; margin-top: 6px; border: 0; border-radius: 999px; background: var(--bf-surface-2); appearance: none; overflow: hidden; }
+.cf-meter::-webkit-progress-bar { background: var(--bf-surface-2); border-radius: 999px; }
+.cf-meter::-webkit-progress-value { background: linear-gradient(90deg, var(--bf-teal), var(--bf-brand)); border-radius: 999px; }
+.cf-meter::-moz-progress-bar { background: linear-gradient(90deg, var(--bf-teal), var(--bf-brand)); border-radius: 999px; }
+[dir="rtl"] .cf-meter::-webkit-progress-value { background: linear-gradient(270deg, var(--bf-teal), var(--bf-brand)); }
+[dir="rtl"] .cf-meter::-moz-progress-bar { background: linear-gradient(270deg, var(--bf-teal), var(--bf-brand)); }
+
+/* Staff group: the members' initials overlap in a row and lift on hover. */
+.cf-avatar-stack { width: 30px; height: 30px; font-size: 11px; border: 2px solid var(--bf-surface); text-decoration: none; transition: translate .25s var(--bf-ease); }
+.cf-avatar-stack + .cf-avatar-stack { margin-inline-start: -14px; }
+.cf-avatar-stack:hover { translate: 0 -2px; text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-hero-card { animation: none; }
+  .cf-code, .cf-avatar-stack { transition: none; }
+  .cf-avatar-stack:hover { translate: none; }
+}
+
+/* ---- CF-135 part 3: admin settings, reports and domains ---- */
+/* Icon tiles in colour shades (settings hub, reports). */
+.bf-tile:is(.cf-tile-teal, .cf-tile-blue, .cf-tile-violet, .cf-tile-amber) {
+  --cf-shade: var(--bf-teal);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cf-shade) 22%, transparent), color-mix(in srgb, var(--cf-shade) 8%, transparent));
+  color: var(--cf-shade);
+}
+.bf-tile.cf-tile-blue { --cf-shade: var(--bf-brand); }
+.bf-tile.cf-tile-violet { --cf-shade: var(--bf-violet); }
+.bf-tile.cf-tile-amber { --cf-shade: var(--bf-warn); }
+.bf-tile > svg:not(.icon) { width: 22px; height: 22px; }
+.bf-tile > img { width: 24px; height: 24px; object-fit: contain; }
+
+/* Settings hub: the cards in groups; on hover the card lifts (.card-sm), the tile grows, the chevron moves on. */
+.cf-hub-group + .cf-hub-group { margin-top: 28px; }
+.cf-hub-group > .cf-label { margin-bottom: 12px; }
+.cf-hub-card .bf-tile, .cf-hub-card .bf-flip { transition: scale .3s var(--bf-ease), translate .3s var(--bf-ease), color .3s; }
+.cf-hub-card:hover .bf-tile { scale: 1.08; }
+.cf-hub-card:hover .bf-flip { translate: 3px 0; color: var(--bf-teal) !important; }
+[dir="rtl"] .cf-hub-card:hover .bf-flip { translate: -3px 0; }
+
+/* Pro: the Pro card first on the settings hub and the Pro page's top band, in their own colour (deep indigo to teal,
+   the same in light and dark) with white text, feature chips and a gold "Coming soon" badge; the Pro page's facts,
+   licence problem and live install steps. */
+.cf-pro-band {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 28px; padding: 20px 22px; border-radius: 16px;
+  background: radial-gradient(120% 140% at 100% 0%, rgba(45, 212, 191, .28), transparent 55%), linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #0f766e 100%);
+  color: #f5f3ff; box-shadow: 0 12px 32px -14px rgba(76, 29, 149, .55);
+}
+[data-bs-theme="dark"] .cf-pro-band { box-shadow: 0 0 0 1px rgba(167, 139, 250, .28); }
+.cf-pro-band .cf-pro-tile { width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, .14); color: #fde68a; }
+.cf-pro-band .cf-pro-tile .icon { width: 24px; height: 24px; }
+.cf-pro-title { margin: 0; font-family: var(--bf-font-h); font-size: 18px; font-weight: 800; color: inherit; }
+.cf-pro-hero .cf-pro-title { font-size: 22px; }
+.cf-pro-note { margin: 6px 0 0; font-size: 13px; color: rgba(245, 243, 255, .85); }
+.cf-pro-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.cf-pro-chips > li { padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cf-pro-soon { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #fbbf24; color: #3b2300; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.btn .cf-pro-soon { margin-inline-start: 6px; }
+.btn.cf-pro-open { border-color: #fff; background: #fff; color: #3b1d8f; font-weight: 700; }
+.btn.cf-pro-open:is(:hover, :focus-visible) { border-color: #ede9fe; background: #ede9fe; color: #2e1065; }
+.cf-pro-open .bf-flip { transition: translate .3s var(--bf-ease); }
+.cf-pro-open:hover .bf-flip { translate: 3px 0; }
+[dir="rtl"] .cf-pro-open:hover .bf-flip { translate: -3px 0; }
+/* With a licence: the Pro card at the head of the Billing group, its ribbon and tile in the Pro colours. */
+.cf-pro-ribbon { background: linear-gradient(135deg, #4c1d95 0%, #0f766e 100%); color: #fde68a; }
+/* A module's manifest "badge" (a short tag such as Pro) next to its name: the sidebar, Settings cards, Extensions,
+   Ctrl+K results and the footer. The Pro colours; the same in light and dark mode. */
+.cf-mod-badge {
+  flex: none; display: inline-flex; align-items: center; margin-inline-start: 6px; padding: 1px 7px;
+  border-radius: 999px; background: linear-gradient(135deg, #4c1d95 0%, #0f766e 100%); color: #fde68a;
+  box-shadow: inset 0 0 0 1px rgba(253, 230, 138, .3);
+  font-size: 10px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; white-space: nowrap; vertical-align: middle;
+}
+.bf-item .cf-mod-badge { margin-inline-start: 0; }
+/* In the footer, close to the version it follows (the links keep a 14px gap). */
+.bf-footer .cf-mod-badge { margin-inline-start: -8px; }
+.bf-footer a.cf-mod-badge, .bf-footer a.cf-mod-badge:hover { color: #fde68a; text-decoration: none; }
+.cf-pro-hub-tile { background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #0f766e 100%); color: #fde68a; }
+.cf-pro-hub { border-color: color-mix(in srgb, #7c3aed 35%, var(--bf-line)); }
+.cf-pro-pill { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 13px; font-weight: 700; }
+.cf-pro-pill-ok { background: #bbf7d0; color: #14532d; }
+.cf-pro-pill-bad { background: #fecaca; color: #7f1d1d; }
+.cf-pro > .card { margin-bottom: 16px; }
+.cf-pro-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px 24px; margin: 0; }
+.cf-pro-facts dt { margin-bottom: 4px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bf-muted); }
+.cf-pro-facts dd { margin: 0; font-weight: 600; }
+.cf-pro-problem { border-color: color-mix(in srgb, var(--bf-bad) 40%, var(--bf-line)); }
+.cf-pro-problem > .card-header { background: var(--bf-bad-soft); color: var(--bf-bad); }
+.cf-pro-key-input { flex: 1 1 240px; width: auto; }
+/* The plan names keep their own spelling in the table head (the theme's thead is upper case). */
+.bf-body .table.cf-pro-plans > thead > tr > th { text-transform: none; letter-spacing: normal; }
+.cf-pro-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cf-pro-steps > li { display: flex; align-items: center; gap: 10px; color: var(--bf-muted); }
+.cf-pro-steps > li:is(.is-run, .is-done) { color: var(--bf-ink); }
+.cf-pro-steps > li.is-bad { color: var(--bf-bad); font-weight: 600; }
+.cf-pro-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 2px solid var(--bf-line); border-radius: 999px; }
+.cf-pro-mark > * { display: none; }
+.cf-pro-mark .icon { width: 14px; height: 14px; }
+.cf-pro-mark > .cf-pro-mark-run { width: 20px; height: 20px; border-width: 2px; color: var(--bf-teal); }
+.is-run > .cf-pro-mark { border-color: transparent; }
+.is-done > .cf-pro-mark { border-color: var(--bf-ok); background: var(--bf-ok-soft); color: var(--bf-ok); }
+.is-bad > .cf-pro-mark { border-color: var(--bf-bad); background: var(--bf-bad-soft); color: var(--bf-bad); }
+.is-done > .cf-pro-mark > .cf-pro-mark-ok, .is-bad > .cf-pro-mark > .cf-pro-mark-bad, .is-run > .cf-pro-mark > .cf-pro-mark-run { display: inline-block; }
+@media (max-width: 575.98px) {
+  .cf-pro-band { padding: 16px; }
+  .btn.cf-pro-open { width: 100%; justify-content: center; }
+}
+
+/* Reports: the reports of a group as rows that tint and move in on hover. */
+.cf-rep-list > .bf-row:first-child { border-top: 0; }
+.cf-rep-list > .bf-row { transition: background-color .2s, padding .25s var(--bf-ease); }
+.cf-rep-list > .bf-row:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--bf-teal) 9%, transparent), transparent 70%); padding-inline-start: 26px; }
+[dir="rtl"] .cf-rep-list > .bf-row:hover { background: linear-gradient(270deg, color-mix(in srgb, var(--bf-teal) 9%, transparent), transparent 70%); }
+
+/* One domain: the hero on a soft teal glow, long values wrap. */
+.cf-dom > .cf-inv-hero {
+  padding-top: 20px; border-start-start-radius: 13px; border-start-end-radius: 13px;
+  background: radial-gradient(460px 180px at 0% 0%, color-mix(in srgb, var(--bf-teal) 14%, transparent), transparent 70%);
+}
+[dir="rtl"] .cf-dom > .cf-inv-hero { background: radial-gradient(460px 180px at 100% 0%, color-mix(in srgb, var(--bf-teal) 14%, transparent), transparent 70%); }
+.cf-dom .cf-facts dd { overflow-wrap: anywhere; }
+.cf-dom .cf-inv-chips .badge { white-space: normal; text-align: start; }
+/* A DNS zone's records (Servicednshosting): the value keeps a readable width when a phone scrolls the table. */
+.cf-dns-value { min-width: 14rem; }
+
+/* Domain TLDs: prices in even figures, the allowed operations as chips. */
+.cf-tld-table td { font-variant-numeric: tabular-nums; }
+.cf-tld-ops { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.cf-tld-ops .bf-chip { font-weight: 600; }
+
+/* Settings pages: pill tabs, section headings with a navy-to-teal bar, a teal focus ring and switches,
+   a lightly tinted form footer. */
+.bf-body .nav-pills { gap: 4px; }
+.bf-body .nav-pills .nav-link { border-radius: 999px; padding-inline: 14px; font-weight: 600; color: var(--bf-muted); transition: background-color .25s, color .25s, box-shadow .25s; }
+.bf-body .nav-pills .nav-link:hover { background: color-mix(in srgb, var(--bf-teal) 10%, transparent); color: var(--bf-ink); }
+.bf-body .nav-pills .nav-link.active, .bf-body .nav-pills .show > .nav-link {
+  background: var(--bf-soft); color: var(--bf-soft-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bf-brand) 30%, transparent);
+}
+.bf-body .card-body > h4.card-title { display: flex; align-items: center; gap: 8px; }
+.bf-body .card-body > h4.card-title::before {
+  content: ""; flex: none; width: 4px; height: 1em; border-radius: 4px;
+  background: linear-gradient(180deg, var(--bf-brand), var(--bf-teal));
+}
+.bf-body .form-control:focus, .bf-body .form-select:focus {
+  border-color: color-mix(in srgb, var(--bf-teal) 60%, var(--bf-line));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--bf-teal) 14%, transparent);
+}
+.bf-body .form-check-input:checked { background-color: var(--bf-teal); border-color: var(--bf-teal); }
+.bf-body form .card-footer { background: linear-gradient(180deg, color-mix(in srgb, var(--bf-teal) 5%, transparent), transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-hub-card .bf-tile, .cf-hub-card .bf-flip, .cf-rep-list > .bf-row, .bf-body .nav-pills .nav-link, .cf-pro-open .bf-flip { transition: none; }
+  .cf-hub-card:hover .bf-tile { scale: none; }
+  .cf-hub-card:hover .bf-flip, [dir="rtl"] .cf-hub-card:hover .bf-flip, .cf-pro-open:hover .bf-flip, [dir="rtl"] .cf-pro-open:hover .bf-flip { translate: none; }
+  .cf-rep-list > .bf-row:hover { padding-inline-start: 20px; }
+}
+
+/* ---- CF-135 part 4: admin billing and orders ---- */
+/* One transaction, subscription, quote or gateway: the hero on a soft teal glow, long gateway ids wrap. */
+.cf-pay > :is(.cf-inv-hero, .cf-client-hero) {
+  padding-top: 20px;
+  background: radial-gradient(460px 180px at 0% 0%, color-mix(in srgb, var(--bf-teal) 14%, transparent), transparent 70%);
+}
+[dir="rtl"] .cf-pay > :is(.cf-inv-hero, .cf-client-hero) { background: radial-gradient(460px 180px at 100% 0%, color-mix(in srgb, var(--bf-teal) 14%, transparent), transparent 70%); }
+.card > .cf-pay:first-child > .cf-client-hero { border-start-start-radius: 13px; border-start-end-radius: 13px; }
+.cf-pay .cf-facts dd, .cf-pay .cf-client-name { overflow-wrap: anywhere; }
+
+/* Order notices (cancellation request, failed action, waiting for review): a banner tinted in its colour. */
+.bf-body .alert.cf-notice {
+  --cf-shade: var(--bf-warn);
+  border: 1px solid color-mix(in srgb, var(--cf-shade) 30%, var(--bf-line)); border-inline-start: 4px solid var(--cf-shade); border-radius: 14px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cf-shade) 12%, var(--bf-surface)), var(--bf-surface) 80%);
+  color: var(--bf-ink); box-shadow: var(--bf-shadow);
+  animation: cf-notice-in .4s var(--bf-ease) backwards;
+}
+[dir="rtl"] .bf-body .alert.cf-notice { background: linear-gradient(270deg, color-mix(in srgb, var(--cf-shade) 12%, var(--bf-surface)), var(--bf-surface) 80%); }
+.bf-body .alert-danger.cf-notice { --cf-shade: var(--bf-bad); }
+.bf-body .cf-notice .alert-title { color: var(--cf-shade); }
+@keyframes cf-notice-in { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: none; } }
+
+/* Add New Order (moved from the page): item boxes that light up while edited, the Order Summary with a
+   soft glow and the total due today as the figure. */
+.bf-body .cf-order-summary {
+  position: sticky; top: 1rem;
+  background-image: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--bf-teal) 12%, transparent), transparent 60%);
+}
+[dir="rtl"] .bf-body .cf-order-summary { background-image: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--bf-teal) 12%, transparent), transparent 60%); }
+.cf-order-summary > .card-footer { background: linear-gradient(135deg, color-mix(in srgb, var(--bf-teal) 9%, transparent), color-mix(in srgb, var(--bf-brand) 6%, transparent)); }
+.cf-order-summary > .card-footer .cf-order-amount { font-family: var(--bf-font-h); font-weight: 800; color: var(--bf-brand); }
+[data-bs-theme="dark"] .cf-order-summary > .card-footer .cf-order-amount { color: var(--bf-soft-ink); }
+.cf-order-item { border: 1px solid var(--bf-line); border-radius: 12px; background: var(--bf-surface-2); transition: border-color .25s, box-shadow .25s; }
+.cf-order-item:focus-within { border-color: color-mix(in srgb, var(--bf-teal) 50%, var(--bf-line)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bf-teal) 10%, transparent); }
+.cf-order-item + .cf-order-item { margin-top: 1rem; }
+.cf-order-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .75rem; padding: .625rem 0; border-bottom: 1px dashed var(--bf-line); }
+.cf-order-lines li > :first-child { overflow-wrap: anywhere; }
+.cf-order-lines small { grid-column: 1 / -1; }
+.cf-order-amount { font-variant-numeric: tabular-nums; text-align: end; }
+.cf-order-totals { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .375rem .75rem; }
+.cf-order-totals dd { margin: 0; }
+@media (max-width: 991.98px) { .bf-body .cf-order-summary { position: static; } }
+/* Add buttons (order items, option values) as a dashed teal outline. */
+.bf-body :is(#cf-add-product, #cf-add-domain, [data-cf-option-value-add]) {
+  width: 100%; border: 1px dashed color-mix(in srgb, var(--bf-teal) 45%, var(--bf-line)); background: transparent; color: var(--bf-teal);
+}
+.bf-body :is(#cf-add-product, #cf-add-domain, [data-cf-option-value-add]):hover { background: color-mix(in srgb, var(--bf-teal) 8%, transparent); color: var(--bf-teal); }
+
+/* Bulk price preview: the rows that get a new price tinted, the new price in teal. */
+.bf-body .table > tbody > tr.cf-row-change > * { --tblr-table-bg-state: color-mix(in srgb, var(--bf-teal) 6%, transparent); }
+.cf-row-change strong { color: var(--bf-teal); }
+
+/* Product fragments: prices in other currencies as a tinted fold with a turning chevron, the language bar
+   as pills, each option value as a tinted box with a teal edge. */
+.cf-fold { border: 1px solid var(--bf-line); border-radius: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--bf-teal) 6%, transparent), transparent 96px); }
+.cf-fold > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.cf-fold > summary::-webkit-details-marker { display: none; }
+.cf-fold > summary::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-inline-end: 2px solid var(--bf-teal); border-block-end: 2px solid var(--bf-teal);
+  rotate: -45deg; transition: rotate .25s var(--bf-ease);
+}
+.cf-fold[open] > summary::before { rotate: 45deg; }
+[dir="rtl"] .cf-fold > summary::before { rotate: 45deg; }
+[dir="rtl"] .cf-fold[open] > summary::before { rotate: -45deg; }
+.bf-body [data-cf-text-langs] :is(.btn, .form-select) { border-radius: 999px; }
+.bf-body .card[data-cf-option-value] { --tblr-card-bg: var(--bf-surface-2); border-inline-start: 3px solid color-mix(in srgb, var(--bf-teal) 55%, transparent); box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-body .alert.cf-notice { animation: none; }
+  .cf-order-item, .cf-fold > summary::before { transition: none; }
+
+}
+
+/* ---- CF-135 part 4: admin support, clients and staff sign-in ---- */
+/* Staff sign-in screens (login, two-factor code, email PIN, password reset and update): glows drifting in the
+   brand panel, the form on a frosted glass card over a soft glow, as the client area's sign-in. Only the card
+   and the glow box blur or isolate: the language menu and the toasts sit outside them. */
+.bf-auth-brand { isolation: isolate; }
+.bf-auth-brand::before, .bf-auth-brand::after {
+  content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+  filter: blur(60px); animation: cf-auth-drift 18s ease-in-out infinite alternate;
+}
+.bf-auth-brand::before { top: -120px; inset-inline-end: -100px; width: 420px; height: 320px; background: radial-gradient(circle, color-mix(in srgb, var(--bf-teal) 55%, transparent), transparent 70%); }
+.bf-auth-brand::after { bottom: -140px; inset-inline-start: -60px; width: 380px; height: 340px; background: radial-gradient(circle, color-mix(in srgb, var(--bf-brand) 60%, transparent), transparent 70%); animation-delay: -9s; }
+@keyframes cf-auth-drift { from { translate: 0 0; scale: 1; } to { translate: -40px 30px; scale: 1.08; } }
+.bf-auth-body { position: relative; isolation: isolate; }
+.bf-auth-body::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; width: min(520px, 100%); height: 60%; margin: auto;
+  border-radius: 50%; pointer-events: none; filter: blur(50px); opacity: .5;
+  background:
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--bf-teal) 55%, transparent), transparent 65%),
+    radial-gradient(circle at 70% 65%, color-mix(in srgb, var(--bf-brand) 50%, transparent), transparent 65%);
+}
+.bf-auth-card {
+  max-width: 452px; padding: 32px;
+  border: 1px solid color-mix(in srgb, var(--bf-line) 75%, transparent); border-radius: 20px;
+  background: var(--bf-glass); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 30px 60px -32px color-mix(in srgb, var(--bf-brand) 55%, transparent);
+  animation: bf-rise .55s var(--bf-ease) backwards;
+}
+.bf-auth-card .form-control:focus { border-color: color-mix(in srgb, var(--bf-teal) 60%, var(--bf-line)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bf-teal) 16%, transparent); }
+.bf-auth-card [data-cf-passkey] { min-height: 46px; border-radius: 10px; border-color: var(--bf-line); background: var(--bf-surface); color: var(--bf-ink); font-weight: 600; }
+@media (max-width: 575.98px) {
+  .bf-auth-card { padding: 24px 18px; border-radius: 16px; }
+}
+
+/* Ticket attachments in the chat bubbles and the reply form: glass chips with a teal edge that lifts on hover. */
+.bf-body .ticket-message .bf-files-box { border-top-color: color-mix(in srgb, currentColor 8%, transparent); }
+.bf-body :is(.ticket-message, [data-clientlix-staff-files]) .bf-file:not(.is-removed) {
+  border-color: color-mix(in srgb, var(--bf-teal) 24%, var(--bf-line)); border-radius: 10px; background: var(--bf-glass);
+  transition: border-color .25s, box-shadow .25s;
+}
+.bf-body :is(.ticket-message, [data-clientlix-staff-files]) .bf-file:not(.is-removed):hover {
+  border-color: color-mix(in srgb, var(--bf-teal) 50%, var(--bf-line));
+  box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--bf-brand) 55%, transparent);
+}
+
+/* Ticket secrets: each one a row on a warm tint, as something to handle with care. */
+.cf-secret {
+  margin-bottom: 8px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--bf-warn) 26%, var(--bf-line)); border-radius: 12px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bf-warn) 8%, transparent), transparent 70%);
+}
+[dir="rtl"] .cf-secret { background: linear-gradient(270deg, color-mix(in srgb, var(--bf-warn) 8%, transparent), transparent 70%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-auth-brand::before, .bf-auth-brand::after, .bf-auth-card { animation: none; }
+  .bf-body :is(.ticket-message, [data-clientlix-staff-files]) .bf-file:not(.is-removed) { transition: none; }
+
+}
+
+/* ---- CF-135 part 4: admin operations ---- */
+/* Clientlix panels (health, backups, sign-in) and the support dashboard: glass over the glow. No backdrop-filter:
+   the backups card holds the Back up now modal. */
+.bf-health > .bf-card { background: var(--bf-glass); animation: bf-rise .55s var(--bf-ease) backwards; }
+.bf-health > .bf-card:nth-child(2) { animation-delay: 60ms; }
+.bf-health > .bf-card:nth-child(n+3) { animation-delay: 120ms; }
+.bf-health > .bf-health-head { background: radial-gradient(420px 180px at 0% 0%, color-mix(in srgb, var(--bf-teal) 12%, transparent), transparent 70%), var(--bf-glass); }
+[dir="rtl"] .bf-health > .bf-health-head { background: radial-gradient(420px 180px at 100% 0%, color-mix(in srgb, var(--bf-teal) 12%, transparent), transparent 70%), var(--bf-glass); }
+button.bf-health-count { transition: translate .25s var(--bf-ease), box-shadow .25s; }
+button.bf-health-count:hover { translate: 0 -2px; box-shadow: 0 10px 22px -14px currentColor; }
+.bf-health .bf-row:has(> .bf-tone-bad) { background: color-mix(in srgb, var(--bf-bad) 5%, transparent); }
+.bf-health .bf-row:has(> .bf-tone-warn) { background: color-mix(in srgb, var(--bf-warn) 5%, transparent); }
+
+/* Backups: the summary (OK, failed, off, last run) above the destinations; a destination's row carries its state
+   on its leading edge, a failed one is tinted. */
+.cf-bk-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; padding: 16px 20px; border-bottom: 1px solid color-mix(in srgb, var(--bf-line) 70%, transparent); }
+.cf-bk-summary > .bf-health-count:not([class*="bf-tone-"]) { background: var(--bf-surface-2); color: var(--bf-muted); }
+.cf-bk-summary > .bf-health-count:not([class*="bf-tone-"]) .bf-health-number { color: var(--bf-ink); }
+.cf-bk-last { justify-content: center; }
+.cf-bk-last > .bf-strong { color: var(--bf-ink); font-size: 15px; }
+.cf-bk tr[class*="cf-bk-"] > td:first-child { border-inline-start: 3px solid transparent; }
+.cf-bk tr.cf-bk-ok > td:first-child { border-inline-start-color: var(--bf-ok); }
+.cf-bk tr.cf-bk-running > td:first-child { border-inline-start-color: var(--bf-teal); }
+.cf-bk tr.cf-bk-bad > td:first-child { border-inline-start-color: var(--bf-bad); }
+.cf-bk tr.cf-bk-bad > *, .bf-body tr.cf-row-bad > * { --tblr-table-bg-state: color-mix(in srgb, var(--bf-bad) 7%, transparent); }
+
+/* Sign-in security: the state of each protection as rows of the same height, the name and its chip on one line, so
+   the chips line up whatever the length of the name. */
+.cf-signin-sum .cf-facts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); border-top: 0; overflow: hidden; }
+/* The divider pokes 1px past its cell, so the outer column's one is clipped at the card edge. */
+.cf-signin-sum .cf-facts > div { grid-row: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin-inline-end: -1px; border-inline-end: 1px solid color-mix(in srgb, var(--bf-line) 60%, transparent); }
+.cf-signin-sum .cf-facts dt { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--bf-ink); }
+.cf-signin-sum .cf-facts dd { flex-shrink: 0; }
+.cf-signin-sum { background-image: radial-gradient(380px 160px at 100% 0%, color-mix(in srgb, var(--bf-teal) 10%, transparent), transparent 70%); }
+[dir="rtl"] .cf-signin-sum { background-image: radial-gradient(380px 160px at 0% 0%, color-mix(in srgb, var(--bf-teal) 10%, transparent), transparent 70%); }
+
+/* Migration: the systems to move from as pill choices. */
+#clientlix-migration .btn-group { gap: 6px; }
+#clientlix-migration .btn-group > .btn { margin: 0; border-radius: 999px !important; padding-inline: 16px; }
+#clientlix-migration .btn-check:checked + .btn { border-color: color-mix(in srgb, var(--bf-brand) 45%, transparent); background: var(--bf-soft); color: var(--bf-soft-ink); box-shadow: none; }
+
+/* Setup wizard: the step pane as glass over the wizard's glow. */
+.cf-setup .cf-setup-pane { background: var(--bf-glass); border-color: color-mix(in srgb, var(--bf-line) 85%, transparent); }
+
+/* Support dashboard (staff without statistics): the ticket counts as key figure cards with a small tile. */
+.cf-support-kpi { flex: 1 1 auto; width: 100%; }
+.cf-support-kpi .bf-tile { width: 32px; height: 32px; border-radius: 9px; }
+.cf-support-kpi .bf-tile .icon { width: 18px; height: 18px; }
+
+/* Activity: initials for clients, a violet shade for staff, an icon for visitors and the system. */
+.cf-avatar-staff { background: linear-gradient(135deg, color-mix(in srgb, var(--bf-violet) 22%, transparent), color-mix(in srgb, var(--bf-brand) 14%, transparent)); color: var(--bf-violet); }
+.cf-avatar-none { background: var(--bf-surface-2); color: var(--bf-muted); }
+.cf-avatar-none .icon { width: 16px; height: 16px; }
+
+/* Extensions and translations: icon tiles, rounded completion bars. */
+#tab-index td > .bf-tile { width: 36px; height: 36px; }
+.cf-lang-progress { min-width: 120px; height: 16px; border-radius: 999px; }
+.cf-lang-progress .progress-bar { border-radius: inherit; font-size: 11px; font-weight: 600; }
+
+/* One currency: the code first on a soft glow. */
+.cf-cur-hero {
+  padding-top: 20px; border-bottom: 1px solid color-mix(in srgb, var(--bf-line) 70%, transparent);
+  border-start-start-radius: 13px; border-start-end-radius: 13px;
+  background: radial-gradient(420px 170px at 0% 0%, color-mix(in srgb, var(--bf-teal) 14%, transparent), transparent 70%);
+}
+[dir="rtl"] .cf-cur-hero { background: radial-gradient(420px 170px at 100% 0%, color-mix(in srgb, var(--bf-teal) 14%, transparent), transparent 70%); }
+
+/* Mass mail: the recipient list scrolls inside its card. */
+.cf-mm-receivers { max-height: 28rem; }
+
+/* Empty lists (news, mass mail, announcements, custom pages): the icon in a soft gradient disc. */
+:is(#news-empty, #massmailer-empty, #announcement-empty, #custom-page-empty) .empty-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--bf-teal) 22%, transparent), color-mix(in srgb, var(--bf-brand) 16%, transparent));
+  color: var(--bf-teal);
+}
+
+/* System update: a new release's card glows in the brand colours. */
+.cf-update-versions .card.border-primary {
+  border-color: color-mix(in srgb, var(--bf-brand) 45%, transparent) !important;
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--bf-teal) 10%, transparent), color-mix(in srgb, var(--bf-brand) 8%, transparent));
+  box-shadow: 0 16px 34px -18px color-mix(in srgb, var(--bf-brand) 55%, transparent);
+}
+.cf-update-versions .avatar { border-radius: 12px; }
+/* The new release's side stripe follows the card's rounded corners. */
+.cf-update-versions .card { overflow: hidden; }
+.card-title > .bf-chip { vertical-align: middle; }
+
+/* Error page and update finalizing (sign-in frame): the glow behind, the error on a glass card. */
+.bf-auth-page:has(> .page-center) {
+  background:
+    radial-gradient(640px 440px at 92% -4%, var(--bf-glow-1), transparent 70%) fixed,
+    radial-gradient(560px 420px at 8% 104%, var(--bf-glow-2), transparent 70%) fixed,
+    var(--bf-bg);
+}
+.cf-error {
+  padding: 40px 24px; border: 1px solid color-mix(in srgb, var(--bf-line) 85%, transparent); border-radius: 18px;
+  background: var(--bf-glass); box-shadow: var(--bf-shadow); animation: bf-rise .55s var(--bf-ease) backwards;
+}
+.cf-error .empty-header {
+  background: linear-gradient(135deg, var(--bf-brand), var(--bf-teal)); -webkit-background-clip: text; background-clip: text;
+  color: transparent; font-family: var(--bf-font-h); font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-health > .bf-card, .cf-error { animation: none; }
+  button.bf-health-count { transition: none; }
+  button.bf-health-count:hover { translate: none; }
+}
+
+/* ---- CF-135 part 5: billing settings ---- */
+/* Invoice, currency and order settings, fraud check, licences: the page title, a glass pill bar for the tabs,
+   each section its own glass card under a ruled heading, choices as tiles that tint when picked, and a Save row
+   on glass that stays at the bottom of the screen while its form is in view (form: to beat the tinted form footer). */
+.cf-set { display: flex; flex-direction: column; gap: 16px; }
+.cf-set .tab-pane > * + * { margin-top: 16px; }
+.cf-set .card { margin: 0; }
+.cf-set-tabs {
+  align-self: flex-start; flex-wrap: wrap; padding: 4px; border: 1px solid color-mix(in srgb, var(--bf-line) 85%, transparent);
+  border-radius: 16px; background: var(--bf-glass); box-shadow: var(--bf-shadow);
+}
+.bf-body form .cf-set-save {
+  position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+  background: color-mix(in srgb, var(--bf-surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.bf-body form.cf-set > .cf-set-save {
+  bottom: 12px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--bf-line) 85%, transparent); border-radius: 14px;
+  box-shadow: 0 14px 32px -18px color-mix(in srgb, var(--bf-brand) 45%, transparent);
+}
+.bf-body .card > .cf-set-save:last-child, .bf-body .card > form:last-child > .cf-set-save:last-child { border-end-start-radius: 13px; border-end-end-radius: 13px; }
+.cf-choices { display: grid; gap: 8px; }
+.cf-choices > .form-check {
+  margin: 0; padding-block: 10px; padding-inline: 2.75rem 14px; border: 1px solid var(--bf-line); border-radius: 12px;
+  background: var(--bf-surface); transition: border-color .25s, background-color .25s, box-shadow .25s;
+}
+.cf-choices > .form-check:hover { border-color: color-mix(in srgb, var(--bf-teal) 40%, var(--bf-line)); }
+.cf-choices > .form-check:has(> .form-check-input:checked) {
+  border-color: color-mix(in srgb, var(--bf-teal) 55%, var(--bf-line)); background: color-mix(in srgb, var(--bf-teal) 8%, var(--bf-surface));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bf-teal) 10%, transparent);
+}
+.cf-choices .form-check-label { cursor: pointer; }
+.bf-body .alert-success.cf-notice { --cf-shade: var(--bf-ok); }
+.cf-set-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-choices > .form-check { transition: none; }
+}
+
+/* ---- CF-135 part 5: clients, support and hosting settings ---- */
+/* Save rows of the settings forms (Clients, Support, Network Status, escalation rules, form builder and the Clientlix
+   blocks) stay in view at the bottom of the screen on frosted glass while the form is longer than the screen. */
+.bf-body form .cf-set-save, .bf-body .cf-set .clientlix-settings-actions {
+  position: sticky; inset-block-end: 0; z-index: 2;
+  border-top: 1px solid color-mix(in srgb, var(--bf-line) 80%, transparent);
+  background: color-mix(in srgb, var(--bf-surface) 82%, transparent);
+  box-shadow: 0 -12px 28px -20px color-mix(in srgb, var(--bf-brand) 40%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
+}
+.card.cf-set > form > .clientlix-settings-actions:last-child { border-end-start-radius: 13px; border-end-end-radius: 13px; }
+
+/* Clientlix settings blocks (Google sign-in, ticket attachments, email import, hosting panels and plans): headings with
+   the navy-to-teal bar of the settings pages, a chip for the saved state, rows that tint on hover. */
+.cf-set .clientlix-settings-intro > h3, .cf-set .clientlix-setting > h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cf-set .clientlix-settings-intro > h3::before, .cf-set .clientlix-setting > h4::before {
+  content: ""; flex: none; width: 4px; height: 1em; border-radius: 4px;
+  background: linear-gradient(180deg, var(--bf-brand), var(--bf-teal));
+}
+.cf-set .clientlix-setting { transition: background-color .25s; }
+.cf-set .clientlix-setting-row:hover { background-color: color-mix(in srgb, var(--bf-teal) 4%, transparent); }
+
+/* Hosting panels: each panel's tile, name and state on one line, its option on a tinted box. */
+.cf-set-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.cf-set .clientlix-panel-option {
+  border-color: color-mix(in srgb, var(--bf-teal) 25%, var(--bf-line)); border-radius: 12px;
+  background: color-mix(in srgb, var(--bf-teal) 5%, transparent); transition: opacity .25s;
+}
+
+/* Lists inside settings (escalation rules, panel plans): a tinted, rounded frame. */
+.cf-set-list { border: 1px solid color-mix(in srgb, var(--bf-line) 85%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--bf-teal) 3%, transparent); }
+.cf-set-list > .table { margin-bottom: 0; }
+
+/* Form builder: the field types as dashed pill add buttons. */
+.bf-body .widget #fields > .btn { border-style: dashed; border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-set .clientlix-setting, .cf-set .clientlix-panel-option { transition: none; }
+}
+
+/* ---- CF-135 part 5: system settings ---- */
+/* Settings pages (System, Security, Email, Anti-spam, Activity, Cron, SEO, Themes): each section of a form is a soft
+   glass panel inside the page card with a teal glow in its corner, rising in when its tab opens; every section
+   heading carries the navy-to-teal mark. No backdrop-filter or kept transform: tabs hold the backups modal. */
+.cf-sys-sec {
+  margin: 16px; border: 1px solid color-mix(in srgb, var(--bf-line) 80%, transparent); border-radius: 14px;
+  background: radial-gradient(360px 140px at 0% 0%, color-mix(in srgb, var(--bf-teal) 7%, transparent), transparent 70%), color-mix(in srgb, var(--bf-surface) 60%, transparent);
+  animation: bf-rise .5s var(--bf-ease) backwards;
+}
+[dir="rtl"] .cf-sys-sec { background: radial-gradient(360px 140px at 100% 0%, color-mix(in srgb, var(--bf-teal) 7%, transparent), transparent 70%), color-mix(in srgb, var(--bf-surface) 60%, transparent); }
+.cf-sys-sec + .cf-sys-sec { margin-top: 0; animation-delay: 60ms; }
+.cf-sys-sec + .cf-sys-sec + .cf-sys-sec { animation-delay: 120ms; }
+.cf-sys-sec:has(> .table-responsive) { overflow: hidden; }
+@media (max-width: 575.98px) { .cf-sys-sec { margin-inline: 8px; } }
+/* Chips wrap on phones instead of pushing the page sideways. */
+.cf-sys .bf-chip { white-space: normal; }
+.cf-sys h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cf-sys h4::before { content: ""; flex: none; width: 4px; height: 1em; border-radius: 4px; background: linear-gradient(180deg, var(--bf-brand), var(--bf-teal)); }
+/* Facts (About, cron state, IndexNow) as label-and-value cells inside a panel. */
+.cf-sys-facts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 24px; border-top: 0; }
+.cf-sys-facts > div { padding: 8px 0; border-bottom: 0; }
+/* Choices (cache backend, email transport) as pills, the chosen one tinted. */
+:is(#cache-driver, #mailer) > .form-check {
+  margin: 0; padding-block: 8px; padding-inline: 2.75rem 16px;
+  border: 1px solid var(--bf-line); border-radius: 999px; background: var(--bf-surface);
+  transition: border-color .25s, background-color .25s;
+}
+:is(#cache-driver, #mailer) > .form-check:hover { border-color: color-mix(in srgb, var(--bf-teal) 45%, var(--bf-line)); }
+:is(#cache-driver, #mailer) > .form-check:has(> :checked) { border-color: color-mix(in srgb, var(--bf-brand) 40%, transparent); background: var(--bf-soft); color: var(--bf-soft-ink); }
+/* Enabled modules (About) in columns, one on phones. */
+.cf-sys-modules { column-count: 3; column-gap: 2rem; }
+.cf-sys-modules > * { break-inside: avoid; }
+@media (max-width: 991.98px) { .cf-sys-modules { column-count: 2; } }
+@media (max-width: 575.98px) { .cf-sys-modules { column-count: 1; } }
+/* Themes: the current theme's row tinted teal. */
+.bf-body .table > tbody > tr.cf-sys-current > * { --tblr-table-bg-state: color-mix(in srgb, var(--bf-teal) 8%, transparent); }
+/* Redirects: the empty list's icon in the soft disc; a switched-off redirect's path and target muted. */
+#redirect-empty .empty-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--bf-teal) 22%, transparent), color-mix(in srgb, var(--bf-brand) 16%, transparent));
+  color: var(--bf-teal);
+}
+#redirect-rows > tr:has([data-action="toggle"]:not(:checked)) > td:nth-child(-n+3) { opacity: .55; }
+
+/* Clientlix sections on the settings pages (store, receipts, accounting, cards, ticket files, email import, Google
+   sign-in, hosting panels and plans; moved here from mod_clientlix_settings_style): each setting a row, what it is
+   at the start and its control at the end (one column on phones), the heading with the section mark, the actions in
+   a teal-tinted row. */
+.clientlix-settings-intro { padding: 1.25rem 1.5rem 0; }
+.clientlix-settings-intro h3 { display: flex; align-items: center; gap: 8px; margin-bottom: .25rem; }
+.clientlix-settings-intro h3::before { content: ""; flex: none; width: 4px; height: 1em; border-radius: 4px; background: linear-gradient(180deg, var(--bf-brand), var(--bf-teal)); }
+.clientlix-settings-intro p { color: var(--bf-muted); margin-bottom: 0; max-width: 60rem; }
+.clientlix-setting { padding: 1.25rem 1.5rem; border-bottom: 1px solid color-mix(in srgb, var(--bf-line) 70%, transparent); transition: opacity .25s; }
+.clientlix-setting:last-child { border-bottom: 0; }
+.clientlix-setting-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .75rem 2rem; align-items: start; }
+@media (max-width: 767.98px) { .clientlix-setting-row { grid-template-columns: minmax(0, 1fr); } }
+.clientlix-setting.is-muted { opacity: .5; }
+.clientlix-setting .form-label { margin-bottom: .25rem; font-weight: 600; }
+.clientlix-setting-hint { color: var(--bf-muted); font-size: .8125rem; }
+.clientlix-settings-actions {
+  display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; padding: 1rem 1.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--bf-line) 70%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bf-teal) 6%, transparent), color-mix(in srgb, var(--bf-teal) 2%, transparent));
+}
+.clientlix-settings-group + .clientlix-settings-group { border-top: 1px solid var(--bf-line); }
+.clientlix-store-preview {
+  padding: 1rem; border: 1px dashed color-mix(in srgb, var(--bf-teal) 40%, var(--bf-line)); border-radius: 12px;
+  background: radial-gradient(280px 120px at 0% 0%, color-mix(in srgb, var(--bf-teal) 8%, transparent), transparent 70%);
+}
+[dir="rtl"] .clientlix-store-preview { background: radial-gradient(280px 120px at 100% 0%, color-mix(in srgb, var(--bf-teal) 8%, transparent), transparent 70%); }
+.clientlix-panel-option { margin-top: 1rem; padding: 1rem; border: 1px solid var(--bf-line); border-radius: 12px; background: color-mix(in srgb, var(--bf-surface) 60%, transparent); transition: opacity .25s; }
+.clientlix-panel-option.is-off { opacity: .55; }
+.clientlix-panel-option ul { margin: .5rem 0 0; padding-inline-start: 1.25rem; }
+.clientlix-settings .form-selectgroup-label { text-align: start; }
+.clientlix-push { margin-inline-end: auto; }
+.clientlix-off { margin-inline-end: .25rem; }
+.clientlix-settings .btn { gap: .375rem; }
+.clientlix-settings .btn .icon { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-sys-sec { animation: none; }
+  :is(#cache-driver, #mailer) > .form-check, .clientlix-setting, .clientlix-panel-option { transition: none; }
+}
+
+/* ---- CF-135 part 5: shared ---- */
+/* The sticky Save rows keep room at the end for the back-to-top button (.bf-top, fixed at the bottom end corner). */
+.bf-body form .cf-set-save, .bf-body form.cf-set > .cf-set-save, .bf-body .cf-set .clientlix-settings-actions { padding-inline-end: calc(1.5rem + 3rem + 16px); }
+
+/* ---- The admin client page (mod_client_manage, mod_client_summary_cards) ---- */
+/* Header: initials, name and chips, then the buttons at the end; they wrap under the name on a phone. */
+.cf-client-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; padding: 20px; }
+.cf-client-head .cf-inv-who { flex: 1 1 260px; }
+.cf-client-acts { margin-inline-start: auto; }
+/* Overview: the key figures, each with its tile. */
+.cf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.cf-kpi { flex-direction: row; align-items: flex-start; gap: 10px; margin: 0; padding: 14px; container-type: inline-size; }
+.cf-kpi > div { min-width: 0; }
+.cf-kpi .bf-tile { flex: none; width: 36px; height: 36px; }
+/* A key figure with its action (Credit Balance tab): the button moves under the figure when the card is narrow. */
+.cf-kpi-action { flex-wrap: wrap; }
+.cf-kpi-action > div { flex: 1 1 200px; }
+/* Key figures that filter a list (client Tickets tab): one click filters, a second clears it. */
+.cf-kpi-filter { color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.cf-kpi-filter:hover { color: inherit; border-color: color-mix(in srgb, var(--bf-brand) 40%, var(--bf-line)); }
+.cf-kpi-filter.active { border-color: var(--bf-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bf-brand) 18%, transparent); }
+/* Four key figures in one even row (two on smaller screens), never three and one. */
+.cf-kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 992px) { .cf-kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .cf-kpis-4 .bf-tile { display: none; } }
+.cf-kpi-sub { color: var(--bf-muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A figure stays on one line: in a key figure card it shrinks with the card (cqi), elsewhere it keeps 22px. */
+.cf-kpi-value { font-family: var(--bf-font-h); font-size: clamp(15px, 7.2cqi, 22px); font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Bars: the paid share and the trust score parts (a <progress>, so no inline width). */
+.cf-bar { display: block; width: 100%; height: 6px; margin: 6px 0 4px; border: 0; border-radius: 99px; background: var(--bf-surface-2); appearance: none; overflow: hidden; }
+.cf-bar::-webkit-progress-bar { background: var(--bf-surface-2); }
+.cf-bar::-webkit-progress-value { background: var(--bf-teal); border-radius: 99px; }
+.cf-bar::-moz-progress-bar { background: var(--bf-teal); border-radius: 99px; }
+.cf-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--bf-line); container-type: inline-size; }
+.cf-tiles > div { padding: 10px 6px; text-align: center; }
+.cf-tiles .cf-label { margin-bottom: 2px; letter-spacing: .03em; white-space: nowrap; }
+.cf-tile-value { font-weight: 600; font-size: clamp(12px, 4.2cqi, 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-tiles > div + div { border-inline-start: 1px solid var(--bf-line); }
+/* Trust score: the ring (an SVG circle drawn to the score) and its parts. */
+.cf-ring { position: relative; width: 120px; height: 120px; margin: 0 auto 16px; }
+.cf-ring svg { width: 100%; height: 100%; rotate: -90deg; }
+.cf-ring circle { fill: none; stroke-width: 3.2; }
+.cf-ring-track { stroke: var(--bf-surface-2); }
+.cf-ring-value { stroke: var(--bf-teal); stroke-linecap: round; }
+.cf-ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cf-ring b { font-family: var(--bf-font-h); font-size: 28px; line-height: 1; }
+.cf-ring span { color: var(--bf-muted); font-size: 12px; }
+.cf-score + .cf-score { margin-top: 10px; }
+/* Profile: the side menu next to its section; above it on a phone. */
+.cf-profile { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 767.98px) {
+  .cf-profile { grid-template-columns: minmax(0, 1fr); }
+}
+/* Overview: three stacks of cards, each card only as tall as its content (no shared rows, no holes); two balanced
+   columns on a tablet, one on a phone. Recent services and invoices sit side by side under the stacks. */
+.cf-ov { margin-top: 16px; }
+:is(.cf-ov, .cf-ov-tables) > * > .card, .cf-ov-tables > .card { margin: 0 0 16px; break-inside: avoid; }
+@media (min-width: 1200px) {
+  .cf-ov { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .9fr); column-gap: 16px; align-items: start; }
+  .cf-ov-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-items: start; }
+  .cf-ov-wide { grid-column: 1 / -1; }
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .cf-ov { columns: 2; column-gap: 16px; }
+  .cf-ov-col { display: contents; }
+}
+:is(.cf-ov, .cf-ov-tables) .card-header { flex-wrap: wrap; gap: 4px 12px; min-height: 0; padding: 10px 16px; }
+:is(.cf-ov, .cf-ov-tables) .card-actions { margin-inline-start: auto; }
+:is(.cf-ov, .cf-ov-tables) .card-title { font-size: 15px; }
+:is(.cf-ov, .cf-ov-tables) .card-body { padding: 14px 16px; }
+:is(.cf-ov, .cf-ov-tables) .card-footer { padding: 10px 16px; }
+.cf-ov .cf-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cf-ov .cf-facts > div { padding: 10px 16px; }
+.cf-ov .cf-inv-notes { padding: 10px 16px; }
+.cf-ov .cf-ring { width: 104px; height: 104px; margin-bottom: 12px; }
+/* Label and figure rows (services by type, tickets, emails): the label shortens, the figure never wraps. */
+.cf-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 16px; }
+.cf-row > :first-child { min-width: 0; }
+.cf-row > :last-child:not(:first-child) { flex-shrink: 0; }
+* + .cf-row { border-top: 1px solid var(--bf-line); }
+.card-header + .cf-row { border-top: 0; }
+/* Action rows: an icon tile, a bold title and one short line. */
+.cf-acts { display: grid; gap: 8px; }
+.cf-act { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid var(--bf-line); border-radius: 12px; color: var(--bf-ink); }
+.cf-act:hover { border-color: color-mix(in srgb, var(--bf-brand) 35%, transparent); color: var(--bf-ink); text-decoration: none; }
+.cf-act > span:last-child { min-width: 0; }
+.cf-act b { display: block; font-weight: 600; }
+.cf-act small { display: block; color: var(--bf-muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-act-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--bf-surface-2); color: var(--bf-muted); }
+.cf-act-warn .cf-act-icon { background: var(--bf-warn-soft); color: var(--bf-warn); }
+.cf-act-bad .cf-act-icon { background: var(--bf-bad-soft); color: var(--bf-bad); }
+.cf-act-bad b { color: var(--bf-bad); }
+/* Long titles in the recent lists end in an ellipsis on a desktop; below it the table scrolls. */
+@media (min-width: 992px) { .cf-trunc { width: 100%; max-width: 0; } }
+@media (max-width: 991.98px) { .cf-trunc a { max-width: 14rem; } }
+@media (max-width: 575.98px) { .cf-ov .cf-facts { grid-template-columns: minmax(0, 1fr); } }
+/* Support Clientlix: one button on System > Update, a brand-gradient pill with a beating heart and a shine on hover. */
+.cf-sponsor-btn {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .5rem;
+  padding: .5rem 1.1rem; border-radius: 999px; font-weight: 600; line-height: 1.2; color: #fff;
+  background: linear-gradient(120deg, var(--bf-teal), var(--bf-brand) 55%, var(--bf-violet));
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--bf-brand) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.cf-sponsor-btn::after {
+  content: ""; position: absolute; inset: 0; translate: -120% 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%);
+  transition: translate .6s ease;
+}
+.cf-sponsor-btn:hover, .cf-sponsor-btn:focus-visible {
+  color: #fff; text-decoration: none; transform: translateY(-1px);
+  box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--bf-violet) 65%, transparent), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.cf-sponsor-btn:hover::after, .cf-sponsor-btn:focus-visible::after { translate: 120% 0; }
+.cf-sponsor-heart { width: 1.1rem; height: 1.1rem; fill: #ff5c7a; filter: drop-shadow(0 0 4px rgba(255, 92, 122, .7)); animation: cf-heartbeat 2.4s ease-in-out infinite; }
+@keyframes cf-heartbeat { 0%, 60%, 100% { scale: 1; } 10%, 30% { scale: 1.22; } 20% { scale: 1.05; } }
+@media (prefers-reduced-motion: reduce) {
+  .cf-sponsor-heart { animation: none; }
+  .cf-sponsor-btn, .cf-sponsor-btn::after { transition: none; }
+}
+/* The welcome screen after an update: covers the whole admin, styled as the finalize page. */
+.cf-update-welcome {
+  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; overflow-y: auto;
+  background:
+    radial-gradient(640px 440px at 92% -4%, var(--bf-glow-1), transparent 70%),
+    radial-gradient(560px 420px at 22% 104%, var(--bf-glow-2), transparent 70%),
+    var(--bf-bg);
+  animation: cf-hero-in .4s ease both;
+}
+.cf-update-welcome[hidden] { display: none; }
+.cf-update-welcome-icon {
+  display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: 1rem; border-radius: 999px;
+  background: var(--bf-ok-soft); color: var(--bf-ok); box-shadow: 0 0 0 8px color-mix(in srgb, var(--bf-ok) 10%, transparent);
+}
+.cf-update-welcome-icon .icon { width: 32px; height: 32px; stroke-width: 2.5; }
+@media (prefers-reduced-motion: reduce) { .cf-update-welcome { animation: none; } }
+/* Menus built from optional groups (the order page's More): no divider twice in a row or at the end. */
+.dropdown-divider + .dropdown-divider, .dropdown-menu > .dropdown-divider:last-child { display: none; }

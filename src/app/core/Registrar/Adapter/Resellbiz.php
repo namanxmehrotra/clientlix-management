@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+class Registrar_Adapter_Resellbiz extends Registrar_Adapter_Resellerclub
+{
+    public function __construct($options)
+    {
+        if (isset($options['userid']) && !empty($options['userid'])) {
+            $this->config['userid'] = $options['userid'];
+            unset($options['userid']);
+        } else {
+            throw new Registrar_Exception(':domain_registrar is not fully configured. Please configure the :missing', [':domain_registrar' => 'Resell.biz', ':missing' => 'Reseller ID'], 3001);
+        }
+
+        if (isset($options['api-key']) && !empty($options['api-key'])) {
+            $this->config['api-key'] = $options['api-key'];
+            unset($options['api-key']);
+        } else {
+            throw new Registrar_Exception(':domain_registrar is not fully configured. Please configure the :missing', [':domain_registrar' => 'Resell.biz', ':missing' => 'API Key'], 3001);
+        }
+    }
+
+    #[Override]
+    public static function getConfig(): array
+    {
+        return [
+            'label' => __trans('Manages domains on Resell.biz via API. Resell.biz requires your server IP in order to work. Login to the Resell.biz control panel (the url will be in the email you received when you signed up with them) and then go to Settings > API and enter the IP address of the server where Clientlix is installed to authorize it for API access.'),
+            'form' => [
+                'userid' => ['text', [
+                    'label' => __trans('Reseller ID. You can get this at Resell.biz control panel Settings > Personal information > Primary profile > Reseller ID'),
+                    'description' => __trans('Resell.biz Reseller ID'),
+                ],
+                ],
+                'api-key' => ['password', [
+                    'label' => __trans('Resell.biz API Key'),
+                    'description' => __trans('You can get this at Resell.biz control panel, go to Settings -> API'),
+                    'required' => false,
+                    'secret' => true,
+                ],
+                ],
+            ],
+        ];
+    }
+}

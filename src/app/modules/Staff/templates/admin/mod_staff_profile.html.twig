@@ -1,0 +1,352 @@
+{% extends 'layout_default.html.twig' %}
+
+{% block meta_title %}{{ 'Profile'|trans }}{% endblock %}
+
+{% block content %}
+{# Clientlix core patch: the staff member's own Sign-ins tab (Clientlix/SignInHistory.php), while the sign-in history is on. #}
+{% set signins = admin.profile_signins %}
+{% set twofactor = admin.profile_twofactor_get %}
+{# Clientlix core patch: your own account reads first: initials, name, email and sign-in chips, then the facts (CF-135 redesign). #}
+<div class="card cf-hero-card mb-3">
+    <div class="cf-inv">
+        <div class="cf-inv-client cf-client-hero">
+            <span class="cf-avatar cf-avatar-lg" aria-hidden="true">{{ profile.name|default('')|split(' ')|slice(0, 2)|map(w => w|first)|join|upper }}</span>
+            <div class="cf-inv-who">
+                <span class="cf-client-name">{{ profile.name }}</span>
+                <span class="text-secondary text-break">{{ profile.email }}</span>
+                <div class="cf-inv-chips mt-1">
+                    <span class="badge {{ twofactor.enabled ? 'bg-green-lt' : 'bg-yellow-lt' }}">{{ 'Two-factor sign-in'|trans }} · {{ twofactor.enabled ? 'On'|trans : 'Off'|trans }}</span>
+                </div>
+            </div>
+        </div>
+        <dl class="cf-facts">
+            <div><dt>{{ 'Staff ID'|trans }}</dt><dd><bdi>{{ profile.id }}</bdi></dd></div>
+            <div><dt>{{ 'Registered on'|trans }}</dt><dd>{{ profile.created_at ? profile.created_at|format_date : '-' }}</dd></div>
+            <div><dt>{{ 'Timezone'|trans }}</dt><dd>{{ profile.timezone|default('-') }}</dd></div>
+        </dl>
+    </div>
+</div>
+{% embed 'partial_admin_detail_tabs.html.twig' with {
+    title: profile.name
+} %}
+    {% block detail_tabs %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" href="#tab-profile" data-bs-toggle="tab" role="tab">{{ 'Profile'|trans }}</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-password" data-bs-toggle="tab" role="tab">{{ 'Change Password'|trans }}</a>
+                    </li>
+                    {# Clientlix core patch: the staff member's own authenticator sign-in (Client/TwoFactor.php). #}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-twofactor" data-bs-toggle="tab" role="tab">{{ 'Two-factor sign-in'|trans }}</a>
+                    </li>
+                    {% if signins is not null %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-signins" data-bs-toggle="tab" role="tab">{{ 'Sign-ins'|trans }}</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-api" data-bs-toggle="tab" role="tab">API</a>
+                    </li>
+    {% endblock %}
+
+    {% block detail_tab_content %}
+        <div class="tab-pane fade show active" id="tab-profile" role="tabpanel">
+            <div class="p-3">
+                <form method="post" action="{{ 'profile/update'|api_url }}" {{ fb_api_form({message: 'Profile Updated'|trans}) }}>
+                    {% embed 'partial_admin_form_card.html.twig' with {
+                        title: 'Profile Details'|trans,
+                        subtitle: 'Update the name, email address, and signature shown for your staff account.'|trans
+                    } %}
+                        {% block form_content %}
+                            <div class="row g-3">
+                                <div class="col-lg-4">
+                                    <label class="form-label">{{ 'Name'|trans }}</label>
+                                    <input class="form-control" type="text" name="name" value="{{ profile.name }}" required>
+                                </div>
+                                <div class="col-lg-4">
+                                    <label class="form-label">{{ 'Email'|trans }}</label>
+                                    <input class="form-control" type="text" name="email" value="{{ profile.email }}" required>
+                                </div>
+                                {# Clientlix core patch: changing the email needs the current password (Profile Api update). #}
+                                <div class="col-lg-4">
+                                    <label class="form-label" for="current_password_email">{{ 'Current password (to change the email)'|trans }}</label>
+                                    <input class="form-control" type="password" id="current_password_email" name="current_password" autocomplete="current-password">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">{{ 'Signature'|trans }}</label>
+                                    <textarea class="form-control" name="signature" rows="3">{{ profile.signature }}</textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="timezone">{{ 'Timezone'|trans }}</label>
+                                    <select class="form-select" name="timezone" id="timezone" data-timezone-select>
+                                        <option value="">{{ '-- Use system default --'|trans }}</option>
+                                        {% for region, identifiers in guest.system_timezones %}
+                                            <optgroup label="{{ region }}">
+                                                {% for identifier in identifiers %}
+                                                    <option value="{{ identifier }}" {% if identifier == profile.timezone %}selected="selected"{% endif %}>{{ identifier }}</option>
+                                                {% endfor %}
+                                            </optgroup>
+                                        {% endfor %}
+                                    </select>
+                                    <small class="form-hint text-muted">{{ 'Used to display dates and times in your local time across tickets, invoices, and the admin dashboard.'|trans }}</small>
+                                </div>
+                            </div>
+                        {% endblock %}
+
+                        {% block form_actions %}
+                            <button class="btn btn-primary" type="submit">{{ 'Update profile'|trans }}</button>
+                        {% endblock %}
+                    {% endembed %}
+                </form>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-password" role="tabpanel">
+            <div class="p-3">
+                <form method="post" action="{{ 'profile/change_password'|api_url }}" {{ fb_api_form({message: 'Password Changed'|trans}) }}>
+                    {% embed 'partial_admin_form_card.html.twig' with {
+                        title: 'Change Password'|trans,
+                        subtitle: 'Enter your current password and choose a new one for this staff account.'|trans
+                    } %}
+                        {% block form_content %}
+                            <div class="row g-3">
+                                <div class="col-lg-4">
+                                    <label for="current_password" class="form-label">{{ 'Current Password'|trans }}</label>
+                                    <input class="form-control" type="password" name="current_password" id="current_password" required>
+                                </div>
+                                <div class="col-lg-4">
+                                    <label for="new_password" class="form-label">{{ 'New Password'|trans }}</label>
+                                    <input class="form-control" type="password" name="new_password" id="new_password" required>
+                                </div>
+                                <div class="col-lg-4">
+                                    <label for="confirm_password" class="form-label">{{ 'Confirm Password'|trans }}</label>
+                                    <input class="form-control" type="password" name="confirm_password" id="confirm_password" required>
+                                </div>
+                            </div>
+                        {% endblock %}
+
+                        {% block form_actions %}
+                            <button class="btn btn-primary" type="submit">{{ 'Change Password'|trans }}</button>
+                        {% endblock %}
+                    {% endembed %}
+                </form>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-twofactor" role="tabpanel">
+            <div class="p-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ 'Two-factor sign-in'|trans }}</h3>
+                        <p class="text-secondary">{{ 'After your password, enter a code from an authenticator app such as Google Authenticator, Microsoft Authenticator or 1Password. The email PIN is always offered instead when you sign in.'|trans }}</p>
+                        {% if twofactor.enabled %}
+                            <p>
+                                <span class="badge bg-success-lt">{{ 'On'|trans }}</span>
+                                {{ 'Since %date%.'|trans({ '%date%': twofactor.enabled_at|format_datetime }) }}
+                                {% if not twofactor.backup %}<span class="text-warning">{{ 'Your backup code was used: make a new one.'|trans }}</span>{% endif %}
+                            </p>
+                            <div class="row g-4" data-cf-2fa-forms>
+                                <form class="col-lg-6" method="post" action="{{ 'profile/twofactor_backup'|api_url }}" {{ fb_api_form({ callback: 'cfTwoFactorBackup' }) }}>
+                                    <h4>{{ 'New backup code'|trans }}</h4>
+                                    <label class="form-label" for="cf-2fa-backup-password">{{ 'Password'|trans }}</label>
+                                    <input class="form-control mb-3" type="password" name="password" id="cf-2fa-backup-password" autocomplete="current-password" required>
+                                    <button class="btn" type="submit">{{ 'Make a new backup code'|trans }}</button>
+                                </form>
+                                <form class="col-lg-6" method="post" action="{{ 'profile/twofactor_disable'|api_url }}" {{ fb_api_form({ message: 'Two-factor sign-in is off.'|trans, reload: true }) }}>
+                                    <h4>{{ 'Switch off'|trans }}</h4>
+                                    <label class="form-label" for="cf-2fa-off-password">{{ 'Password'|trans }}</label>
+                                    <input class="form-control mb-2" type="password" name="password" id="cf-2fa-off-password" autocomplete="current-password" required>
+                                    <label class="form-label" for="cf-2fa-off-code">{{ 'Code from the app or the backup code'|trans }}</label>
+                                    <input class="form-control mb-3" type="text" name="code" id="cf-2fa-off-code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" required>
+                                    <button class="btn btn-outline-danger" type="submit">{{ 'Switch off two-factor sign-in'|trans }}</button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <div data-cf-2fa-start>
+                                <a class="btn btn-primary" href="{{ 'profile/twofactor_setup'|api_url }}" {{ fb_api_link({ callback: 'cfTwoFactorSetup' }) }}>{{ 'Set up two-factor sign-in'|trans }}</a>
+                            </div>
+                            <div class="row g-4" data-cf-2fa-forms data-cf-2fa-setup hidden>
+                                <div class="col-lg-5">
+                                    <p>{{ 'Scan this QR code with your authenticator app, or type in the key.'|trans }}</p>
+                                    <div class="cf-2fa-qr border rounded p-2 bg-white mb-2" data-cf-2fa-qr></div>
+                                    <code class="d-inline-block" dir="ltr" data-cf-2fa-secret></code>
+                                </div>
+                                <form class="col-lg-7" method="post" action="{{ 'profile/twofactor_enable'|api_url }}" {{ fb_api_form({ callback: 'cfTwoFactorBackup' }) }}>
+                                    <label class="form-label" for="cf-2fa-code">{{ 'Code from the app'|trans }}</label>
+                                    <input class="form-control mb-2" type="text" name="code" id="cf-2fa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr" required>
+                                    <label class="form-label" for="cf-2fa-password">{{ 'Password'|trans }}</label>
+                                    <input class="form-control mb-3" type="password" name="password" id="cf-2fa-password" autocomplete="current-password" required>
+                                    <button class="btn btn-primary" type="submit">{{ 'Switch on two-factor sign-in'|trans }}</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                        <div class="alert alert-warning mt-3 mb-0" role="alert" data-cf-2fa-backup hidden>
+                            <h4 class="alert-title">{{ 'Your backup code'|trans }}</h4>
+                            <p><code class="fs-3" dir="ltr" data-cf-2fa-backup-code></code></p>
+                            <p>{{ 'Keep it somewhere safe: it signs you in once if you lose your phone. It is shown only now.'|trans }}</p>
+                            <a class="btn" href="{{ 'staff/profile'|url }}#tab-twofactor">{{ 'Done'|trans }}</a>
+                        </div>
+                    </div>
+                </div>
+                {# Clientlix core patch: the staff member's own passkeys (Client/Passkeys.php; clientlix-passkeys.js adds one). #}
+                {% set passkeys = admin.profile_passkey_list %}
+                {% if passkeys.on or passkeys.passkeys %}
+                <div class="card mt-3" data-cf-passkey="list" data-role="admin" data-options="profile/passkey_options" data-add="profile/passkey_add"
+                     data-saved="{{ 'Passkey saved. Next time, sign in with it.'|trans }}" data-already="{{ 'This device already has a passkey for your sign-in.'|trans }}">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ 'Passkeys'|trans }}</h3>
+                        <p class="text-secondary">{{ 'A passkey signs you in with the fingerprint, face or PIN of your phone or computer, instead of your password and the second step. The allowed IP addresses and countries still apply.'|trans }}</p>
+                        {% for passkey in passkeys.passkeys %}
+                            <div class="border rounded p-3 mb-3">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <div>
+                                        <div class="fw-medium">{{ passkey.name }}</div>
+                                        <div class="text-secondary small">{{ 'Added %date%'|trans({'%date%': passkey.created_at|format_datetime}) }} &middot; {{ passkey.last_used_at ? 'Last used %date%'|trans({'%date%': passkey.last_used_at|format_datetime}) : 'Not used yet'|trans }}</div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm" data-bs-toggle="collapse" data-bs-target="#cf-passkey-{{ passkey.id }}" aria-expanded="false" aria-controls="cf-passkey-{{ passkey.id }}">{{ 'Rename or remove'|trans }}</button>
+                                </div>
+                                <div class="collapse" id="cf-passkey-{{ passkey.id }}">
+                                    <div class="row g-3 pt-3">
+                                        <form class="col-lg-6" method="post" action="{{ 'profile/passkey_rename'|api_url }}" {{ fb_api_form({ message: 'Passkey renamed.'|trans, reload: true }) }}>
+                                            <input type="hidden" name="id" value="{{ passkey.id }}">
+                                            <label class="form-label" for="cf-passkey-name-{{ passkey.id }}">{{ 'Name'|trans }}</label>
+                                            <input class="form-control mb-2" type="text" name="name" id="cf-passkey-name-{{ passkey.id }}" value="{{ passkey.name }}" maxlength="100" required>
+                                            <button class="btn" type="submit">{{ 'Rename'|trans }}</button>
+                                        </form>
+                                        <form class="col-lg-6" method="post" action="{{ 'profile/passkey_remove'|api_url }}" {{ fb_api_form({ message: 'Passkey removed.'|trans, reload: true }) }}>
+                                            <input type="hidden" name="id" value="{{ passkey.id }}">
+                                            <label class="form-label" for="cf-passkey-password-{{ passkey.id }}">{{ 'Password'|trans }}</label>
+                                            <input class="form-control mb-2" type="password" name="password" id="cf-passkey-password-{{ passkey.id }}" autocomplete="current-password" required>
+                                            <button class="btn btn-outline-danger" type="submit">{{ 'Remove passkey'|trans }}</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        {% if passkeys.on %}
+                            <form class="row g-2 align-items-end" data-cf-passkey-add autocomplete="off">
+                                <div class="col-sm">
+                                    <label class="form-label" for="cf-passkey-password">{{ 'Password'|trans }}</label>
+                                    <input class="form-control" type="password" name="password" id="cf-passkey-password" autocomplete="current-password" required>
+                                </div>
+                                <div class="col-sm-auto">
+                                    <button class="btn btn-primary" type="submit">{{ 'Add a passkey'|trans }}</button>
+                                </div>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if signins is not null %}
+        <div class="tab-pane fade" id="tab-signins" role="tabpanel">
+            <div class="p-3">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">{{ 'Sign-ins'|trans }}</h3>
+                            <p class="card-subtitle">{{ 'Your last sign-ins. If you do not know one, sign it out and change your password.'|trans }}</p>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'Date'|trans }}</th>
+                                    <th>{{ 'Country'|trans }}</th>
+                                    <th>{{ 'Network'|trans }}</th>
+                                    <th>{{ 'Browser'|trans }}</th>
+                                    <th>{{ 'IP'|trans }}</th>
+                                    <th class="w-1"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for row in signins %}
+                                <tr>
+                                    <td>{{ row.created_at|format_datetime }}</td>
+                                    <td>{{ row.country }}</td>
+                                    <td dir="auto">{{ row.network }}</td>
+                                    <td>{{ row.browser }}</td>
+                                    <td dir="ltr">{{ row.ip }}</td>
+                                    <td class="text-end">
+                                        {% if row.current %}
+                                            <span class="badge bg-success-lt">{{ 'This session'|trans }}</span>
+                                        {% elseif row.active %}
+                                            <span class="badge bg-secondary-lt">{{ 'Active'|trans }}</span>
+                                            <a class="btn btn-sm btn-outline-danger ms-2" href="{{ 'profile/signin_end'|api_url({id: row.id}) }}"
+                                               {{ fb_api_link({modal: {type: 'confirm', title: 'Sign out this session?'|trans}, reload: true}) }}>{{ 'Sign out'|trans }}</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td class="text-muted text-center py-3" colspan="6">{{ 'No sign-ins yet.'|trans }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer text-end">
+                        <a class="btn btn-outline-danger" href="{{ 'profile/destroy_sessions'|api_url }}"
+                           {{ fb_api_link({modal: {type: 'confirm', title: 'Sign out all other sessions?'|trans}, reload: true}) }}>{{ 'Sign out all other sessions'|trans }}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="tab-pane fade" id="tab-api" role="tabpanel">
+            <div class="p-3">
+                <form method="post" action="{{ 'profile/generate_api_key'|api_url }}" {{ fb_api_form({callback: 'onAfterKeyUpdate'}) }}>
+                    {% embed 'partial_admin_form_card.html.twig' with {
+                        title: 'API Key'|trans,
+                        subtitle: 'Use this token for external integrations. Rotating it will immediately invalidate existing API clients.'|trans
+                    } %}
+                        {% block form_content %}
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">{{ 'API Key'|trans }}</label>
+                                    <input class="form-control" id="apikey" type="text" value="{{ admin.profile_get.api_token }}" readonly>
+                                </div>
+                            </div>
+                        {% endblock %}
+
+                        {% block form_actions %}
+                            <button class="btn btn-primary" type="submit">{{ 'Generate New Key'|trans }}</button>
+                        {% endblock %}
+                    {% endembed %}
+                </form>
+            </div>
+        </div>
+    {% endblock %}
+{% endembed %}
+{% endblock %}
+
+{% block js %}
+<script nonce="{{ csp_nonce }}">
+    // Clientlix core patch: two-factor sign-in setup (the QR code comes from the admin bundle, ClientlixQr).
+    function cfTwoFactorSetup(result) {
+        document.querySelector('[data-cf-2fa-start]').hidden = true;
+        document.querySelector('[data-cf-2fa-setup]').hidden = false;
+        document.querySelector('[data-cf-2fa-secret]').textContent = result.secret;
+        globalThis.ClientlixQr?.(result.uri).then((svg) => document.querySelector('[data-cf-2fa-qr]').replaceChildren(svg));
+    }
+
+    function cfTwoFactorBackup(result) {
+        document.querySelectorAll('[data-cf-2fa-forms]').forEach((el) => { el.hidden = true; });
+        document.querySelector('[data-cf-2fa-backup-code]').textContent = result.backup_code;
+        document.querySelector('[data-cf-2fa-backup]').hidden = false;
+    }
+
+    function onAfterKeyUpdate(result) {
+        Clientlix.api.admin.post('profile/get', {},
+            (result) => {
+                document.getElementById('apikey').value = result.api_token;
+                Clientlix.message("{{ 'New API key generated. Applications using old key are now not working.'|trans }}");
+            });
+    }
+</script>
+{% endblock %}

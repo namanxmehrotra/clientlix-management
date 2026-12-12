@@ -1,0 +1,1056 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+
+{% import 'macro_functions.html.twig' as mf %}
+
+{% block meta_title %}{{ order.title }}{% endblock %}
+
+{% block breadcrumbs %}
+    <ul class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{{ '/'|url }}">
+                <svg class="icon">
+                    <use href="#home" />
+                </svg>
+            </a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{{ 'order'|url }}">{{ 'Orders'|trans }}</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">{{ order.title }}</li>
+    </ul>
+{% endblock %}
+
+{% set active_menu = 'order' %}
+
+{% set service_partial = 'mod_service' ~ order.service_type ~ '_manage.html.twig' %}
+{# Clientlix core patch: a switched-off type module's sections and commands are left out (its API refuses, so the page failed). #}
+{% set service_on = guest.extension_is_on({ 'mod': 'service' ~ order.service_type }) %}
+{% set addons = order.group_master == 1 ? admin.order_addons({ 'id': order.id }) : [] %}
+{# Clientlix core patch: Add Add-on for this service (Order/AddonOrders.php). #}
+{% set addon_offers = order.status == 'active' ? admin.order_addon_offers({ 'id': order.id }) : [] %}
+{# Clientlix core patch: the Addons tab on every main service, as WHMCS always offers New Addon; not on an add-on itself. #}
+{% set addons_tab = order.group_master == 1 and has_permission('product', 'view') and admin.product_addon_get_pairs[order.product_id] is not defined %}
+{# Clientlix core patch: configurable options (Product/Options.php) on their own tab. #}
+{% set order_options = admin.order_options_get({ 'id': order.id }) %}
+{% if order.status == 'active' or order.status == 'failed_renew' %}
+    {% set can_cancel_at_period_end = admin.order_can_cancel_at_period_end({ 'id': order.id }) %}
+{% endif %}
+{# Clientlix core patch: the products staff can move the service to (Order/Upgrades.php moveTargets()). #}
+{% set move_targets = order.status != 'canceled' ? admin.order_move_targets({ 'id': order.id }) : [] %}
+{# Clientlix core patch: the service (Service Management tab) and the product type's Module Commands (mod_service<type>_commands.html.twig). #}
+{% set order_service = service_on and admin.system_template_exists({ 'file': service_partial }) ? admin.order_service({ 'id': order.id }) : null %}
+{% set commands_partial = 'mod_service' ~ order.service_type ~ '_commands.html.twig' %}
+{% set command_service = order_service is not null and admin.system_template_exists({ 'file': commands_partial }) ? order_service : null %}
+
+{% block content %}
+{# Clientlix core patch: the order's open failed actions. #}
+{{ include('mod_order_failed_notice.html.twig') }}
+{# Clientlix core patch: the order's waiting cancellation request. #}
+{{ include('mod_order_cancel_request_notice.html.twig') }}
+{# Clientlix core patch: the order waits for review (Order/Holds.php): why, with the fraud score if any. #}
+{{ include('mod_order_hold_notice.html.twig') }}
+{% embed 'partial_admin_detail_tabs.html.twig' with {
+    title: order.title
+} %}
+    {% block detail_tabs %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link active" href="#tab-info" data-bs-toggle="tab" role="tab">{{ 'Details'|trans }}</a>
+                    </li>
+                    {# Clientlix core patch: staff who may only view orders get no edit tabs or action buttons (the API refuses them). #}
+                    {% if has_permission('order', 'manage') %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-manage" data-bs-toggle="tab" role="tab">{{ 'Edit Order'|trans }}</a>
+                    </li>
+                    {# Clientlix core patch: no raw configuration tab for a product type that keeps it out of staff edits (ServiceTypes). #}
+                    {% if service_type(order.service_type).order_config ?? true %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-config" data-bs-toggle="tab" role="tab">{{ 'Edit Order Config'|trans }}</a>
+                    </li>
+                    {% endif %}
+                    {% endif %}
+                    {% if admin.system_template_exists({ "file": service_partial }) %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-service" data-bs-toggle="tab" role="tab">{{ 'Service Management'|trans }}</a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-invoices" data-bs-toggle="tab" role="tab">{{ 'Invoices'|trans }}</a>
+                    </li>
+                    {% if addons_tab or addons|length > 0 or addon_offers|length > 0 %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-addons" data-bs-toggle="tab" role="tab">{{ 'Addons'|trans }}</a>
+                    </li>
+                    {% endif %}
+                    {% if order_options.options or order_options.lines %}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-options" data-bs-toggle="tab" role="tab">{{ 'Configurable options'|trans }}</a>
+                    </li>
+                    {% endif %}
+                    {# Clientlix core patch: upgrades and downgrades (Order\Upgrades). #}
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-upgrades" data-bs-toggle="tab" role="tab">{{ 'Upgrades'|trans }}</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-status" data-bs-toggle="tab" role="tab">{{ 'History'|trans }}</a>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <a class="nav-link" href="#tab-support" data-bs-toggle="tab" role="tab">{{ 'Support'|trans }}</a>
+                    </li>
+                    {#- Clientlix core patch: order page widget slots (a module's tab). #}
+                    {{- render_widgets('admin.order.manage.tabs', { order: order, service: order_service }) }}
+    {% endblock %}
+
+    {% block detail_tab_content %}
+        {% import 'macro_functions.html.twig' as mf %}
+        <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+            <div class="card-body">
+                {% embed 'partial_admin_summary_card.html.twig' with {
+                    title: 'Order Summary'|trans,
+                    centered_actions: true,
+                    card_class: 'mb-0'
+                } %}
+                    {% import 'macro_functions.html.twig' as mf %}
+                    {% block summary_content %}
+                        {# Clientlix core patch: the summary reads first: the service and its price per period, the status chips, the client, then the facts (CF-135 redesign). #}
+                        {% set cur = order.currency ?? default_currency %}
+                        {% set tone = order.status == 'active' ? 'ok' : (order.status == 'pending_setup' ? 'warn' : (order.status == 'canceled' ? 'muted' : 'bad')) %}
+                        <div class="cf-inv">
+                            <div class="cf-inv-hero">
+                                <div>
+                                    <div class="cf-client-name"><a href='{{ "product/manage/#{order.product_id}"|url }}'>{{ order.title }}</a></div>
+                                    <div class="cf-inv-figure cf-tone-{{ tone }}">{{ order.total|format_currency(cur) }}</div>
+                                    <div class="text-secondary">{{ 'Payment Amount'|trans }} · {% if order.period %}{{ order.period|period_title }}{% else %}{{ 'Not recurrent'|trans }}{% endif %}{% if order.quantity > 1 %} · {{ order.quantity }} x {{ order.price|format_currency(cur) }}{% endif %}</div>
+                                </div>
+                                <div class="cf-inv-chips">
+                                    {{ mf.status_badge(order.status, 'order') }}
+                                    <span class="badge bg-secondary-lt" title="{{ 'Product type'|trans }}">{{ has_permission('product', 'view') ? admin.product_get_types[order.service_type]|default(order.service_type) : order.service_type }}</span>
+                                    {% if order.expires_at and order.status != 'canceled' %}
+                                        {% if date(order.expires_at) < date() %}
+                                            <span class="badge bg-red-lt">{{ 'Expired'|trans }} · {{ order.expires_at|timeago }} {{ 'ago'|trans }}</span>
+                                        {% else %}
+                                            {% set days = order.expires_at|daysleft %}
+                                            <span class="badge {{ days <= 14 ? 'bg-yellow-lt' : 'bg-green-lt' }}">{{ 'Renewal Date'|trans }} · {{ days }} {{ 'day(s)'|trans }}</span>
+                                        {% endif %}
+                                    {% endif %}
+                                    {% if order.auto_suspend_off|default(false) %}
+                                        <span class="badge text-bg-warning" title="{{ 'Override Auto-Suspend'|trans }}">{{ 'Auto-suspend off'|trans }}{% if order.meta.auto_suspend_until|default('') %} {{ 'until'|trans }} {{ order.meta.auto_suspend_until|format_date }}{% endif %}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="cf-inv-client flex-wrap">
+                                <span class="cf-avatar" aria-hidden="true">{{ (order.client.first_name|default('')|first ~ order.client.last_name|default('')|first)|upper }}</span>
+                                <div class="cf-inv-who">
+                                    <a href='{{ "client/manage/#{order.client.id}"|url }}'>{{ order.client.first_name }} {{ order.client.last_name }}</a>
+                                    {% if order.client.company|default('') %}<span class="text-secondary">{{ order.client.company }}</span>{% endif %}
+                                    {% if order.client.email|default('') %}<span class="text-secondary small">{{ order.client.email }}</span>{% endif %}
+                                </div>
+                                {# Clientlix core patch: the client's Products & Services tab (client page, #tab-orders), as WHMCS. #}
+                                {% if has_permission('client', 'view') %}
+                                    <a class="btn btn-sm btn-outline-primary ms-auto" href="{{ ('client/manage/' ~ order.client.id)|url }}#tab-orders">{{ 'View Products & Services'|trans }}</a>
+                                {% endif %}
+                                {# Clientlix core patch: staff move the service to another client (Order/ClientMove.php, CF-183). #}
+                                {% if has_permission('order', 'manage') %}
+                                    <button type="button" class="btn btn-sm btn-outline-primary{{ has_permission('client', 'view') ? '' : ' ms-auto' }}" data-bs-toggle="modal" data-bs-target="#moveClientModal">{{ 'Move to Another Client'|trans }}</button>
+                                {% endif %}
+                            </div>
+                            <dl class="cf-facts">
+                                <div><dt>{{ 'Order'|trans }}</dt><dd><bdi>#{{ order.id }}</bdi></dd></div>
+                                <div><dt>{{ 'Order Group ID'|trans }}</dt><dd>{{ order.group_id|default('-') }}</dd></div>
+                                <div><dt>{{ 'Order Date'|trans }}</dt><dd>{{ order.created_at|format_date }}</dd></div>
+                                <div><dt>{{ 'Activation Date'|trans }}</dt><dd>{% if order.activated_at %}{{ order.activated_at|format_date }} <span class="text-secondary">({{ order.activated_at|timeago }} {{ 'ago'|trans }})</span>{% else %}-{% endif %}</dd></div>
+                                <div><dt>{{ 'Renewal Date'|trans }}</dt><dd>{% if order.expires_at %}{{ order.expires_at|format_date }} <span class="text-secondary">({{ order.expires_at|daysleft }} {{ 'day(s)'|trans }})</span>{% else %}-{% endif %}</dd></div>
+                                <div><dt>{{ 'Invoice Option'|trans }}</dt><dd>{{ admin.order_get_invoice_options[order.invoice_option]|default('-') }}</dd></div>
+                                {% if order.discount and order.discount > 0 %}
+                                <div><dt>{{ 'Order Discount'|trans }}</dt><dd>-{{ order.discount|format_currency(cur) }}</dd></div>
+                                <div><dt>{{ 'Payment Amount After Discount'|trans }}</dt><dd>{{ (order.total - order.discount)|format_currency(cur) }}</dd></div>
+                                {% endif %}
+                                {# Clientlix core patch: staff set or remove the promotion for the next renewals (Invoice/Promotions.php setOnOrder()). #}
+                                {% set promo_staff = has_permission('order', 'manage') and has_permission('product', 'manage_promos') %}
+                                {% if order.promo_id or promo_staff %}
+                                <div><dt>{{ 'Order Promo Code'|trans }}</dt><dd>
+                                    {# Clientlix core patch: each module's data only for staff with that module (the page crashed for the others). #}
+                                    {% if order.promo_id %}{{ has_permission('product', 'view') ? admin.product_promo_get({ 'id': order.promo_id }).code : '#' ~ order.promo_id }}{% else %}-{% endif %}
+                                    {% if promo_staff %}
+                                        <button type="button" class="btn btn-sm btn-outline-primary ms-1" data-bs-toggle="modal" data-bs-target="#orderPromoModal">{{ 'Change'|trans }}</button>
+                                        {% if order.promo_id and order.promo_recurring %}
+                                            <a class="btn btn-sm btn-outline-danger ms-1" {{ fb_api_link({ href: 'order/promo_set'|api_url(query: { id: order.id }), modal: { type: 'confirm', title: 'Remove the promotion? The next renewals are charged in full, unless an automatic promotion applies to the client. Invoices already issued do not change.'|trans }, reload: true }) }}>{{ 'Remove'|trans }}</a>
+                                        {% endif %}
+                                    {% endif %}
+                                </dd></div>
+                                {% endif %}
+                                {# Clientlix core patch: the affiliate that referred the order, with Assign and Unassign (Client/Affiliates/Link.php). #}
+                                {% set order_affiliate = has_permission('client', 'view') and order.group_master == 1 and order.service_type != 'domain' ? admin.client_affiliate_order({ order_id: order.id }) : null %}
+                                {% if order_affiliate or (has_permission('client', 'view') and order.group_master == 1 and order.service_type != 'domain' and admin.client_affiliate_settings.enabled) %}
+                                <div><dt>{{ 'Affiliate'|trans }}</dt><dd>
+                                    {% if order_affiliate %}
+                                        <a href="{{ ('client/manage/' ~ order_affiliate.client_id)|url }}#tab-clientlix-affiliate">{{ order_affiliate.first_name }} {{ order_affiliate.last_name }}</a>
+                                        <span class="text-secondary font-monospace" dir="ltr">{{ order_affiliate.code }}</span>
+                                        <span class="badge bg-secondary-lt">{{ order_affiliate.source == 'staff' ? 'Assigned by staff'|trans : (order_affiliate.source == 'import' ? 'Imported'|trans : 'Affiliate link'|trans) }}</span>
+                                        {% if has_permission('client', 'manage_affiliates') %}
+                                            <a class="btn btn-sm btn-outline-danger ms-1" {{ fb_api_link({ href: 'client/affiliate_unassign'|api_url(query: { order_id: order.id }), modal: { type: 'confirm', title: 'Remove this order from the affiliate? Commissions it already earned stay.'|trans }, reload: true }) }}>{{ 'Unassign'|trans }}</a>
+                                        {% endif %}
+                                    {% elseif has_permission('client', 'manage_affiliates') %}
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#affiliateAssignModal">{{ 'Assign'|trans }}</button>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </dd></div>
+                                {% endif %}
+                                {% if order.active_tickets > 0 %}
+                                <div><dt>{{ 'Active Support Tickets'|trans }}</dt><dd><a class="badge bg-red-lt" href="{{ 'support'|url(query: { 'status': 'open', 'order_id': order.id }) }}">{{ order.active_tickets }}</a></dd></div>
+                                {% endif %}
+                                {% if order_options.lines %}
+                                <div class="cf-facts-wide"><dt>{{ 'Options'|trans }}</dt><dd>{% for line in order_options.lines %}{{ line.title }}: {% if line.type == 'yesno' %}{{ 'Yes'|trans }}{% elseif line.type == 'quantity' %}{{ line.quantity }}{% if line.unit %} {{ line.unit }}{% endif %}{% else %}{{ line.value }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>
+                                {% endif %}
+                            </dl>
+                            {% if order.notes %}
+                                <div class="cf-inv-notes"><div class="cf-label">{{ 'Order Notes'|trans }}</div><div class="text-wrap" dir="auto">{{ order.notes }}</div></div>
+                            {% endif %}
+                        </div>
+                    {% endblock %}
+
+                    {% block summary_actions %}
+                        {# Clientlix core patch: one "Module Commands" row, as WHMCS: Create, Suspend, Unsuspend, Terminate, Reactivate, Renew and the product type's most used (mod_service<type>_commands.html.twig); the rest and Delete under More. #}
+                        {% set module_commands %}
+                    {% if has_permission('order', 'manage') %}
+                    {% if order.status == 'pending_setup' or order.status == 'failed_setup' %}
+                    <a class="btn btn-primary"
+                        {{ fb_api_link({href: 'order/activate'|api_url(query: {id: order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans}, reload: true}) }}>
+                        <svg class="icon" width="24" height="24">
+                            <use href="#player-play" />
+                        </svg>
+                        <span>{{ 'Create'|trans }}</span>
+                    </a>
+                    {% endif %}
+
+                    {% if order.status == 'active' or order.status == 'failed_renew' %}
+                    {# Clientlix core patch: the order settings only for staff who may read them (the page crashed for the others: plain Suspend). #}
+                    {% set params = has_permission('order', 'manage_settings') ? admin.extension_config_get({ 'ext': 'mod_order' }) : {} %}
+                    {% if params.suspend_reason_list|default('')|trim == null %}
+                    <a class="btn btn-primary"
+                        {{ fb_api_link({href: 'order/suspend'|api_url(query: {'id': order.id}), modal: {type: 'prompt', title: 'Suspension Reason'|trans, label: 'Reason for Suspension'|trans, key: 'reason'}, reload: true}) }}>
+                        <svg class="icon" width="24" height="24">
+                            <use href="#player-pause" />
+                        </svg>
+                        <span>{{ 'Suspend'|trans }}</span>
+                    </a>
+                    {% else %}
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#suspendModal">
+                        <svg class="icon" width="24" height="24">
+                            <use href="#player-pause" />
+                        </svg>
+                        <span>{{ 'Suspend'|trans }}</span>
+                    </button>
+                    {% endif %}
+                    {% endif %}
+
+                    {% if order.status == 'suspended' %}
+                    <a class="btn btn-primary"
+                        {{ fb_api_link({href: 'order/unsuspend'|api_url(query: {id: order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans}, reload: true}) }}>
+                        <svg class="icon" width="24" height="24">
+                            <use href="#player-play" />
+                        </svg>
+                        <span>{{ 'Unsuspend'|trans }}</span>
+                    </a>
+                    {% endif %}
+
+                    {% if order.status == 'active' or order.status == 'failed_renew' %}
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                        <svg class="icon" width="24" height="24">
+                            <use href="#x" />
+                        </svg>
+                        <span>{{ 'Terminate'|trans }}</span>
+                    </button>
+                    {% endif %}
+
+                    {% if order.status == 'canceled' %}
+                    <a class="btn btn-primary"
+                        {{ fb_api_link({href: 'order/uncancel'|api_url(query: {id: order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans}, reload: true}) }}>
+                        <svg class="icon" width="24" height="24">
+                            <use href="#player-play" />
+                        </svg>
+                        <span>{{ 'Reactivate'|trans }}</span>
+                    </a>
+                    {% endif %}
+
+                    {% if order.status == 'active' or order.status == 'failed_renew' %}
+                    <a class="btn btn-primary"
+                        {{ fb_api_link({href: 'order/renew'|api_url(query: {'id': order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans}, reload: true}) }}>
+                        <svg class="icon" width="24" height="24">
+                            <use href="#refresh" />
+                        </svg>
+                        <span>{{ 'Renew'|trans }}</span>
+                    </a>
+                    {% endif %}
+                    {% endif %}
+                    {% if command_service is not null %}
+                        {{ include(commands_partial, { 'service': command_service, 'part': 'buttons' }) }}
+                    {% endif %}
+                        {% endset %}
+                        {% set more_commands %}
+                    {% if command_service is not null %}
+                        {{ include(commands_partial, { 'service': command_service, 'part': 'more' }) }}
+                    {% endif %}
+                    {# Clientlix core patch: move the service to another product, as WHMCS (Order/Upgrades.php staffMove()). #}
+                    {% if has_permission('order', 'manage') and move_targets is not empty %}
+                    <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#moveProductModal">{{ 'Change Product'|trans }}</button>
+                    {% endif %}
+                    {% if not order.unpaid_invoice_id %}
+                    {% if has_permission('invoice', 'manage_invoices') %}
+                    <a class="dropdown-item" {{ fb_api_link({href: 'invoice/renewal_invoice'|api_url(query: {id: order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans}, reload: true}) }}>{{ 'Issue Invoice'|trans }}</a>
+                    {% endif %}
+                    {% elseif has_permission('invoice', 'manage_invoices') and has_permission('product', 'manage_promos') %}
+                    {# Clientlix core patch: a promotion for this order goes on its unpaid invoice (Invoice/Promotions.php). #}
+                    <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#promoModal">{{ 'Apply Promotion'|trans }}</button>
+                    {% endif %}
+                    {% if has_permission('order', 'manage') %}
+                    <div class="dropdown-divider"></div>
+                    <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">{{ 'Delete'|trans }}</button>
+                    {% endif %}
+                        {% endset %}
+                        {% set order_actions %}
+                    {% if module_commands|trim or more_commands|trim %}
+                    <div class="w-100 cf-label mb-0">{{ 'Module Commands'|trans }}</div>
+                    {{ module_commands }}
+                    {% if more_commands|trim %}
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{{ 'More'|trans }}</button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            {{ more_commands }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                        {% endset %}
+                        {{ order_actions }}
+                    {% endblock %}
+                {% endembed %}
+            </div>
+        </div>
+
+        <div class="modal modal-blur fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <form method="post" action="{{ 'order/delete'|api_url }}" {{ fb_api_form({ redirect: 'order'|url}) }}>
+                        <div class="modal-status bg-danger"></div>
+                        <div class="modal-body">
+                            <div class="modal-title">{{ 'Are you sure?'|trans }}</div>
+                            <input name="id" type="number" hidden value="{{ order.id }}">
+                            <p>{{ 'Are you sure you want to delete the selected item?'|trans }}</p>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" name="force_delete" class="form-check-input" id="forceDelete">
+                                <label class="form-check-label"for="forceDelete">{{ 'Force the deletion of the item'|trans }}</label>
+                            </div>
+                            <span class="text-muted">{{ 'Selecting this will force the item to be removed from the database even if errors occur.'|trans }}</span>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+                            <button type="submit" class="btn btn-danger">{{ 'Delete'|trans }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% if command_service is not null %}
+            {{ include(commands_partial, { 'service': command_service, 'part': 'modals' }) }}
+        {% endif %}
+        {% if order.unpaid_invoice_id %}
+            {{ include('mod_invoice_promo_modal.html.twig', { promo_invoice_id: order.unpaid_invoice_id, promo_orders: [{ rel_id: order.id, title: order.title }], promo_part: 'modal' }) }}
+        {% endif %}
+        {% if move_targets is not empty %}
+            <div class="modal modal-blur fade" id="moveProductModal" tabindex="-1" aria-labelledby="moveProductModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form method="post" action="{{ 'order/move_product'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="moveProductModalLabel">{{ 'Change Product'|trans }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="id" value="{{ order.id }}">
+                                <label class="form-label" for="moveProductId">{{ 'New Product'|trans }}</label>
+                                <select class="form-select mb-3" id="moveProductId" name="product_id" required>
+                                    {% for id, title in move_targets %}<option value="{{ id }}">{{ title }}</option>{% endfor %}
+                                </select>
+                                <label class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="recalculate" value="1" checked>
+                                    <span class="form-check-label">{{ 'Recalculate the price from the new product'|trans }}</span>
+                                </label>
+                                {% if order.service_type == 'hosting' %}
+                                <label class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="change_package" value="1" checked>
+                                    <span class="form-check-label">{{ 'Change Package: move the hosting account to the new product\'s plan on the server'|trans }}</span>
+                                </label>
+                                {% elseif (service_type(order.service_type).changeable ?? false) is same as(true) %}
+                                <label class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="change_package" value="1" checked>
+                                    <span class="form-check-label">{{ 'Change Package: apply the new product to the service'|trans }}</span>
+                                </label>
+                                {% endif %}
+                                <p class="text-muted mb-0">{{ 'No invoice is made. The service keeps its billing cycle and expiry date.'|trans }}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close'|trans }}</button>
+                                <button type="submit" class="btn btn-primary">{{ 'Change Product'|trans }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        {# Clientlix core patch: the promotion for the next renewals (Invoice/Promotions.php setOnOrder()). #}
+        {% if has_permission('order', 'manage') and has_permission('product', 'manage_promos') %}
+            <div class="modal modal-blur fade" id="orderPromoModal" tabindex="-1" aria-labelledby="orderPromoModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form method="post" action="{{ 'order/promo_set'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="orderPromoModalLabel">{{ 'Order Promo Code'|trans }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="id" value="{{ order.id }}">
+                                <label class="form-label" for="orderPromoId">{{ 'Promotion'|trans }}</label>
+                                <select class="form-select" id="orderPromoId" name="promo_id" required>
+                                    {% for promo in admin.product_promo_get_list({ 'per_page': 500, 'status': 'active' }).list|filter(p => p.recurring) %}
+                                    <option value="{{ promo.id }}" {{ promo.id == order.promo_id ? 'selected' }}>{{ promo.code }}{% if promo.description %} - {{ promo.description }}{% endif %}</option>
+                                    {% endfor %}
+                                </select>
+                                <p class="text-muted mt-3 mb-0">{{ 'Recurring promotions only. It comes off the next renewals, under its rules. Invoices already issued do not change.'|trans }}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close'|trans }}</button>
+                                <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        {# Clientlix core patch: Assign an affiliate to the order (Client/Affiliates/Link.php assign()). #}
+        {% if has_permission('client', 'manage_affiliates') and order.group_master == 1 and order.service_type != 'domain' %}
+            <div class="modal modal-blur fade" id="affiliateAssignModal" tabindex="-1" aria-labelledby="affiliateAssignModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form method="post" action="{{ 'client/affiliate_assign'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="affiliateAssignModalLabel">{{ 'Assign an affiliate'|trans }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="order_id" value="{{ order.id }}">
+                                <label class="form-label" for="affiliateAssignId">{{ 'Affiliate'|trans }}</label>
+                                <select class="form-control autocomplete-selector" id="affiliateAssignId" name="affiliate_id" placeholder="{{ 'Start typing the affiliate name or code'|trans }}" data-resturl="/api/admin/client/affiliate_get_pairs" required></select>
+                                <p class="text-muted mt-3 mb-0">{{ 'The affiliate earns on invoices of this order paid from now on.'|trans }}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close'|trans }}</button>
+                                <button type="submit" class="btn btn-primary">{{ 'Assign'|trans }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        {% if has_permission('order', 'manage') %}
+            <div class="modal modal-blur fade" id="moveClientModal" tabindex="-1" aria-labelledby="moveClientModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form method="post" action="{{ 'order/move_client'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="moveClientModalLabel">{{ 'Move to Another Client'|trans }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="id" value="{{ order.id }}">
+                                <label class="form-label" for="moveClientId">{{ 'New Client'|trans }}</label>
+                                <select class="form-control autocomplete-selector" id="moveClientId" name="client_id" placeholder="{{ 'Start typing the client name or ID'|trans }}" data-resturl="/api/admin/client/get_pairs" required></select>
+                                <p class="text-muted mt-3 mb-2">{{ 'The service and its add-ons move to the new client, who is invoiced for the next renewals. Invoices, payments and credit stay with the current client.'|trans }}</p>
+                                <p class="text-muted mb-0">{{ 'Nothing changes on servers or registrars: a hosting account keeps its panel account. Move it on the panel by hand if needed, then check the Enhance Link card.'|trans }}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close'|trans }}</button>
+                                <button type="submit" class="btn btn-primary">{{ 'Move'|trans }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        {% if order.status == 'active' or order.status == 'failed_renew' %}
+            <div class="modal modal-blur fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form method="post" action="{{ 'order/cancel'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+                            <div class="modal-status bg-danger"></div>
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="cancelModalLabel">{{ 'Cancel Order'|trans }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="id" value="{{ order.id }}">
+                                <label class="form-label" for="cancellationReason">{{ 'Reason for Cancellation'|trans }}</label>
+                                <input class="form-control mb-3" id="cancellationReason" type="text" name="reason">
+
+                                {% if can_cancel_at_period_end %}
+                                <label class="form-label">{{ 'Cancellation Timing'|trans }}</label>
+                                <label class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="cancel_at_period_end" value="0" checked>
+                                    <span class="form-check-label">
+                                        <strong>{{ 'Cancel immediately'|trans }}</strong>
+                                        <span class="d-block text-muted">{{ 'Cancel the order, service, and linked subscription now.'|trans }}</span>
+                                    </span>
+                                </label>
+                                <label class="form-check">
+                                    <input class="form-check-input" type="radio" name="cancel_at_period_end" value="1">
+                                    <span class="form-check-label">
+                                        <strong>{{ 'Cancel at the end of the current billing period'|trans }}</strong>
+                                        <span class="d-block text-muted">{{ 'Keep the order and service active until the end of its paid period, then cancel it.'|trans }}</span>
+                                    </span>
+                                </label>
+                                {% else %}
+                                <input type="hidden" name="cancel_at_period_end" value="0">
+                                <p class="text-muted mb-0">{{ 'This order does not have an active gateway subscription that supports cancellation at the end of the billing period.'|trans }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close'|trans }}</button>
+                                <button type="submit" class="btn btn-danger">{{ 'Confirm Cancellation'|trans }}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            {% set params = has_permission('order', 'manage_settings') ? admin.extension_config_get({ 'ext': 'mod_order' }) : {} %}
+            {% if params.suspend_reason_list|default('')|trim is not empty %}
+                <div class="modal modal-blur fade" id="suspendModal" tabindex="-1" aria-labelledby="suspendModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                        <div class="modal-content">
+                            <form method="post" action="{{ 'order/suspend'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+                                <div class="modal-status bg-warning"></div>
+                                <div class="modal-body">
+                                    <div class="modal-title" id="suspendModalLabel">{{ 'Suspension Reason'|trans }}</div>
+                                    <input type="hidden" name="id" value="{{ order.id }}">
+                                    <div class="mt-3 d-flex flex-column gap-2">
+                                        {% for reason in params.suspend_reason_list|default('')|trim|split("\r\n") %}
+                                            <label class="form-check">
+                                                <input class="form-check-input" type="radio" name="reason" value="{{ reason }}"{% if loop.first %} checked{% endif %}>
+                                                <span class="form-check-label">{{ reason }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+                                    <button type="submit" class="btn btn-primary">{{ 'Suspend'|trans }}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        {% if has_permission('order', 'manage') %}
+        <div class="tab-pane fade" id="tab-manage" role="tabpanel">
+            <div class="card-body">
+                <form method="post" action="{{ 'order/update'|api_url }}" {{ fb_api_form({ reload: true}) }}>
+                    {% embed 'partial_admin_form_card.html.twig' with {
+                        title: 'Order Details'|trans,
+                        subtitle: 'Update the order title, pricing, and billing cycle configuration.'|trans,
+                        card_class: 'mb-4'
+                    } %}
+                        {% import 'macro_functions.html.twig' as mf %}
+                        {% block form_content %}
+                            <div class="row g-3">
+                                <div class="col-lg-6">
+                                    <label class="form-label" for="order_title">{{ 'Title'|trans }}</label>
+                                    <input class="form-control" id="order_title" type="text" name="title" value="{{ order.title }}">
+                                </div>
+                                <div class="col-lg-6">
+                                    <label class="form-label">{{ 'Invoice Option'|trans }}</label>
+                                    {{ mf.selectbox('invoice_option', admin.order_get_invoice_options, order.invoice_option) }}
+                                </div>
+                                {# Clientlix core patch: First Payment Amount, read-only as WHMCS (order/first_payment). #}
+                                {% set first_payment = admin.order_first_payment({ 'id': order.id }) %}
+                                <div class="col-lg-6">
+                                    <label class="form-label">{{ 'First Payment Amount'|trans }}</label>
+                                    <div class="form-control-plaintext">
+                                        {% if first_payment %}
+                                            {{ first_payment.amount|format_currency(first_payment.currency) }}
+                                            {% if has_permission('invoice', 'view') %}<a class="ms-2" href="{{ ('invoice/manage/' ~ first_payment.invoice_id)|url }}">{{ 'Invoice #:id'|trans({ ':id': first_payment.invoice_id }) }}</a>{% endif %}
+                                        {% else %}-{% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <label class="form-label" for="order_price">{{ 'Recurring Amount'|trans }}</label>
+                                    <input class="form-control" id="order_price" type="number" min="0" step="any" name="price" value="{{ order.price }}" required>
+                                    {# Clientlix core patch: Recalculate on Save, as WHMCS (Order/Upgrades.php recalculate()), for the product types Upgrades prices (kinds()); domains renew at the TLD price. #}
+                                    {% if order.period and (order.service_type in ['hosting', 'license', 'custom', 'membership', 'downloadable'] or (service_type(order.service_type).changeable ?? false) is same as(true)) %}
+                                    <label class="form-check form-switch mt-2 mb-0">
+                                        <input class="form-check-input" type="checkbox" name="recalculate" value="1">
+                                        <span class="form-check-label">{{ 'Recalculate on Save'|trans }}</span>
+                                    </label>
+                                    <div class="form-hint">{{ 'When on, saving sets the price from the product for this billing cycle and its options, at the current exchange rate. The amount typed above is ignored.'|trans }}</div>
+                                    {% endif %}
+                                </div>
+                                {# Clientlix core patch: the service's payment method, as WHMCS: its renewal invoices preselect it (Invoice/Service.php finishRenewalInvoice()). #}
+                                <div class="col-lg-6">
+                                    <label class="form-label" for="order_gateway_id">{{ 'Payment Method'|trans }}</label>
+                                    {# The gateways that take the service's currency; a stored one no longer listed stays selected, marked, so another save keeps it. #}
+                                    {% set order_gateways = guest.invoice_gateways({ 'format': 'pairs', 'currency': order.currency, 'single': true }) %}
+                                    <select class="form-select" name="gateway_id" id="order_gateway_id">
+                                        <option value="">{{ "Client's choice"|trans }}</option>
+                                        {% for id, name in order_gateways %}
+                                        <option value="{{ id }}"{% if order.gateway_id == id %} selected{% endif %}>{{ name }}</option>
+                                        {% endfor %}
+                                        {% if order.gateway_id and order_gateways[order.gateway_id] is not defined %}
+                                        {% set gateway_names = has_permission('invoice') ? admin.invoice_gateway_get_pairs : {} %}
+                                        <option value="{{ order.gateway_id }}" selected>{{ ':gateway (disabled)'|trans({ ':gateway': gateway_names[order.gateway_id] ?? ('#' ~ order.gateway_id) }) }}</option>
+                                        {% endif %}
+                                    </select>
+                                    <div class="form-hint">{{ 'Renewal invoices of this service select this method. The client can still pay another way.'|trans }}</div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <label class="form-label">{{ 'Period'|trans }}</label>
+                                    {# Clientlix core patch: an order's own longer term (a 6-10 year domain) stays selected, so a save keeps its renewals. #}
+                                    {% set order_periods = guest.system_periods %}
+                                    {% if order.period and order_periods[order.period] is not defined %}
+                                    {% set order_periods = order_periods|merge({ (order.period): order.period|period_title }) %}
+                                    {% endif %}
+                                    {{ mf.selectbox('period', order_periods, order.period, 0, 'Not recurrent'|trans) }}
+                                </div>
+                                {# Clientlix core patch: the activation day is editable as WHMCS Registration Date (order/update activated_at). #}
+                                <div class="col-lg-6">
+                                    <label class="form-label" for="activated_at">{{ 'Activation Date'|trans }}</label>
+                                    <div class="input-icon">
+                                        <input class="form-control datepicker"
+                                               id="activated_at"
+                                               value="{% if order.activated_at %}{{ order.activated_at|date('Y-m-d', false) }}{% endif %}"
+                                               name="activated_at"
+                                        >
+                                        <span class="input-icon-addon">
+                                            <svg class="icon">
+                                                <use href="#calendar" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    {# Clientlix core patch (QA r11 R-01): the expiry day uses the server's time zone because saves parse it there. #}
+                                    <label class="form-label" for="expires_at">{{ 'Date Expires'|trans }}</label>
+                                    <div class="input-icon">
+                                        <input class="form-control datepicker"
+                                               id="expires_at"
+                                               value="{% if order.expires_at %}{{ order.expires_at|date('Y-m-d', false) }}{% endif %}"
+                                               name="expires_at"
+                                        >
+                                        <span class="input-icon-addon">
+                                            <svg class="icon">
+                                                <use href="#calendar" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <label class="form-label" for="order_reason">{{ 'Reason'|trans }}</label>
+                                    <input class="form-control" id="order_reason" type="text" name="reason" value="{{ order.reason }}">
+                                </div>
+                                {# Clientlix: WHMCS-style "Override Auto-Suspend" (Order service, autoSuspendOverrideActive()). #}
+                                <div class="col-12">
+                                    <label class="form-label" for="auto_suspend_until">{{ 'Override Auto-Suspend'|trans }}</label>
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <input type="hidden" name="auto_suspend_override" value="0">
+                                        <label class="form-check mb-0">
+                                            <input class="form-check-input" type="checkbox" name="auto_suspend_override" value="1" id="auto_suspend_override"{% if order.auto_suspend_off|default(false) %} checked{% endif %}>
+                                            <span class="form-check-label">{{ 'Do not suspend until'|trans }}</span>
+                                        </label>
+                                        <div class="input-icon bf-until">
+                                            <input class="form-control datepicker"
+                                                   id="auto_suspend_until"
+                                                   name="auto_suspend_until"
+                                                   value="{% if order.auto_suspend_off|default(false) %}{{ order.meta.auto_suspend_until|default('') }}{% endif %}"
+                                                   placeholder="{{ 'No end date'|trans }}"
+                                            >
+                                            <span class="input-icon-addon">
+                                                <svg class="icon">
+                                                    <use href="#calendar" />
+                                                </svg>
+                                            </span>
+                                        </div>
+                                        <div class="dropdown">
+                                            <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">{{ 'Quick pick'|trans }}</button>
+                                            <div class="dropdown-menu">
+                                                <button class="dropdown-item" type="button" data-bf-until="0d" data-bf-until-for="auto_suspend_until" data-bf-until-check="auto_suspend_override">{{ 'Today'|trans }}</button>
+                                                <button class="dropdown-item" type="button" data-bf-until="1d" data-bf-until-for="auto_suspend_until" data-bf-until-check="auto_suspend_override">{{ 'Tomorrow'|trans }}</button>
+                                                <button class="dropdown-item" type="button" data-bf-until="7d" data-bf-until-for="auto_suspend_until" data-bf-until-check="auto_suspend_override">{{ 'In 7 Days'|trans }}</button>
+                                                <button class="dropdown-item" type="button" data-bf-until="1m" data-bf-until-for="auto_suspend_until" data-bf-until-check="auto_suspend_override">{{ '1 Month From Now'|trans }}</button>
+                                                <button class="dropdown-item" type="button" data-bf-until="1y" data-bf-until-for="auto_suspend_until" data-bf-until-check="auto_suspend_override">{{ '1 Year From Now'|trans }}</button>
+                                                <button class="dropdown-item" type="button" data-bf-until="" data-bf-until-for="auto_suspend_until" data-bf-until-check="auto_suspend_override">{{ 'No End Date'|trans }}</button>
+                                                <button class="dropdown-item" type="button" data-bf-until="custom" data-bf-until-for="auto_suspend_until" data-bf-until-check="auto_suspend_override">{{ 'Custom'|trans }}</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-hint">{{ 'While ticked, the cron neither suspends nor cancels this order, up to and including the date (if set). Staff actions are not affected.'|trans }}</div>
+                                    {% if order.meta.auto_suspend_override|default('') == '1' and not order.auto_suspend_off|default(false) and order.meta.auto_suspend_until|default('') matches '/^\\d{4}-\\d{2}-\\d{2}$/' %}
+                                        <div class="form-hint text-warning">{{ 'The override ended on :date.'|trans({ ':date': order.meta.auto_suspend_until|format_date }) }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endblock %}
+                    {% endembed %}
+
+                    {% embed 'partial_admin_form_card.html.twig' with {
+                        title: 'Status and Notes'|trans,
+                        subtitle: 'Change the recorded status directly and keep internal notes for this order.'|trans,
+                        card_class: 'mb-4'
+                    } %}
+                        {% import 'macro_functions.html.twig' as mf %}
+                        {% block form_content %}
+                            <div class="row g-3">
+                                <div class="col-xl-6">
+                                    <label class="form-label">{{ 'Changes Status Without Performing Action'|trans }}</label>
+                                    {{ mf.selectbox('status', admin.order_get_status_pairs, order.status, 0, 'Select status'|trans) }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="order_notes">{{ 'Notes'|trans }}</label>
+                                    <textarea class="form-control" id="order_notes" name="notes" rows="3">{{ order.notes }}</textarea>
+                                </div>
+                            </div>
+                        {% endblock %}
+
+                        {% block form_actions %}
+                            <button type="submit" class="btn btn-primary">{{ 'Update Order'|trans }}</button>
+                        {% endblock %}
+                    {% endembed %}
+
+                    <input type="hidden" name="id" value="{{ order.id }}">
+                </form>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-config" role="tabpanel">
+            <div class="card-body">
+                <form method="post" action="{{ 'order/update_config'|api_url }}" {{ fb_api_form({ reload: true}) }}>
+                    {% embed 'partial_admin_form_card.html.twig' with {
+                        title: 'Order Configuration'|trans,
+                        subtitle: 'Please be cautious when editing raw order configuration values. Incorrect changes can affect service behavior and billing logic.'|trans
+                    } %}
+                        {% import 'macro_functions.html.twig' as mf %}
+                        {% block form_content %}
+                            <input type="hidden" name="id" value="{{ order.id }}">
+                            <div class="d-flex flex-column gap-2">
+                                {% for key, config in order.config|filter((v, k) => k not in ['options', 'option_lines']) %}
+                                    <section class="row g-2 align-items-start">
+                                        <div class="col-xl-3">
+                                            <div class="font-monospace text-secondary small text-uppercase pt-1">{{ key }}</div>
+                                        </div>
+                                        <div class="col-xl-9">
+                                            {% if config is iterable %}
+                                                <div class="d-flex flex-column gap-1">
+                                                    {% for key2, config2 in config %}
+                                                        <div class="row g-2 align-items-center">
+                                                            <div class="col-lg-4">
+                                                                <label class="form-label font-monospace text-muted small mb-0" for="config_{{ key }}_{{ key2 }}">{{ key2 }}</label>
+                                                            </div>
+                                                            <div class="col-lg-8">
+                                                                <input class="form-control form-control-sm"
+                                                                       id="config_{{ key }}_{{ key2 }}"
+                                                                       type="text"
+                                                                       name="config[{{ key }}][{{ key2 }}]"
+                                                                       value="{{ config2 }}"{% if config2 is null %} placeholder="null"{% endif %}>
+                                                            </div>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <input class="form-control form-control-sm"
+                                                       id="config_{{ key }}"
+                                                       type="text"
+                                                       name="config[{{ key }}]"
+                                                       value="{{ config }}"{% if config is null %} placeholder="null"{% endif %}>
+                                            {% endif %}
+                                        </div>
+                                    </section>
+                                {% endfor %}
+                            </div>
+                        {% endblock %}
+
+                        {% block form_actions %}
+                            <button class="btn btn-primary" type="submit">{{ 'Update Configuration'|trans }}</button>
+                        {% endblock %}
+                    {% endembed %}
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="tab-pane fade" id="tab-addons" role="tabpanel">
+            {# Clientlix core patch: the add-ons of this service, as WHMCS names them. #}
+            {% embed 'partial_admin_related_section.html.twig' with {
+                title: 'Service Add-ons'|trans,
+                subtitle: 'The add-ons of this service. Open one to manage it.'|trans,
+                card_class: 'm-3'
+            } %}
+                {% block section_content %}
+                    {% import 'macro_functions.html.twig' as mf %}
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter table-striped text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'Product/Service'|trans }}</th>
+                                    <th>{{ 'Billing Cycle'|trans }}</th>
+                                    <th>{{ 'Price'|trans }}</th>
+                                    <th>{{ 'Next Due Date'|trans }}</th>
+                                    <th>{{ 'Status'|trans }}</th>
+                                    <th class="w-1"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i, addon in addons %}
+                                <tr>
+                                    <td>{{ addon.title }}</td>
+                                    <td>{{ addon.period|period_title }}</td>
+                                    <td>{{ addon.total|format_currency(addon.currency ?? default_currency) }}</td>
+                                    <td>{% if addon.expires_at %}{{ addon.expires_at|format_date }}{% else %}-{% endif %}</td>
+                                    <td>{{ mf.status_badge(addon.status, 'order') }}</td>
+                                    <td>
+                                        <a class="btn btn-icon" href='{{ "order/manage/#{addon.id}"|url }}'>
+                                            <svg class="icon">
+                                                <use href="#edit" />
+                                            </svg>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if addon_offers|length > 0 and has_permission('order', 'manage') %}
+                    <form method="post" action="{{ 'order/create_many'|api_url }}" class="card-body border-top" {{ fb_api_form({ reload: true }) }}>
+                        <input type="hidden" name="client_id" value="{{ order.client_id }}">
+                        <input type="hidden" name="items[0][addon_for]" value="{{ order.id }}">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label" for="addon-product">{{ 'Add Add-on'|trans }}</label>
+                                <select class="form-select" id="addon-product" name="items[0][product_id]" required>
+                                    {% for offer in addon_offers %}
+                                    <option value="{{ offer.id }}">{{ offer.title }}: {{ (offer.now + offer.setup)|format_currency(order.currency) }}{% if offer.period %} {{ 'to :date'|trans({':date': offer.due|format_date}) }}, {{ 'then'|trans }} {{ offer.price|format_currency(order.currency) }} {{ offer.period|period_title }}{% endif %}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="hidden" name="invoice" value="0">
+                                <label class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="invoice" value="1" checked>
+                                    <span class="form-check-label">{{ 'Issue an invoice'|trans }}</span>
+                                </label>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-primary w-100" type="submit">{{ 'Add'|trans }}</button>
+                            </div>
+                        </div>
+                    </form>
+                    {% elseif addon_offers is empty and addons_tab %}
+                    {# Clientlix core patch: why no add-on can be added (AddonOrders::products()). #}
+                    {% set product_link = has_permission('product', 'manage_products') %}
+                    <p class="card-body border-top text-secondary mb-0">
+                        {% if order.status != 'active' %}
+                        {{ 'Add-ons can be added once the service is active.'|trans }}
+                        {% elseif not order.period or not order.expires_at or order.expires_at|slice(0, 10) <= 'now'|date('Y-m-d') %}
+                        {{ 'Add-ons can only be added to a recurring service before its due date.'|trans }}
+                        {% else %}
+                        {{ 'No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced for this billing cycle.'|trans_html({}, { '%link%': product_link ? '<a href="' ~ (('product/manage/' ~ order.product_id)|url ~ '#tab-addons')|e ~ '">' : '', '%link_end%': product_link ? '</a>' : '' }) }}
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                {% endblock %}
+            {% endembed %}
+        </div>
+
+        <div class="tab-pane fade" id="tab-service" role="tabpanel">
+            {# Clientlix core patch: the admin templates hold the section, as for its tab (a module's admin-only one showed an empty tab);
+               the custom type's old form stays out as before: its Update rewrote stored lists as text. #}
+            {% if service_on and admin.system_template_exists({ 'file': service_partial }) and order.service_type != 'custom' %}
+                {% set service = order_service %}
+                {% if service is not null %}
+                    {{ include(service_partial, { 'order': order, 'service': service }) }}
+                {% else %}
+                    <div class="p-3">
+                        <div class="alert alert-info mb-0" role="alert">
+                            {{ 'This order does not have a provisioned service yet.'|trans }}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+            {# Clientlix core patch: the order form's answers show as before: for every type without a client section (a module's admin-only one too). #}
+            {% if order.form_id and not guest.system_template_exists({ 'file': service_partial }) and guest.extension_is_on({ 'mod': 'formbuilder' }) %}
+                {{ include('mod_formbuilder_manage.html.twig', order) }}
+            {% endif %}
+            {# trans 'Order form was not found' #}
+        </div>
+
+        <div class="tab-pane fade" id="tab-invoices" role="tabpanel">
+            {% embed 'partial_admin_related_section.html.twig' with {
+                title: 'Order Invoices'|trans,
+                subtitle: 'Review invoices generated for this order and open any invoice details directly from here.'|trans,
+                card_class: 'm-3'
+            } %}
+                {% block section_content %}
+                    {% import 'macro_functions.html.twig' as mf %}
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter table-striped text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'ID'|trans }}</th>
+                                    <th>{{ 'Amount'|trans }}</th>
+                                    <th>{{ 'Issued At'|trans }}</th>
+                                    <th>{{ 'Paid At'|trans }}</th>
+                                    <th>{{ 'Status'|trans }}</th>
+                                    <th class="w-1"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set invoices = has_permission('invoice', 'view') ? admin.invoice_get_list({ 'per_page': 50, 'order_id': order.id, 'summary': 1 }) : { list: [] } %}
+                                {% for invoice in invoices.list %}
+                                <tr>
+                                    <td><a href='{{ "invoice/manage/#{invoice.id}"|url }}'>#{{ invoice.id }}</a></td>
+                                    <td>{{ invoice.total|format_currency(invoice.currency ?? default_currency) }}</td>
+                                    <td>{{ invoice.created_at|format_date }}</td>
+                                    <td>{% if invoice.paid_at %}{{ invoice.paid_at|format_date }}{% else %}-{% endif %}</td>
+                                    {# Clientlix core patch: a draft (not yet issued) says Draft, not Unpaid. #}
+                                    <td>{% if invoice.status == 'unpaid' and not invoice.approved %}{{ mf.text_badge('Draft'|trans, 'text-bg-secondary') }}{% else %}{{ mf.status_badge(invoice.status, 'invoice') }}{% endif %}</td>
+                                    <td>
+                                        <a class="btn btn-icon" href='{{ "invoice/manage/#{invoice.id}"|url }}'>
+                                            <svg class="icon">
+                                                <use href="#edit" />
+                                            </svg>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td class="text-muted" colspan="6">{{ 'The list is empty'|trans }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+        </div>
+
+        {% if order_options.options or order_options.lines %}
+        <div class="tab-pane fade" id="tab-options" role="tabpanel">
+            {{ include('mod_order_options.html.twig') }}
+        </div>
+        {% endif %}
+
+        <div class="tab-pane fade" id="tab-upgrades" role="tabpanel">
+            {{ include('mod_order_upgrades.html.twig') }}
+        </div>
+
+        <div class="tab-pane fade" id="tab-status" role="tabpanel">
+            {% embed 'partial_admin_related_section.html.twig' with {
+                title: 'Order History'|trans,
+                subtitle: 'Track status changes and internal notes recorded against this order over time.'|trans,
+                card_class: 'm-3'
+            } %}
+                {% block section_content %}
+                    {% import 'macro_functions.html.twig' as mf %}
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter table-striped text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th class="w-1">{{ 'Date'|trans }}</th>
+                                    <th>{{ 'Status'|trans }}</th>
+                                    <th>{{ 'Note'|trans }}</th>
+                                    <th class="w-1"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set statuses = admin.order_status_history_get_list({ 'per_page': 50, 'id': order.id }) %}
+                                {% for i, sh in statuses.list %}
+                                <tr>
+                                    <td class="d-none d-lg-table-cell">{{ sh.created_at|format_datetime }}</td>
+                                    <td class="d-lg-none">{{ sh.created_at|format_datetime(pattern="MM/dd/yy HH:mm") }}</td>
+                                    <td>{{ mf.status_badge(sh.status, 'order') }}</td>
+                                    <td class="text-wrap">{{ sh.notes }}</td>
+                                    <td>
+                                        {# Clientlix core patch: staff who may only view orders get no status history delete (the API refuses it). #}
+                                        {% if has_permission('order', 'manage') %}
+                                        <a class="btn btn-icon"
+                                            {{ fb_api_link({href: 'order/status_history_delete'|api_url(query: {'id': sh.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: 'order'|url}) }}>
+                                            <svg class="icon">
+                                                <use href="#trash" />
+                                            </svg>
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td class="text-muted" colspan="4">{{ 'The list is empty'|trans }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+        </div>
+
+        <div class="tab-pane fade" id="tab-support" role="tabpanel">
+            {% embed 'partial_admin_related_section.html.twig' with {
+                title: 'Order Support Tickets'|trans,
+                subtitle: 'Review support conversations linked to this order and open the relevant ticket details.'|trans,
+                card_class: 'm-3'
+            } %}
+                {% block section_content %}
+                    {% import 'macro_functions.html.twig' as mf %}
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter table-striped text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th class="w-1">#</th>
+                                    <th>{{ 'Help desk'|trans }}</th>
+                                    <th>{{ 'Subject'|trans }}</th>
+                                    <th>{{ 'Status'|trans }}</th>
+                                    <th class="w-1"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set tickets = has_permission('support', 'view') ? admin.support_ticket_get_list({ 'per_page': 20, 'order_id': order.id, 'deep': 0, 'include_first': 0 }) : { list: [] } %}
+                                {% for ticket in tickets.list %}
+                                <tr>
+                                    <td>{{ ticket.id }}</td>
+                                    <td>{{ ticket.helpdesk.name }}</td>
+                                    <td>
+                                        <a href='{{ "support/ticket/#{ticket.id}"|url }}'><bdi>{{ ticket.subject|truncate(30) }}</bdi></a>
+                                    </td>
+                                    <td>{{ mf.status_badge(ticket.status, 'ticket') }}</td>
+                                    <td>
+                                        <a class="btn btn-icon" href='{{ "support/ticket/#{ticket.id}"|url }}'>
+                                            <svg class="icon">
+                                                <use href="#edit" />
+                                            </svg>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td class="text-muted" colspan="5">{{ 'The list is empty'|trans }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+        </div>
+        {#- Clientlix core patch: order page widget slots (a module's tab content). #}
+        {{- render_widgets('admin.order.manage.panes', { order: order, service: order_service }) }}
+    {% endblock %}
+{% endembed %}
+{% endblock %}

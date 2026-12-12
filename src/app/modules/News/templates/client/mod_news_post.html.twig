@@ -1,0 +1,43 @@
+{% extends request.ajax ? "layout_blank.html.twig" : "layout_default.html.twig" %}
+{% set active_menu = 'news' %}
+
+{% block meta_title %}{{ post.title }}{% endblock %}
+{% block meta_description %}{{ post.description }}{% endblock %}
+
+{% block body_class %}news-post{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ 'news'|url }}">{{ 'News'|trans }}</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{post.title}}</li>
+{% endblock %}
+
+{% block opengraph %}
+    <meta property="og:title" content="{{ post.title }}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:description" content="{{ post.description }}" />
+    <meta property="og:url" content="{{ guest.system_current_url|url }}" />
+    <meta property="og:image" content="{{ post.image }}" />
+    {# Clientlix core patch: a post may have no author (imported, or its author is gone). #}
+    {% if post.author.name is defined %}<meta property="article:author" content="{{ post.author.name }}" />{% endif %}
+
+    {% if post.published_at %}<meta property="article:published_time" content="{{ post.published_at }}" />{% endif %}
+    {% if post.updated_at %}<meta property="article:modified_time" content="{{ post.updated_at }}" />{% endif %}
+    {% if post.expires_at %}<meta property="article:expiration_time" content="{{ post.expires_at }}" />{% endif %}
+    {% if post.section %}<meta property="article:section" content="{{ post.section }}" />{% endif %}
+    {% if post.tags|default([])|length > 0 %}<meta property="article:tag" content="{{ post.tags|join(', ') }}" />{% endif %}
+{% endblock %}
+
+{% block content %}
+{# Clientlix core patch: the post title as the page title, then the post in a card (the title sat small in a card header). #}
+<a class="bf-linkbtn" href="{{ 'news'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>
+{# Clientlix core patch: the title and date in a short hero, the post in a glass card (CF-135 redesign). #}
+<header class="bf-store-head cf-pub-head mt-2 mb-4">
+    <h1 dir="auto">{{ post.title }}</h1>
+    <p>{{ (post.publish_at ?? post.created_at)|format_datetime }}{% if post.author.name is defined %} {{ 'by'|trans }} {{ post.author.name }}{% endif %}</p>
+</header>
+<article class="card bf-card">
+    <div class="card-body news-post-body p-4 p-lg-5" dir="auto">
+        {% if post.image %}<img class="img-fluid rounded mb-3" src="{{ post.image }}" alt="{{ post.title }}">{% endif %}
+        {{ (post.content ?? '')|markdown_to_html }}
+    </div>
+</article>
+{% endblock %}

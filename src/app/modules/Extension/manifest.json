@@ -1,0 +1,7 @@
+{
+  "id": "extension",
+  "type": "mod",
+  "name": "Extensions",
+  "description": "Clientlix core module",
+  "version": "1.0.0"
+}

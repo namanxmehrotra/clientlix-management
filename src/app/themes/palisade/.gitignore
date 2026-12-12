@@ -1,0 +1,3 @@
+node_modules/
+assets-src/.build/
+html/partials/asset_version.html.twig

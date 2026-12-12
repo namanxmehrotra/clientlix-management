@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * Copyright 2022-2025 FOSSBilling
+ * SPDX-License-Identifier: Apache-2.0.
+ *
+ * @copyright FOSSBilling (https://www.fossbilling.org)
+ * @license http://www.apache.org/licenses/LICENSE-2.0 Apache-2.0
+ */
+// Clientlix: only public/ is served; the application is in app/ beside it.
+require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'load.php';
+
+use Clientlix\Http\ApiResponseFactory;
+use Clientlix\Http\ResponseFactory;
+use Symfony\Component\Filesystem\Path;
+use Symfony\Component\HttpFoundation\JsonResponse;
+
+/* @var Symfony\Component\HttpFoundation\Request $request */
+global $request;
+
+$di = include Path::join(PATH_APP, 'di.php');
+$di['translate']();
+$apiResponseFactory = new ApiResponseFactory();
+// Clientlix core patch: the API request log keeps each gateway notice when ticked (Activity/ApiLog.php).
+Clientlix\Mod\Activity\ApiLog::webhook($di, $request);
+
+$invoiceID = $request->get('invoice_id');
+if ($invoiceID !== null) {
+    $invoiceID = filter_var($invoiceID, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($invoiceID === false) {
+        emitResponse(new JsonResponse(['result' => null, 'error' => ['message' => 'Invalid invoice ID']], 400));
+    }
+}
+
+$gatewayID = $request->get('gateway_id');
+
+if ($gatewayID !== null) {
+    $gatewayID = filter_var($gatewayID, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($gatewayID === false) {
+        emitResponse(new JsonResponse(['result' => null, 'error' => ['message' => 'Invalid gateway ID']], 400));
+    }
+}
+
+// Clientlix core patch (0.8.9 port): bound callback input before parsing or queuing it.
+$rawBody = stream_get_contents($request->getContent(true), Clientlix\Mod\Invoice\ServiceTransaction::MAX_CALLBACK_BODY_SIZE + 1);
+if ($rawBody === false || strlen($rawBody) > Clientlix\Mod\Invoice\ServiceTransaction::MAX_CALLBACK_BODY_SIZE) {
+    emitResponse(new JsonResponse(['result' => null, 'error' => ['message' => 'Callback body is too large']], 413));
+}
+
+$ipn = [
+    'invoice_id' => $invoiceID,
+    'gateway_id' => $gatewayID,
+    'source' => 'ipn',
+    'get' => $request->query->all(),
+    'post' => $request->request->all(),
+    'server' => $request->server->all(),
+    'http_raw_post_data' => $rawBody,
+];
+
+// Clientlix core patch: PayPal Auto-Pay's notices about a billing agreement (cancelled at PayPal) name no invoice.
+if ($gatewayID !== null && $di['dbal']->fetchOne('SELECT gateway FROM pay_gateway WHERE id = ?', [$gatewayID]) === 'PayPalAutoPay') {
+    $ipn['skip_validation'] = true;
+}
+// Clientlix core patch: PayU's payment webhooks (one address set in the PayU dashboard) name no invoice: its txnid does.
+if ($gatewayID !== null && $di['dbal']->fetchOne('SELECT gateway FROM pay_gateway WHERE id = ?', [$gatewayID]) === 'PayU') {
+    $ipn['skip_validation'] = true;
+}
+
+$contentType = $request->headers->get('Content-Type', '');
+$isJsonWebhook = str_contains((string) $contentType, 'application/json') && !empty($rawBody);
+if ($isJsonWebhook) {
+    $ipn['skip_validation'] = true;
+}
+
+try {
+    // Clientlix core patch: a GoCardless webhook it did not sign gets 498, as GoCardless asks, and is never recorded.
+    if ($gatewayID !== null && $di['dbal']->fetchOne('SELECT gateway FROM pay_gateway WHERE id = ?', [$gatewayID]) === 'GoCardless'
+        && !$di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($di['db']->getExistingModelById('PayGateway', $gatewayID))->webhookSigned($rawBody, (string) $request->headers->get('Webhook-Signature', ''))) {
+        emitResponse(new JsonResponse(['result' => null, 'error' => ['message' => 'Invalid webhook signature']], 498));
+    }
+    $service = $di['mod_service']('invoice', 'transaction');
+
+    // JSON webhooks (Stripe, etc.) require fast 2xx acknowledgment.
+    // When running under FastCGI, decouple the HTTP response from processing:
+    // create the transaction, send 200, then finish in the background via
+    // fastcgi_finish_request().
+    if ($isJsonWebhook && function_exists('fastcgi_finish_request')) {
+        $transactionId = $service->create($ipn);
+        $response = $apiResponseFactory->create($transactionId);
+        sendResponse($response);
+        fastcgi_finish_request();
+
+        // Process in the background; errors are logged on the transaction.
+        $service->processAndCatchErrors((int) $transactionId);
+
+        return;
+    }
+
+    $output = $service->createAndProcess($ipn);
+    $response = $apiResponseFactory->create($output);
+} catch (Exception $e) {
+    Clientlix\Mod\Activity\ApiLog::$webhookError = $e->getMessage();
+    $response = $apiResponseFactory->create(null, $e);
+}
+
+// redirect to invoice if gateways requires
+if ($request->query->has('redirect') && $request->query->has('invoice_hash')) {
+    $invoiceHash = $request->query->get('invoice_hash');
+    // Clientlix core patch: back only to the invoice the address names and its hash matches, on the site the payer came back to.
+    $url = $di['mod_service']('Invoice', 'PayGateway')->invoiceReturnUrl($invoiceID ?: null, is_string($invoiceHash) ? $invoiceHash : '');
+    if ($url !== null) {
+        emitResponse((new ResponseFactory())->redirect($url));
+    }
+}
+
+emitResponse($response);

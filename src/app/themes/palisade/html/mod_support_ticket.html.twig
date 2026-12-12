@@ -1,0 +1,283 @@
+{# Clientlix: FOSSBilling's ticket page with the help desk name translated, a plain text reply box
+   instead of the English-only rich editor, and ticket attachments (Clientlix: each message's
+   files, and files for the reply). #}
+{% extends request.ajax ? "layout_blank.html.twig" : "layout_default.html.twig" %}
+{% set active_menu = 'support' %}
+
+{% import "macro_functions.html.twig" as mf %}
+{% set is_guest_ticket = ticket.author.role|default('') == 'guest' %}
+{# Clientlix core patch: a closed ticket takes a reply when its help desk allows reopening, also from a guest (as Guest::ticket_reply()). #}
+{% set can_reply = ticket.status != 'closed' or ticket.helpdesk.can_reopen %}
+
+{% block meta_title %}{{ ticket.subject }}{% endblock %}
+
+{% block head %}
+    {{ 'css/markdown.css' | public_asset_url | stylesheet_tag }}
+{% endblock %}
+
+{% block body_class %}support-ticket{% endblock %}
+{% block breadcrumb %}
+    {% if is_guest_ticket %}
+        <li class="breadcrumb-item"><a href="{{ 'support/contact-us'|url }}">{{ 'Contact Us'|trans }}</a></li>
+    {% else %}
+        <li class="breadcrumb-item"><a href="{{ 'support'|url }}">{{ 'Support Tickets'|trans }}</a></li>
+    {% endif %}
+    <li class="breadcrumb-item active" aria-current="page"><bdi>{{ ticket.subject }}</bdi></li>
+{% endblock %}
+
+{% block content %}
+{# Clientlix core patch: a Back link to the list this page belongs to. #}
+<a class="bf-linkbtn" href="{{ (is_guest_ticket ? 'support/contact-us' : 'support')|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>
+    {# Clientlix core patch: a summary card first (subject, status, help desk, urgency and dates, Reply and Close), then the conversation as a thread with the client's and staff messages on their own sides (CF-135 redesign). #}
+    <div class="card cf-svc-hero cf-tk-hero mb-4">
+        <div class="card-body">
+            <div class="cf-svc-head">
+                <span class="clientlix-hosting-monogram is-large" aria-hidden="true"><svg class="icon"><use href="#headset"/></svg></span>
+                <div class="min-w-0 flex-grow-1">
+                    <span class="cf-tk-number">{{ 'Ticket'|trans }} <bdi>#{{ ticket.id }}</bdi></span>
+                    <h1 class="cf-tk-title"><bdi>{{ ticket.subject }}</bdi></h1>
+                    {{ mf.status_badge(ticket.status, 'ticket') }}
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if can_reply %}
+                        <button class="btn btn-primary btn-sm" id="reply-to-btn">{{ 'Reply'|trans }}</button>
+                    {% endif %}
+                    {% if ticket.status != 'closed' %}
+                        <button class="btn btn-secondary btn-sm" type="button" id="ticket-close">{{ 'Close Ticket'|trans }}</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <dl class="bf-facts cf-svc-facts">
+            <div class="bf-fact"><dt>{{ 'Help Desk'|trans }}</dt><dd>{{ ticket.helpdesk.name|trans }}</dd></div>
+            <div class="bf-fact"><dt>{{ 'Urgency'|trans }}</dt><dd>{{ {'high': 'High', 'medium': 'Medium', 'low': 'Low'}[ticket.priority_level|default('medium')]|default('Medium')|trans }}</dd></div>
+            <div class="bf-fact"><dt>{{ 'Time Opened'|trans }}</dt><dd>{{ ticket.created_at|format_date }}</dd></div>
+            {% if ticket.updated_at|default(null) %}
+                <div class="bf-fact"><dt>{{ 'Last updated'|trans }}</dt><dd>{{ ticket.updated_at|format_date }}</dd></div>
+            {% endif %}
+            {% if ticket.rel_type|default('') == 'order' and ticket.rel_id %}
+                <div class="bf-fact"><dt>{{ 'Related To'|trans }}</dt><dd><a href='{{ "order/service/manage/#{ticket.rel_id}"|url }}'>{{ 'Service #'|trans }} {{ ticket.rel_id }}</a></dd></div>
+            {% endif %}
+        </dl>
+    </div>
+
+    <div class="cf-tk-thread">
+        {% for i, message in ticket.messages %}
+            {% set is_staff = message.author.role|default('') == 'admin' %}
+            <div class="card cf-tk-msg {{ is_staff ? 'ticket-message-staff is-staff' : 'is-client' }}">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+                        {{ avatar(message.author.email|default(''), 40, 'img-thumbnail d-none d-md-block', null, 'div') }}
+                        <div class="d-flex flex-column align-items-start">
+                            <span class="fw-semibold">
+                                {{ message.author.name }}
+                            </span>
+                            {% if is_staff %}
+                                <span class="badge text-bg-primary">
+                                        {{ 'Operator'|trans }}
+                                    </span>
+                            {% elseif message.author.clientlix_user|default(false) %}
+                                {# Written by an authorized user (Clientlix). #}
+                                <span class="badge text-bg-info" data-clientlix-ticket-user>
+                                        {{ 'Authorized user'|trans }}
+                                    </span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">
+                                        {{ 'You'|trans }}
+                                    </span>
+                            {% endif %}
+                        </div>
+                        <span class="text-muted fs-7">{{ 'on :date'|trans({ ':date': message.created_at|format_date }) }}</span>
+                    </div>
+                    {% if can_reply %}
+                        <div class="d-flex gap-3 align-items-center">
+                            <span class="text-muted fs-7"><bdi>#{{ message.id }}</bdi></span>
+                            <button class="btn btn-outline-secondary btn-quote-reply"
+                                    message-quote="{{ mf.markdown_quote(message.content) }}"
+                                    data-bs-toggle="tooltip" data-bs-title="{{ 'Quote Reply'|trans }}">
+                                <svg class="icon"><use href="#quote" /></svg>
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {# Clientlix core patch: a ticket message keeps its line breaks (ticket_to_html). #}
+                    <article class="markdown-body bg-transparent text-reset" id="message-{{ message.id }}">
+                        {{ (message.content ?? '')|ticket_to_html }}
+                    </article>
+                    {% include 'partials/ticket_files.html.twig' %}
+                    {# Rate a staff reply, 1 to 5 stars, once, as WHMCS (Support/TicketFeedback.php). #}
+                    {% if is_staff and ticket.ratings_on|default(false) %}
+                        {% set stars = ticket.message_ratings[message.id]|default(0) %}
+                        <div class="d-flex flex-wrap align-items-center gap-1 mt-3 pt-2 border-top" data-reply-rating="{{ message.id }}">
+                            {% if stars %}
+                                <span class="fs-5 lh-1" role="img" aria-label="{{ ':stars of 5 stars'|trans({ ':stars': stars }) }}">{% for n in 1..5 %}<span class="{{ n <= stars ? 'text-warning' : 'text-body-tertiary' }}">★</span>{% endfor %}</span>
+                                <span class="text-muted small ms-1">{{ 'You rated this reply.'|trans }}</span>
+                            {% else %}
+                                <span class="text-muted small me-1">{{ 'Rate this reply:'|trans }}</span>
+                                {% for n in 1..5 %}
+                                    <button type="button" class="btn btn-link p-0 fs-5 lh-1 text-body-tertiary text-decoration-none" data-rate="{{ n }}" aria-label="{{ ':stars of 5 stars'|trans({ ':stars': n }) }}">★</button>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {# The feedback form's link while it waits for an answer, as WHMCS (Support/TicketFeedback.php). #}
+    {% if ticket.feedback_url|default(null) %}
+        <div class="mt-3 alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span>{{ 'How did we do? Tell us about the support you received on this ticket.'|trans }}</span>
+            <a class="btn btn-primary btn-sm" href="{{ ticket.feedback_url }}">{{ 'Give Feedback'|trans }}</a>
+        </div>
+    {% endif %}
+    {% if not can_reply %}
+        <div class="mt-3 alert alert-secondary text-center">{{ 'Ticket was closed and cannot be reopened.'|trans }}</div>
+    {% else %}
+        {% if ticket.status == 'closed' %}
+            <div class="mt-3 alert alert-secondary text-center">{{ 'This ticket was closed, but you can still reopen it by replying.'|trans }}</div>
+        {% endif %}
+        <div class="card mt-3 cf-tk-reply" id="reply-to">
+            <div class="card-body">
+                <form id="ticket-reply-form">
+                    {% if is_guest_ticket %}
+                        <input type="hidden" name="hash" value="{{ ticket.hash }}">
+                    {% else %}
+                        <input type="hidden" name="id" value="{{ ticket.id }}">
+                    {% endif %}
+                    <label class="form-label fw-semibold" for="ticket-reply-text">{{ 'Reply'|trans }}</label>
+                    <textarea name="content" cols="5" rows="10" class="form-control" dir="auto" required="required"
+                              id="ticket-reply-text"></textarea>
+                    {% if not is_guest_ticket %}
+                        {% include 'partials/ticket_upload.html.twig' with { ticket_id: ticket.id } %}
+                    {% endif %}
+                    <button class="mt-2 btn btn-primary" type="submit" id="post-reply-btn"
+                            value="{{ 'Post'|trans }}">{{ 'Post'|trans }}</button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+    {# Clientlix: server access and other secrets (Support/TicketSecrets.php); signed-in clients only. #}
+    {% if not is_guest_ticket %}
+        {{ include('partials/ticket_secrets.html.twig') }}
+    {% endif %}
+{% endblock %}
+
+{% block js %}
+    <script nonce="{{ csp_nonce }}">
+        document.addEventListener("DOMContentLoaded", function () {
+            const ticketReplyForm = document.getElementById('ticket-reply-form');
+            const closeTicketBtn = document.getElementById('ticket-close');
+            const postReplyBtn = document.getElementById('post-reply-btn');
+            const replyToMessageBtn = document.querySelectorAll('.btn-quote-reply');
+            const ticketReplyTextArea = document.getElementById('ticket-reply-text');
+            const supportApi = Clientlix.api.{{ is_guest_ticket ? 'guest' : 'client' }};
+
+            // Plain text box: keep each line break (Markdown hard break; blank lines stay paragraphs).
+            const keepLineBreaks = (text) => (text || '').replace(/\r\n?/g, '\n').replace(/([^\n])\n(?=[^\n])/g, '$1  \n');
+            ticketReplyForm?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const reply = Clientlix.tools.serializeFormDataToObject(new FormData(ticketReplyForm));
+                reply.content = keepLineBreaks(reply.content);
+                supportApi.post('support/ticket_reply', reply,
+                    () => {
+                        flashMessage({
+                            message: {{ 'Posted reply'|trans|json_encode|raw }},
+                            reload: true
+                        });
+                    },
+                    // Clientlix: an error hides the loader again (it stayed over the page).
+                    (res) => { hideLoader(); Clientlix.message(res.message, 'error'); }
+                )
+            });
+
+            closeTicketBtn?.addEventListener('click', (e) => {
+                e.preventDefault();
+                toggleLoader();
+                supportApi.post('support/ticket_close', Clientlix.tools.serializeFormDataToObject(new FormData(ticketReplyForm)),
+                    () => {
+                        flashMessage({
+                            message: {{ 'Closed ticket #:id'|trans({ ':id': ticket.id })|json_encode|raw }},
+                            reload: true
+                        });
+                    },
+                    // Clientlix: an error hides the loader again (it stayed over the page).
+                    (res) => { hideLoader(); Clientlix.message(res.message, 'error'); }
+                )
+            });
+
+            postReplyBtn?.addEventListener('click', () => {
+                if (document.getElementById('ticket-reply-text').value.length > 0) {
+                    toggleLoader();
+                }
+            });
+
+            // Reply stars (TicketFeedback): highlight up to the pointed star; a click rates the reply.
+            document.querySelectorAll('[data-reply-rating]').forEach((box) => {
+                const stars = box.querySelectorAll('[data-rate]');
+                const paint = (upTo) => stars.forEach((star) => {
+                    star.classList.toggle('text-warning', Number(star.dataset.rate) <= upTo);
+                    star.classList.toggle('text-body-tertiary', Number(star.dataset.rate) > upTo);
+                });
+                stars.forEach((star) => {
+                    star.addEventListener('mouseenter', () => paint(Number(star.dataset.rate)));
+                    star.addEventListener('focus', () => paint(Number(star.dataset.rate)));
+                    star.addEventListener('click', () => {
+                        const rating = { message_id: box.dataset.replyRating, rating: star.dataset.rate };
+                        {% if is_guest_ticket %}rating.hash = {{ ticket.hash|json_encode|raw }};{% else %}rating.id = {{ ticket.id }};{% endif %}
+                        supportApi.post('support/ticket_message_rate', rating,
+                            () => flashMessage({ message: {{ 'Thank you for rating this reply.'|trans|json_encode|raw }}, reload: true }),
+                            (res) => Clientlix.message(res.message, 'error'));
+                    });
+                });
+                box.addEventListener('mouseleave', () => paint(0));
+            });
+
+            replyToMessageBtn.forEach((reply) => {
+                reply.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    let quote = e.currentTarget.getAttribute('message-quote');
+                    quote = quote.replace(/^\s*$(?:\r\n?|\n)/gm, '');
+                    if (ticketReplyTextArea.editor) {
+                        ticketReplyTextArea.editor.setData(quote);
+                        ticketReplyTextArea.editor.focus();
+                    } else {
+                        ticketReplyTextArea.value = quote;
+                        // Let the box take the direction of the quoted text (palisade.js).
+                        ticketReplyTextArea.dispatchEvent(new Event('input'));
+                        ticketReplyTextArea.focus();
+                    }
+                });
+            })
+
+            document.getElementById('reply-to-btn')?.addEventListener('click', () => {
+                if (ticketReplyTextArea.editor) {
+                    ticketReplyTextArea.editor.focus();
+                } else {
+                    ticketReplyTextArea.focus();
+                }
+            });
+
+            const hideLoader = () => {
+                const loader = document.querySelector('.wait');
+                if (loader) {
+                    loader.style.display = 'none';
+                }
+            };
+
+            const toggleLoader = () => {
+                let loader = document.querySelector('.wait');
+                if (!loader) {
+                    return;
+                }
+                if (loader.style.display === 'none') {
+                    loader.style.display = 'block';
+                } else {
+                    loader.style.display = 'none';
+                }
+            }
+        });
+    </script>
+{% endblock %}

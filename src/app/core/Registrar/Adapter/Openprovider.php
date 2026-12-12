@@ -1,0 +1,376 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * Openprovider registrar adapter (Clientlix).
+ *
+ * Based on the OpenProvider adapter for FOSSBilling by Devife (https://github.com/Devife/fossbilling-registrar-openprovider,
+ * Apache-2.0), rewritten for Clientlix. Uses the Openprovider REST API (https://docs.openprovider.com):
+ * POST /v1/auth/login gives a bearer token for the other calls; the registrar's test mode uses the sandbox
+ * (https://api.sandbox.openprovider.nl; the old http port 8480 no longer answers) with a sandbox account. Each registration, transfer and contact change
+ * creates an Openprovider customer (contact handle) for each role's details. .us names ask the nexus questions on the
+ * order form (getDomainFields()), sent as the customer's extension data.
+ */
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
+
+class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implements Registrar_TldPrices, Registrar_TransferStatus
+{
+    private const LIVE_URL = 'https://api.openprovider.eu/v1';
+    private const SANDBOX_URL = 'https://api.sandbox.openprovider.nl/v1';
+    private const PRICE_SLICE = 25;
+
+    public $config = [
+        'username' => null,
+        'password' => null,
+    ];
+
+    private ?string $token = null;
+
+    public function __construct($options)
+    {
+        if (empty($options['username']) || empty($options['password'])) {
+            throw new Registrar_Exception(':domain_registrar is not fully configured. Please configure the :missing', [':domain_registrar' => 'Openprovider', ':missing' => 'username and password'], 3001);
+        }
+
+        $this->config['username'] = trim((string) $options['username']);
+        $this->config['password'] = (string) $options['password'];
+    }
+
+    public static function getConfig(): array
+    {
+        return [
+            'label' => __trans('Manages domains on Openprovider through its API. Use an Openprovider API user, allow this server\'s IP address for it, and keep enough account funds for registrations and renewals. Openprovider auto-renewal is turned off for every domain: Clientlix renews a domain when its renewal invoice is paid. With test mode on, enter the username and password of your Openprovider sandbox account.'),
+            'form' => [
+                'username' => ['text', [
+                    'label' => __trans('Username'),
+                    'description' => __trans('Your Openprovider API username.'),
+                    'required' => true,
+                ]],
+                'password' => ['password', [
+                    'label' => __trans('Password'),
+                    'required' => true,
+                    'secret' => true,
+                ]],
+            ],
+        ];
+    }
+
+    public static function getSecretFields(): array
+    {
+        return ['password'];
+    }
+
+    public static function getDomainFields(string $tld, string $action = 'register'): array
+    {
+        // Openprovider keeps the .us answers on the owner's handle, which registrations and transfers both create.
+        return strtolower($tld) === '.us' ? self::usNexusFields() : [];
+    }
+
+    public function isDomainAvailable(Registrar_Domain $domain): bool
+    {
+        $result = $this->check($domain);
+        if ($result['status'] === 'free' && !empty($result['is_premium'])) {
+            throw new Registrar_Exception('Premium domains cannot be registered.');
+        }
+
+        return $result['status'] === 'free';
+    }
+
+    public function isDomaincanBeTransferred(Registrar_Domain $domain): bool
+    {
+        $result = $this->check($domain);
+        // A premium name costs more than the TLD's transfer price.
+        if ($result['status'] === 'active' && !empty($result['is_premium'])) {
+            throw new Registrar_Exception('Premium domains cannot be transferred.');
+        }
+
+        return $result['status'] === 'active';
+    }
+
+    public function modifyNs(Registrar_Domain $domain): bool
+    {
+        $this->request('PUT', '/domains/' . $this->domainId($domain), ['name_servers' => $this->nameservers($domain)]);
+
+        return true;
+    }
+
+    public function modifyContact(Registrar_Domain $domain): bool
+    {
+        $this->request('PUT', '/domains/' . $this->domainId($domain), $this->handles($domain));
+
+        return true;
+    }
+
+    public function transferDomain(Registrar_Domain $domain): bool
+    {
+        // The code is optional: .uk transfers before 9 February 2027 have none (the owner changes the IPS tag instead).
+        $this->request('POST', '/domains/transfer', ['domain' => $this->name($domain)] + array_filter(['auth_code' => trim((string) $domain->getEpp())]) + [
+            'autorenew' => 'off',
+            'is_private_whois_enabled' => (bool) $domain->getPrivacyEnabled(),
+            'name_servers' => $this->nameservers($domain),
+        ] + $this->handles($domain));
+
+        return true;
+    }
+
+    public function getTransferStatus(Registrar_Domain $domain): array
+    {
+        $status = (string) ($this->request('GET', '/domains/' . $this->domainId($domain))['status'] ?? '');
+
+        // ACT active, FAI failed; REQ (requested), SCH (scheduled) and PEN (awaiting approval) are still under way.
+        return ['status' => match ($status) {
+            'ACT' => Registrar_TransferStatus::COMPLETED,
+            'FAI' => Registrar_TransferStatus::FAILED,
+            default => Registrar_TransferStatus::PENDING,
+        }, 'message' => $status];
+    }
+
+    public function getDomainDetails(Registrar_Domain $domain): Registrar_Domain
+    {
+        $info = $this->request('GET', '/domains/' . $this->domainId($domain));
+
+        $details = new Registrar_Domain();
+        $details->setSld($domain->getSld());
+        $details->setTld($domain->getTld());
+        $details->setRegistrationTime(strtotime((string) ($info['creation_date'] ?? '')) ?: null);
+        $details->setExpirationTime(strtotime((string) ($info['expiration_date'] ?? '')) ?: $domain->getExpirationTime());
+        $details->setLocked(!empty($info['is_locked']));
+        $details->setPrivacyEnabled(!empty($info['is_private_whois_enabled']));
+        $details->setEpp($domain->getEpp());
+        $i = 1;
+        foreach ($info['name_servers'] ?? [] as $host) {
+            if ($i <= 5 && trim((string) ($host['name'] ?? '')) !== '') {
+                $details->{'setNs' . $i++}(strtolower(trim((string) $host['name'])));
+            }
+        }
+        // Openprovider returns contact handles, not contacts: keep Clientlix's copy.
+        if ($domain->getContactRegistrar() instanceof Registrar_Domain_Contact) {
+            foreach (['Registrar', 'Admin', 'Tech', 'Billing'] as $role) {
+                $details->{'setContact' . $role}($domain->getContactRegistrar());
+            }
+        }
+
+        return $details;
+    }
+
+    public function getEpp(Registrar_Domain $domain): string
+    {
+        return (string) ($this->request('GET', '/domains/' . $this->domainId($domain) . '/authcode')['auth_code'] ?? '');
+    }
+
+    public function registerDomain(Registrar_Domain $domain): bool
+    {
+        $this->request('POST', '/domains', [
+            'domain' => $this->name($domain),
+            'period' => min(10, max(1, (int) $domain->getRegistrationPeriod())),
+            'unit' => 'y',
+            'autorenew' => 'off',
+            'is_private_whois_enabled' => (bool) $domain->getPrivacyEnabled(),
+            'name_servers' => $this->nameservers($domain),
+        ] + $this->handles($domain));
+
+        return true;
+    }
+
+    public function renewDomain(Registrar_Domain $domain): bool
+    {
+        $this->request('POST', '/domains/' . $this->domainId($domain) . '/renew', ['period' => max(1, (int) $domain->getRegistrationPeriod())]);
+
+        return true;
+    }
+
+    public function deleteDomain(Registrar_Domain $domain): bool
+    {
+        // A cancelled domain is left to expire unrenewed (as WHMCS), never deleted from the registry.
+        $this->getLog()->info(sprintf('%s was cancelled; Openprovider keeps it until it expires.', $domain->getName()));
+
+        return true;
+    }
+
+    public function enablePrivacyProtection(Registrar_Domain $domain): bool
+    {
+        $this->request('PUT', '/domains/' . $this->domainId($domain), ['is_private_whois_enabled' => true]);
+
+        return true;
+    }
+
+    public function disablePrivacyProtection(Registrar_Domain $domain): bool
+    {
+        $this->request('PUT', '/domains/' . $this->domainId($domain), ['is_private_whois_enabled' => false]);
+
+        return true;
+    }
+
+    public function lock(Registrar_Domain $domain): bool
+    {
+        $this->request('PUT', '/domains/' . $this->domainId($domain), ['is_locked' => true]);
+
+        return true;
+    }
+
+    public function unlock(Registrar_Domain $domain): bool
+    {
+        $this->request('PUT', '/domains/' . $this->domainId($domain), ['is_locked' => false]);
+
+        return true;
+    }
+
+    /** The account's one-year price per action of the active TLDs (GET /tlds), in the reseller's currency ("reseller", not the TLD's "product" currency). */
+    public function getTldPrices(array $tlds = []): array
+    {
+        if ($tlds === []) {
+            $offset = 0;
+            do {
+                $page = $this->request('GET', '/tlds', ['status' => 'ACT', 'only_names' => 'true', 'limit' => 1000, 'offset' => $offset]);
+                $rows = (array) ($page['results'] ?? []);
+                foreach ($rows as $row) {
+                    $tlds[] = '.' . strtolower(ltrim($row['name'], '.'));
+                }
+                $offset += count($rows);
+            } while ($rows !== [] && $offset < (int) ($page['total'] ?? 0));
+        }
+
+        $now = array_slice($tlds, 0, self::PRICE_SLICE);
+        // ListTlds requires unindexed query keys for a batch.
+        $extensions = array_map(static fn (string $tld): string => 'extensions=' . rawurlencode(ltrim($tld, '.')), $now);
+        $reply = $now === [] ? [] : $this->request('GET', '/tlds?' . implode('&', $extensions), ['status' => 'ACT', 'with_price' => 'true', 'limit' => self::PRICE_SLICE]);
+        $year = static fn (mixed $p): ?float => is_numeric($p['reseller']['price'] ?? null) ? (float) $p['reseller']['price'] : null;
+        $currency = '';
+        $prices = [];
+        foreach ((array) ($reply['results'] ?? []) as $row) {
+            $p = is_array($row['prices'] ?? null) ? $row['prices'] : [];
+            $costs = ['register' => $year($p['create_price'] ?? null), 'renew' => $year($p['renew_price'] ?? null), 'transfer' => $year($p['transfer_price'] ?? null)];
+            // A TLD without a price is not priced, and says nothing about the currency.
+            if (array_filter($costs, 'is_float') === []) {
+                continue;
+            }
+            $prices['.' . strtolower(ltrim($row['name'], '.'))] = $costs;
+            // A slice may have only renewal or transfer prices: any of them names the currency.
+            $currency = $currency !== '' ? $currency : strtoupper((string) ($p['create_price']['reseller']['currency'] ?? $p['renew_price']['reseller']['currency'] ?? $p['transfer_price']['reseller']['currency'] ?? ''));
+        }
+
+        return ['currency' => $currency !== '' ? $currency : 'EUR', 'prices' => $prices, 'remaining' => array_slice($tlds, self::PRICE_SLICE)];
+    }
+
+    /** One API call; returns its data. A refusal (code other than 0) is a registrar error with Openprovider's reason. */
+    private function request(string $method, string $path, array $body = [], bool $login = false): array
+    {
+        $options = ['timeout' => 60];
+        if (!$login) {
+            $options['auth_bearer'] = $this->token ??= (string) ($this->request('POST', '/auth/login', ['username' => $this->config['username'], 'password' => $this->config['password'], 'ip' => '0.0.0.0'], true)['token'] ?? '');
+        }
+        $options[$method === 'GET' ? 'query' : 'json'] = $body;
+
+        try {
+            $content = $this->getHttpClient()->request($method, ($this->_testMode ? self::SANDBOX_URL : self::LIVE_URL) . $path, $options)->getContent(false);
+        } catch (ExceptionInterface $e) {
+            $this->getLog()->err('Openprovider ' . $method . ' ' . $path . ' HTTP error: ' . $e->getMessage());
+
+            throw new Registrar_Exception('Could not reach :registrar: :error', [':registrar' => 'Openprovider', ':error' => $path]);
+        }
+
+        $reply = json_decode($content, true);
+        if (!is_array($reply) || !isset($reply['code'])) {
+            throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Openprovider', ':command' => $method . ' ' . $path]);
+        }
+        if ((int) $reply['code'] !== 0) {
+            $this->getLog()->err(sprintf('Openprovider %s %s refused: %s %s', $method, $path, $reply['code'], $reply['desc'] ?? ''));
+
+            throw new Registrar_Exception(':registrar refused the request: :error', [':registrar' => 'Openprovider', ':error' => (string) ($reply['desc'] ?? $reply['code'])]);
+        }
+        if ($login && empty($reply['data']['token'])) {
+            throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Openprovider', ':command' => 'auth/login']);
+        }
+
+        return is_array($reply['data'] ?? null) ? $reply['data'] : [];
+    }
+
+    private function name(Registrar_Domain $domain): array
+    {
+        return ['name' => $domain->getSld(), 'extension' => ltrim((string) $domain->getTld(), '.')];
+    }
+
+    private function check(Registrar_Domain $domain): array
+    {
+        $result = $this->request('POST', '/domains/check', ['domains' => [$this->name($domain)]])['results'][0] ?? null;
+        if (!is_array($result) || !isset($result['status'])) {
+            throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Openprovider', ':command' => 'domains/check']);
+        }
+
+        return $result;
+    }
+
+    private function domainId(Registrar_Domain $domain): int
+    {
+        foreach ($this->request('GET', '/domains', ['full_name' => $domain->getName(), 'limit' => 10])['results'] ?? [] as $found) {
+            if (strcasecmp(($found['domain']['name'] ?? '') . '.' . ($found['domain']['extension'] ?? ''), $domain->getName()) === 0) {
+                return (int) $found['id'];
+            }
+        }
+
+        throw new Registrar_Exception(':domain was not found in the account at :registrar.', [':registrar' => 'Openprovider', ':domain' => $domain->getName()]);
+    }
+
+    private function nameservers(Registrar_Domain $domain): array
+    {
+        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
+        if (count($hosts) < 2) {
+            throw new Registrar_Exception('At least two name servers are required.');
+        }
+
+        return array_map(fn (string $host, int $i) => ['name' => $host, 'seq_nr' => $i + 1], $hosts, array_keys($hosts));
+    }
+
+    /** A new customer handle for each role (owner, admin, tech, billing), one per distinct contact. */
+    private function handles(Registrar_Domain $domain): array
+    {
+        $h = $this->roleHandles($domain, fn (Registrar_Domain_Contact $c): string => $this->customer($domain, $c));
+
+        return ['owner_handle' => $h['registrant'], 'admin_handle' => $h['admin'], 'tech_handle' => $h['tech'], 'billing_handle' => $h['billing']];
+    }
+
+    private function customer(Registrar_Domain $domain, Registrar_Domain_Contact $c): string
+    {
+        $cc = (string) preg_replace('/\D+/', '', (string) $c->getTelCc());
+        $tel = (string) preg_replace('/\D+/', '', (string) $c->getTel());
+        // The international form drops the national trunk 0 (Italian numbers keep it).
+        if ($cc !== '39') {
+            $tel = ltrim($tel, '0');
+        }
+        // Openprovider requires the house number apart: the last one in line 1 ("12 Main St", "Hauptstr. 12"), else in line 2.
+        $pattern = '/^(.*)(?<!\S)(\d+[[:alpha:]]?)(?!\S)(.*)$/su';
+        [$line1, $line2] = [trim((string) $c->getAddress1()), trim((string) $c->getAddress2())];
+        if (preg_match($pattern, $line1, $m)) {
+            $m[3] .= $line2 === '' ? '' : ', ' . $line2;
+        } elseif (!preg_match($pattern, implode(', ', array_filter([$line1, $line2])), $m)) {
+            throw new Registrar_Exception(':registrar needs a house number in the client\'s address.', [':registrar' => 'Openprovider']);
+        }
+        [$street, $number] = [trim((string) preg_replace(['/\s+/u', '/ ,/'], [' ', ','], $m[1] . $m[3]), ' ,'), $m[2]];
+
+        $customer = [
+            'name' => ['first_name' => (string) $c->getFirstName(), 'last_name' => (string) $c->getLastName()],
+            'company_name' => (string) $c->getCompany(),
+            'email' => (string) $c->getEmail(),
+            'phone' => ['country_code' => '+' . $cc, 'area_code' => substr($tel, 0, 3), 'subscriber_number' => substr($tel, 3)],
+            'address' => ['street' => $street, 'number' => $number, 'zipcode' => (string) $c->getZip(), 'city' => (string) $c->getCity(),
+                'state' => (string) $c->getState(), 'country' => strtoupper((string) $c->getCountry())],
+        ];
+        $f = $domain->getFields();
+        // The nexus answers are the registrant's: never on another role's contact (CF-240).
+        if ($domain->getTld() === '.us' && $c === $domain->getContactRegistrar()) {
+            // Openprovider writes C31 and C32 with the organisation's country: C31/DE.
+            $category = (string) ($f['nexus_category'] ?? '');
+            if (in_array($category, ['C31', 'C32'], true) && !empty($f['nexus_country'])) {
+                $category .= '/' . strtoupper((string) $f['nexus_country']);
+            }
+            $customer['extension_additional_data'] = [['name' => 'us', 'data' => ['nexus_category' => $category, 'applicant_purpose' => (string) ($f['app_purpose'] ?? '')]]];
+        }
+
+        $handle = (string) ($this->request('POST', '/customers', $customer)['handle'] ?? '');
+        if ($handle === '') {
+            throw new Registrar_Exception(':registrar did not return a contact handle.', [':registrar' => 'Openprovider']);
+        }
+
+        return $handle;
+    }
+}

@@ -1,0 +1,231 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+
+{% block meta_title %}{{ 'Orders Settings'|trans }}{% endblock %}
+
+{% set active_menu = 'system' %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{{ '/'|url }}">
+                <svg class="icon">
+                    <use href="#home" />
+                </svg>
+            </a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{{ 'system'|url }}">{{ 'Settings'|trans }}</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">{{ 'Orders Settings'|trans }}</li>
+    </ol>
+{% endblock %}
+
+{% block content %}
+    {% set params = admin.extension_config_get({ 'ext': 'mod_order' }) %}
+    {# Clientlix core patch: the tabs in a glass pill bar, each section a glass card under a ruled heading, choices as tiles, the Save row stays in view (CF-135 redesign). #}
+    <div class="cf-set">
+        <h2 class="bf-h mb-0">{{ 'Orders Settings'|trans }}</h2>
+        {# Clientlix core patch: the Fraud check tab (Order/FraudCheck.php), saved by its own form. #}
+        <ul class="nav nav-pills cf-set-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link active" href="#tab-index" data-bs-toggle="tab" role="tab">{{ 'General'|trans }}</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#tab-fraud-check" data-bs-toggle="tab" role="tab">{{ 'Fraud check'|trans }}</a>
+            </li>
+        </ul>
+        <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-index" role="tabpanel">
+        <form class="cf-set" method="post" action="{{ 'extension/config_save'|api_url }}" {{ fb_api_form({message: 'Settings Updated'|trans}) }}>
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-3">{{ 'Renewal Logic'|trans }}</h4>
+                    <div class="cf-choices">
+                        <div class="form-check">
+                            <input class="form-check-input" id="radioFromExpirationDay" type="radio" name="order_renewal_logic" value="from_expiration_date" {% if params.order_renewal_logic|default('from_expiration_date') == 'from_expiration_date' %}checked{% endif %}>
+                            <label class="form-check-label" for="radioFromExpirationDay">{{ 'Next date is counted from last order expiration date'|trans }}</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" id="radioFromToday" type="radio" name="order_renewal_logic" value="from_today" {% if params.order_renewal_logic|default('') == 'from_today' %}checked{% endif %}>
+                            <label class="form-check-label" for="radioFromToday">{{ 'Next date is counted from renewal (payment) date'|trans }}</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" id="radioFromGreater" type="radio" name="order_renewal_logic" value="from_greater" {% if params.order_renewal_logic|default('') == 'from_greater' %}checked{% endif %}>
+                            <label class="form-check-label" for="radioFromGreater">{{ 'Next date is counted from last expiration date or renewal date whichever is greater'|trans }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {# Clientlix core patch: Renewal Day, the day of month renewals keep (Order Service periodEnd()). #}
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-2">{{ 'Renewal Day'|trans }}</h4>
+                    <p class="text-secondary mb-3">{{ 'How monthly and yearly services ordered on the 29th, 30th or 31st renew. Dates already set are not changed.'|trans }}</p>
+                    <div class="cf-choices">
+                        <div class="form-check">
+                            <input class="form-check-input" id="radioRenewalDayKeep" type="radio" name="renewal_day" value="keep" {% if params.renewal_day|default('keep') != 'calendar' %}checked{% endif %}>
+                            <label class="form-check-label" for="radioRenewalDayKeep">{{ 'Keep the day the service started, on the last day of shorter months (31 January, 28 February, 31 March)'|trans }}</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" id="radioRenewalDayCalendar" type="radio" name="renewal_day" value="calendar" {% if params.renewal_day|default('keep') == 'calendar' %}checked{% endif %}>
+                            <label class="form-check-label" for="radioRenewalDayCalendar">{{ 'Add calendar months, as WHMCS does (31 January + 1 month = 3 March, then the 3rd)'|trans }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-3">{{ 'Order Visibility'|trans }}</h4>
+                    <label class="form-check form-switch form-switch-2">
+                        <input class="form-check-input" type="checkbox" name="show_addons" value="1" {% if params.show_addons|default(false) %}checked{% endif %}>
+                        <span class="form-check-label">{{ 'Show Addon Orders in Orders List'|trans }}</span>
+                    </label>
+                    <small class="form-hint">{{ 'If disabled, addon orders remain available in the main order view under the Addons tab.'|trans }}</small>
+                    {# Clientlix (Phase 7, #1037): Product/Savings.php. #}
+                    <input type="hidden" name="show_savings" value="0">
+                    <label class="form-check form-switch form-switch-2 mt-3">
+                        <input class="form-check-input" type="checkbox" name="show_savings" value="1" {% if params.show_savings|default('1') != '0' %}checked{% endif %}>
+                        <span class="form-check-label">{{ 'Show savings on longer billing cycles'|trans }}</span>
+                    </label>
+                    <small class="form-hint">{{ 'The store and the order page show "Save 17%" next to a cycle that costs less than paying monthly.'|trans }}</small>
+                    {# Clientlix (Phase 7, #556): Cart/Suggestions.php purge(). #}
+                    <div class="mt-3">
+                        <label class="form-label" for="cart_purge_days">{{ 'Remove unused carts after'|trans }}</label>
+                        <div class="input-group" style="max-width: 14rem">
+                            <input class="form-control" id="cart_purge_days" type="number" min="0" max="3650" name="cart_purge_days" value="{{ params.cart_purge_days|default('') }}" placeholder="30">
+                            <span class="input-group-text">{{ 'days'|trans }}</span>
+                        </div>
+                        <small class="form-hint">{{ 'Carts nobody changed for this long are removed on the cron run. 0 keeps every cart.'|trans }}</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-2">{{ 'Suspension and Cancellation'|trans }}</h4>
+                    <p class="text-secondary mb-3">{{ 'Set when expired orders are suspended, the default reasons used by automated suspension, and when suspended orders past their due date should be cancelled. Domain orders, and orders with "Override Auto-Suspend" ticked on their Edit Order tab, are never suspended or cancelled automatically.'|trans }}</p>
+                    <div class="row g-3">
+                        <div class="col-lg-4">
+                            <label class="form-label" for="batch_suspend_after_days">{{ 'Suspend After Due Date'|trans }}</label>
+                            <div class="input-group">
+                                <input class="form-control" id="batch_suspend_after_days" type="number" min="0" name="batch_suspend_after_days" value="{{ params.batch_suspend_after_days|default('') }}" placeholder="5">
+                                <span class="input-group-text">{{ 'days'|trans }}</span>
+                            </div>
+                            <div class="form-text">{{ '0 suspends on the due date.'|trans }}</div>
+                        </div>
+                        <div class="col-lg-8">
+                            {# Clientlix core patch (forum #181): the reasons in other languages, for the client's suspension and cancellation emails (Order Service reasonText()). #}
+                            {% embed 'mod_system_text_versions.html.twig' with { fields: [{ key: 'batch_suspend_reason', label: 'Auto Suspend Reason'|trans }], values: params } %}
+                                {% block cf_label %}<label class="form-label mb-0" for="batch_suspend_reason">{{ 'Auto Suspend Reason'|trans }}</label>{% endblock %}
+                                {% block cf_field %}<input class="form-control" id="batch_suspend_reason" dir="auto" type="text" name="batch_suspend_reason" value="{{ params.batch_suspend_reason|default('') }}">{% endblock %}
+                            {% endembed %}
+                        </div>
+                        <div class="col-lg-6">
+                            <label class="form-label" for="batch_cancel_suspended">{{ 'Auto Cancellation Policy'|trans }}</label>
+                            <select class="form-select" id="batch_cancel_suspended" name="batch_cancel_suspended">
+                                <option value="1" {{ (params.batch_cancel_suspended ?? '0') ? 'selected' : '' }}>{{ 'Cancel Suspended Orders'|trans }}</option>
+                                <option value="0" {{ (params.batch_cancel_suspended ?? '0') ? '' : 'selected' }}>{{ 'Do Not Cancel Suspended Orders'|trans }}</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-4">
+                            <label class="form-label" for="batch_cancel_suspended_after_days">{{ 'Cancel After Suspension'|trans }}</label>
+                            <div class="input-group">
+                                <input class="form-control" id="batch_cancel_suspended_after_days" type="number" min="0" name="batch_cancel_suspended_after_days" value="{{ params.batch_cancel_suspended_after_days|default('') }}" placeholder="7">
+                                <span class="input-group-text">{{ 'days'|trans }}</span>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">
+                            {% embed 'mod_system_text_versions.html.twig' with { fields: [{ key: 'batch_cancel_suspended_reason', label: 'Required Suspension Reason'|trans }], values: params } %}
+                                {% block cf_label %}<label class="form-label mb-0" for="batch_cancel_suspended_reason">{{ 'Required Suspension Reason'|trans }}</label>{% endblock %}
+                                {% block cf_field %}<input class="form-control" id="batch_cancel_suspended_reason" dir="auto" type="text" name="batch_cancel_suspended_reason" value="{{ params.batch_cancel_suspended_reason|default('') }}">{% endblock %}
+                            {% endembed %}
+                        </div>
+                        <div class="col-12">
+                            {% embed 'mod_system_text_versions.html.twig' with { fields: [{ key: 'suspend_reason_list', label: 'Suspension Reasons'|trans, textarea: true, rows: 3, hint: 'One reason per line, in the same order as the default ones.'|trans }], values: params } %}
+                                {% block cf_label %}<label class="form-label mb-0" for="suspend_reason_list">{{ 'Suspension Reasons'|trans }}</label>{% endblock %}
+                                {% block cf_field %}<textarea class="form-control" id="suspend_reason_list" dir="auto" name="suspend_reason_list" rows="3">{{ params.suspend_reason_list|default('') }}</textarea>{% endblock %}
+                            {% endembed %}
+                        </div>
+                        {# Clientlix core patch: cancellation requests accepted by the daily cron (Order/CancelRequests.php). #}
+                        <div class="col-lg-4">
+                            <label class="form-label" for="cancel_requests_auto">{{ 'Cancellation Requests'|trans }}</label>
+                            <select class="form-select" id="cancel_requests_auto" name="cancel_requests_auto">
+                                <option value="0"{% if not params.cancel_requests_auto|default(false) %} selected{% endif %}>{{ 'Processed by staff'|trans }}</option>
+                                <option value="1"{% if params.cancel_requests_auto|default(false) %} selected{% endif %}>{{ 'Processed automatically'|trans }}</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-8 d-flex align-items-end">
+                            <small class="form-hint">{{ 'Automatically: once a day, the daily cron cancels a service with an Immediate request, and schedules one with an End of billing period request to be cancelled at the end of its paid period. Until then the client can withdraw a request and staff can stop it.'|trans }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-2">{{ 'Unpaid Orders'|trans }}</h4>
+                    <p class="text-secondary mb-3">{{ 'Define when orders that were never paid, and never set up, should be automatically removed.'|trans }}</p>
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <label class="form-label" for="batch_cancel_unpaid">{{ 'Auto Removal Policy'|trans }}</label>
+                            <select class="form-select" id="batch_cancel_unpaid" name="batch_cancel_unpaid">
+                                <option value="1" {{ params.batch_cancel_unpaid|default('0') ? 'selected' : '' }}>{{ 'Remove Unpaid Orders'|trans }}</option>
+                                <option value="0" {{ params.batch_cancel_unpaid|default('0') ? '' : 'selected' }}>{{ 'Do Not Remove Unpaid Orders'|trans }}</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-6">
+                            <label class="form-label" for="batch_cancel_unpaid_after_days">{{ 'Remove After'|trans }}</label>
+                            <div class="input-group">
+                                <input class="form-control" id="batch_cancel_unpaid_after_days" type="number" min="0" name="batch_cancel_unpaid_after_days" value="{{ params.batch_cancel_unpaid_after_days|default('') }}" placeholder="7">
+                                <span class="input-group-text">{{ 'days'|trans }}</span>
+                            </div>
+                            <small class="form-hint">{{ 'Counted from the invoice due date. If no unpaid invoice remains, counted from the order creation date instead. Defaults to 7 days when left blank.'|trans }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {# Clientlix core patch: orders of new clients wait for review (Order\Holds::newClient(), forum #188). #}
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-3">{{ 'Order Review'|trans }}</h4>
+                    <label class="form-check form-switch form-switch-2">
+                        <input class="form-check-input" type="checkbox" name="hold_new_clients" value="1" {% if params.hold_new_clients|default(false) %}checked{% endif %}>
+                        <span class="form-check-label">{{ 'Hold all orders from new clients'|trans }}</span>
+                    </label>
+                    <small class="form-hint">{{ 'Orders from clients without an active order wait under Orders > Waiting for review until you approve them. Orders placed by staff are not held.'|trans }}</small>
+                </div>
+            </div>
+            {# Clientlix core patch: upgrades and downgrades by the client (Order\Upgrades). #}
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-2">{{ 'Upgrades and Downgrades'|trans }}</h4>
+                    <p class="text-secondary mb-3">{{ 'Clients can move an active service to another product or billing cycle from its page. The price is prorated: the unused part of the current period is credited, an upgrade is invoiced and applied when paid, and a downgrade credit goes to the client\'s account balance. Each product, and each service, can also allow or block them.'|trans }}</p>
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <label class="form-label" for="upgrades_enabled">{{ 'Upgrades'|trans }}</label>
+                            <select class="form-select" id="upgrades_enabled" name="upgrades_enabled">
+                                <option value="1" {{ (params.upgrades_enabled ?? '1') ? 'selected' : '' }}>{{ 'Clients Can Upgrade'|trans }}</option>
+                                <option value="0" {{ (params.upgrades_enabled ?? '1') ? '' : 'selected' }}>{{ 'Upgrades Are Off'|trans }}</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-6">
+                            <label class="form-label" for="downgrades_enabled">{{ 'Downgrades'|trans }}</label>
+                            <select class="form-select" id="downgrades_enabled" name="downgrades_enabled">
+                                <option value="1" {{ (params.downgrades_enabled ?? '1') ? 'selected' : '' }}>{{ 'Clients Can Downgrade'|trans }}</option>
+                                <option value="0" {{ (params.downgrades_enabled ?? '1') ? '' : 'selected' }}>{{ 'Downgrades Are Off'|trans }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <small class="form-hint mt-2">{{ 'A product offers the products listed on its Upgrades tab, and its own other billing cycles.'|trans }}</small>
+                </div>
+            </div>
+            <div class="cf-set-save">
+                <input type="hidden" name="ext" value="mod_order">
+                <button class="btn btn-primary" type="submit">{{ 'Update'|trans }}</button>
+            </div>
+        </form>
+        </div>
+        {{ include('mod_order_settings_fraud_check.html.twig') }}
+        </div>
+    </div>
+    {# Clientlix: the store, saved on its own (Clientlix\Service::SETTINGS). #}
+    {{ include('mod_clientlix_settings_store.html.twig') }}
+{% endblock %}

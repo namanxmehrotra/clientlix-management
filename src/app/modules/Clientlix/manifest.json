@@ -1,0 +1,10 @@
+{
+  "id": "clientlix",
+  "type": "mod",
+  "name": "Clientlix",
+  "icon_url": "icon.svg",
+  "description": "Clientlix: admin area style, support dashboard for staff without statistics, help desk greetings, WHMCS-style suspension and termination, domain renewal reminders for staff, store gate (closed, custom group or public), store title, store preview link, payment method cards and system health.",
+  "author": "Clientlix",
+  "author_url": "https://clientlix.medialix.in/",
+  "version": "1.0.0"
+}

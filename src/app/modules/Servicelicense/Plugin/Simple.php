@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * Copyright 2022-2025 FOSSBilling
+ * SPDX-License-Identifier: Apache-2.0.
+ *
+ * @copyright FOSSBilling (https://www.fossbilling.org)
+ * @license http://www.apache.org/licenses/LICENSE-2.0 Apache-2.0
+ */
+
+namespace Clientlix\Mod\Servicelicense\Plugin;
+
+use Clientlix\Mod\Servicelicense\Entity\ServiceLicense;
+
+class Simple
+{
+    protected ?\Pimple\Container $di = null;
+
+    public function setDi(\Pimple\Container $di): void
+    {
+        $this->di = $di;
+    }
+
+    public function getDi(): ?\Pimple\Container
+    {
+        return $this->di;
+    }
+
+    /**
+     * License generation script.
+     */
+    public function generate(ServiceLicense $service, \Model_ClientOrder $order, array $config): string
+    {
+        // Clientlix core patch: reserve 19 suffix positions for 16 random characters within the 255-character license key.
+        $prefix = substr((string) ($config['prefix'] ?? ''), 0, 236);
+        $length = max(20, min(256 - strlen($prefix), (int) ($config['length'] ?? 25)));
+
+        $character_array = [...range('A', 'Z'), ...range(1, 9)];
+        $size = count($character_array) - 1;
+        $string = '';
+        for ($i = 1; $i < $length; ++$i) {
+            $string .= ($i % 5 == 0) ? '-' : $character_array[random_int(0, $size)];
+        }
+
+        return $prefix . $string;
+    }
+}

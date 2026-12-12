@@ -1,0 +1,131 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+
+{# Clientlix: Security > Audit log (Clientlix/AuditLog.php): sign-ins, account and security changes, who made them
+   and from where. Super Administrators only. `log` is a page of AuditLog::page(); `verified` the chain check (?verify=1). #}
+
+{% block meta_title %}{{ 'Audit log'|trans }}{% endblock %}
+
+{% set active_menu = 'security' %}
+{% set groups = { 'staff.': 'Staff'|trans, 'client.': 'Clients'|trans, 'account.': 'Accounts'|trans, 'settings.': 'Settings'|trans, 'extension.': 'Extensions'|trans, 'sessions.': 'Sessions'|trans, 'system.': 'System'|trans, 'audit.': 'Audit log'|trans } %}
+{% set who = { 'staff': 'Staff'|trans, 'client': 'Client'|trans, 'user': 'Authorized user'|trans, 'guest': 'Visitor'|trans, 'system': 'System'|trans } %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Audit log'|trans }}</h3>
+            <p class="card-subtitle">{{ 'Sign-ins, account and security changes, who made them and from where. Kept for %days% days; each entry is chained to the one before it, so a changed or removed entry shows up in the check.'|trans({'%days%': days}) }}</p>
+        </div>
+        <div class="card-actions d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{{ 'security/audit'|url(query: filters|merge({ verify: 1 })) }}">
+                <svg class="icon" aria-hidden="true"><use href="#shield-check" /></svg>{{ 'Check the log'|trans }}
+            </a>
+            <a class="btn btn-outline-secondary" href="{{ 'security/audit/export'|url(query: filters|merge({ CSRFToken: CSRFToken })) }}">
+                <svg class="icon" aria-hidden="true"><use href="#download" /></svg>{{ 'Export CSV'|trans }}
+            </a>
+        </div>
+    </div>
+
+    {% if verified %}
+        <div class="card-body pb-0">
+            {% if verified.ok %}
+                <div class="alert alert-success mb-0" role="status">{{ 'The log is intact: %count% entries checked, none changed or removed.'|trans({'%count%': verified.checked}) }}</div>
+            {% else %}
+                <div class="alert alert-danger mb-0" role="alert">{{ 'Entry #%id% was changed, or an entry before it was removed, outside Clientlix. Look at the database access of this server.'|trans({'%id%': verified.broken_id}) }}</div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="card-body border-bottom">
+        <form method="get" action="{{ 'security/audit'|url }}" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="audit-event">{{ 'Event'|trans }}</label>
+                <select class="form-select" id="audit-event" name="event">
+                    <option value="">{{ 'All events'|trans }}</option>
+                    <optgroup label="{{ 'Groups'|trans }}">
+                        {% for code, label in groups %}<option value="{{ code }}"{% if filters.event|default('') == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </optgroup>
+                    <optgroup label="{{ 'Events'|trans }}">
+                        {% for code, label in events %}<option value="{{ code }}"{% if filters.event|default('') == code %} selected{% endif %}>{{ label|trans }}</option>{% endfor %}
+                    </optgroup>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="audit-q">{{ 'Who, whom or IP address'|trans }}</label>
+                <input class="form-control" id="audit-q" type="search" name="q" value="{{ filters.q|default('') }}" maxlength="100">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="audit-from">{{ 'From'|trans }}</label>
+                <input class="form-control" id="audit-from" type="date" name="from" value="{{ filters.from|default('') }}">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="audit-to">{{ 'To'|trans }}</label>
+                <input class="form-control" id="audit-to" type="date" name="to" value="{{ filters.to|default('') }}">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit">{{ 'Filter'|trans }}</button>
+                <a class="btn btn-outline-secondary" href="{{ 'security/audit'|url }}">{{ 'Clear'|trans }}</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table card-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>{{ 'When'|trans }}</th>
+                    <th>{{ 'Event'|trans }}</th>
+                    <th>{{ 'By'|trans }}</th>
+                    <th>{{ 'About'|trans }}</th>
+                    <th>{{ 'IP address'|trans }}</th>
+                    <th>{{ 'Details'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in log.list %}
+                    <tr>
+                        <td class="text-nowrap">{{ row.created_at|format_datetime }}</td>
+                        <td><span class="bf-chip{{ row.event in ['account.locked', 'staff.signin_failed', 'client.signin_failed', 'account.new_place'] ? ' bf-tone-warn' }}">{{ row.event_name|trans }}</span></td>
+                        <td>
+                            <span class="text-secondary small">{{ who[row.actor_type] ?? row.actor_type }}</span>
+                            {% if row.actor_type == 'staff' and row.actor_id %}<a href="{{ 'staff/manage'|url }}/{{ row.actor_id }}">{{ row.actor ?: '#' ~ row.actor_id }}</a>
+                            {% elseif row.actor_type == 'client' and row.actor_id %}<a href="{{ 'client/manage'|url }}/{{ row.actor_id }}">{{ row.actor ?: '#' ~ row.actor_id }}</a>
+                            {% else %}{{ row.actor }}{% endif %}
+                        </td>
+                        <td>
+                            {% if row.subject_type == 'staff' and row.subject_id %}<a href="{{ 'staff/manage'|url }}/{{ row.subject_id }}">{{ row.subject ?: '#' ~ row.subject_id }}</a>
+                            {% elseif row.subject_type == 'client' and row.subject_id %}<a href="{{ 'client/manage'|url }}/{{ row.subject_id }}">{{ row.subject ?: '#' ~ row.subject_id }}</a>
+                            {% else %}{{ row.subject }}{% endif %}
+                        </td>
+                        <td class="text-nowrap">
+                            {% if row.ip %}<a href="{{ 'security/iplookup'|url(query: { ip: row.ip }) }}" dir="ltr">{{ row.ip }}</a>{% if row.country %} <span class="text-secondary small">{{ row.country }}</span>{% endif %}{% endif %}
+                        </td>
+                        <td class="small text-secondary">
+                            {% for key, value in row.details %}<div><span class="text-body">{{ key|replace({'_': ' '}) }}:</span> {{ value is iterable ? value|join(', ') : (value is same as(true) ? 'yes'|trans : (value is same as(false) ? 'no'|trans : value)) }}</div>{% endfor %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-secondary py-4">{{ 'No events match.'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ include('partial_pagination.html.twig', { 'list': log, 'url': 'security/audit', 'split_footer_controls': true }) }}
+</div>
+
+<form class="card mt-3" method="post" action="{{ 'clientlix/audit_settings_save'|api_url }}" {{ fb_api_form({ message: 'Audit log settings saved.'|trans, reload: true }) }}>
+    <div class="card-header">
+        <h3 class="card-title">{{ 'Keep the audit log for'|trans }}</h3>
+    </div>
+    <div class="card-body">
+        <div class="input-group w-auto" style="max-width: 16rem;">
+            <input class="form-control" type="number" min="30" max="3650" name="days" value="{{ days }}" aria-label="{{ 'Days'|trans }}">
+            <span class="input-group-text">{{ 'days'|trans }}</span>
+        </div>
+        <p class="text-secondary small mt-2 mb-0">{{ 'Older entries are removed by cron. Export the log first if you need it for longer.'|trans }}</p>
+    </div>
+    <div class="card-footer text-end">
+        <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+    </div>
+</form>
+{% endblock %}

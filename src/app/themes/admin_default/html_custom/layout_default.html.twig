@@ -1,0 +1,236 @@
+{# Clientlix admin frame (installed in themes/admin_default/html_custom/, which FOSSBilling reads
+   before html/): FOSSBilling's admin layout with a sidebar menu, a slim header with the Ctrl+K
+   search, and a small footer. Every block, widget slot and script of the stock layout stays, so
+   the inner pages render as before. Arabic, Persian and Hebrew: every page reads right to left, with Tabler's right-to-left
+   stylesheet. #}
+{% set profile = admin.profile_get %}
+{% set company = guest.system_company %}
+{% set active_locale = guest.system_locale|default('en')|replace({'_': '-'}) %}
+{% set current_active_menu = active_menu|default('') %}
+{% set frame_dir = guest.system_locale|default('en') is rtl ? 'rtl' : 'ltr' %}
+
+<!DOCTYPE html>
+<html lang="{{ active_locale }}" dir="{{ frame_dir }}" data-bs-theme="dark">
+
+<head>
+    <title>{% block meta_title %}{% endblock %} - {{ company.name }}</title>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="shortcut icon" href="{{ company.favicon_url }}">
+
+    {{ include('partial_bb_meta.html.twig') }}
+
+    <link rel="stylesheet" href="{{ (frame_dir == 'rtl' ? 'build/css/vendor.rtl.css' : 'build/css/vendor.css') | asset_url }}?v={{ include('partial_clientlix_asset_version.html.twig')|trim }}">
+    <link rel="stylesheet" href="{{ 'build/css/clientlix.css' | asset_url }}?v={{ include('partial_clientlix_asset_version.html.twig')|trim }}">
+    <link rel="stylesheet" href="{{ 'clientlix/clientlix-admin.css' | asset_url }}?v={{ include('partial_clientlix_asset_version.html.twig')|trim }}">
+    {# The brand color (Clientlix Branding.php): admin accents; none with the default color. #}
+    {% set brand_css = guest.clientlix_brand.css_url|default(null) %}
+    {% if brand_css %}<link rel="stylesheet" href="{{ brand_css }}">{% endif %}
+    {{ 'js/clientlix.js' | public_asset_url | script_tag }}
+    {{ 'css/loader.css' | public_asset_url | stylesheet_tag }}
+    {{ 'css/tooltip.css' | public_asset_url | stylesheet_tag }}
+    {{ 'js/api.js' | public_asset_url | script_tag }}
+    <script nonce="{{ csp_nonce }}" type="module" src="{{ 'build/js/clientlix.js' | asset_url }}?v={{ include('partial_clientlix_asset_version.html.twig')|trim }}"></script>
+    <script nonce="{{ csp_nonce }}" type="module" src="{{ 'clientlix/clientlix-admin.js' | asset_url }}?v={{ include('partial_clientlix_asset_version.html.twig')|trim }}"></script>
+    {{ debug_bar_render_head() }}
+
+    {% block head %}{% endblock %}
+</head>
+
+<body data-bf-saved="{{ 'Changes saved'|trans }}" data-bf-done="{{ 'Done'|trans }}" data-cf-signed-out="{{ 'Your session has ended. Copy anything you typed, then sign in again.'|trans }}">
+{# Clientlix core patch: Cloudflare leaves emails alone here; its email decode script has no CSP nonce, so obfuscated emails would never show. #}
+<!--email_off-->
+    <script nonce="{{ csp_nonce }}">
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute("data-bs-theme", localStorage.getItem('theme'));
+        } else {
+            document.documentElement.removeAttribute("data-bs-theme");
+        }
+        try {
+            if (localStorage.getItem('clientlix_admin_menu') === 'collapsed') {
+                document.documentElement.classList.add('bf-collapsed');
+            }
+        } catch (e) {}
+    </script>
+
+    {% if not admin %}
+    <script nonce="{{ csp_nonce }}">
+        document.addEventListener("DOMContentLoaded", function() {
+            window.location = "{{ 'staff/login'|url }}";
+        });
+    </script>
+    {% endif %}
+
+    {% if admin %}
+    {% if hide_menu is defined and hide_menu %}
+    {% block content_wide %}{% endblock %}
+    {% else %}
+    {% set navigation = admin.extension_get_navigation({ 'url': guest.system_current_url }) %}
+    {# FOSSBilling's calls need the module's "view" permission, not only its "Module access"; no ticket count while tickets are off. #}
+    {% set badges = {
+        'invoice': admin.system_is_allowed({ 'mod': 'invoice', 'f': 'view' }) ? admin.invoice_get_statuses.unpaid|default(0) : 0,
+        'support': admin.system_is_allowed({ 'mod': 'support', 'f': 'view' }) and guest.support_tickets_enabled ? admin.support_ticket_get_statuses.open|default(0) : 0
+    } %}
+    <div class="page bf-shell" dir="{{ frame_dir }}">
+        {% block nav %}{% endblock %}
+        {{ include('partial_clientlix_sidebar.html.twig') }}
+        <div class="bf-backdrop" data-bf-menu-close hidden></div>
+        <div class="page-wrapper bf-main">
+            {% block before_content %}{% endblock %}
+            <header class="bf-header d-print-none">
+                <button type="button" class="bf-icon-btn bf-menu-open" data-bf-menu-open aria-controls="bf-sidebar" aria-expanded="false" aria-label="{{ 'Open menu'|trans }}">
+                    <svg class="icon" aria-hidden="true"><use href="#bf-menu" /></svg>
+                </button>
+                <button type="button" class="bf-search" data-bf-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+                    <svg class="icon" aria-hidden="true"><use href="#search" /></svg>
+                    <span class="bf-search-text">{{ 'Search clients, invoices, settings, support PINs…'|trans }}</span>
+                    <kbd class="bf-kbd" dir="ltr">Ctrl K</kbd>
+                </button>
+                <div class="bf-header-gap"></div>
+                {# The popups open on this page (their forms read lists that need the module's "view" permission). #}
+                {% set can_new = {
+                    'client': has_permission('client', 'create') and has_permission('client', 'view'),
+                    'order': has_permission('order', 'manage') and has_permission('product', 'view'),
+                    'invoice': has_permission('invoice', 'manage_invoices'),
+                    'support': has_permission('support', 'manage_tickets') and has_permission('support', 'view') and guest.support_tickets_enabled
+                } %}
+                {# A client's page (bf_new_client, set by the page) picks that client in New Order, New Invoice and New Client Ticket. #}
+                {% set bf_new_client = bf_new_client|default(null) %}
+                {% if can_new.client or can_new.order or can_new.invoice or can_new.support %}
+                <div class="dropdown">
+                    <button type="button" class="btn btn-primary bf-new" data-bs-toggle="dropdown" aria-expanded="false">
+                        <svg class="icon" aria-hidden="true"><use href="#plus" /></svg>
+                        <span>{{ 'New'|trans }}</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        {% if can_new.client %}<button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#newClientModal" aria-haspopup="dialog" data-bf-new-item>{{ 'New Client'|trans }}</button>{% endif %}
+                        {% if can_new.order %}<a class="dropdown-item" href="{{ bf_new_client ? 'order/new'|url(query: { 'client_id': bf_new_client.id }) : 'order/new'|url }}">{{ 'New Order'|trans }}</a>{% endif %}
+                        {% if can_new.invoice %}<button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#newInvoiceModal" aria-haspopup="dialog" data-bf-new-item>{{ 'New Invoice'|trans }}</button>{% endif %}
+                        {% if can_new.support %}<button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#newClientTicketModal" aria-haspopup="dialog" data-bf-new-item>{{ 'New Client Ticket'|trans }}</button>{% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {{ include('partial_clientlix_language.html.twig') }}
+                <a class="bf-icon-btn hide-theme-dark js-theme-toggler" href="?theme=dark" title="{{ 'Enable dark mode'|trans }}" aria-label="{{ 'Enable dark mode'|trans }}">
+                    <svg class="icon" aria-hidden="true"><use href="#moon" /></svg>
+                </a>
+                <a class="bf-icon-btn hide-theme-light js-theme-toggler" href="?theme=light" title="{{ 'Enable light mode'|trans }}" aria-label="{{ 'Enable light mode'|trans }}">
+                    <svg class="icon" aria-hidden="true"><use href="#sun" /></svg>
+                </a>
+                {# The bell: notifications for this staff member (clientlix-admin.js fills the list). #}
+                <div class="dropdown bf-bell" data-bf-bell data-text="{{ {empty: 'No notifications yet'|trans, error: 'Notifications could not be loaded'|trans, now: 'just now'|trans, read: 'Mark as read'|trans, dismiss: 'Dismiss'|trans}|json_encode }}">
+                    <button type="button" class="bf-icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="{{ 'Notifications'|trans }}" aria-label="{{ 'Notifications'|trans }}">
+                        <svg class="icon" aria-hidden="true"><use href="#bf-bell" /></svg>
+                        <span class="bf-bell-count" data-bf-bell-count hidden></span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end bf-bell-menu">
+                        <div class="bf-bell-head">
+                            <span class="bf-bell-title">{{ 'Notifications'|trans }}</span>
+                            <button type="button" class="bf-bell-all" data-bf-bell-all hidden>{{ 'Mark all read'|trans }}</button>
+                        </div>
+                        <div class="bf-bell-list" data-bf-bell-list aria-live="polite"></div>
+                    </div>
+                </div>
+                {# The signed-in staff member: initials in the brand color; name and email in the menu. #}
+                {% set initials = profile.name|split(' ')|filter(w => w != '')|slice(0, 2)|map(w => w|first|upper)|join %}
+                <div class="dropdown">
+                    <a class="bf-profile" href="{{ 'staff/profile'|url }}" data-bs-toggle="dropdown" aria-label="{{ 'Open user menu'|trans }}" title="{{ profile.name }}" aria-expanded="false">
+                        <span class="bf-initials" aria-hidden="true">{{ initials ?: '?' }}</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end bf-profile-menu">
+                        <div class="bf-profile-head">
+                            <span class="bf-profile-name">{{ profile.name }}</span>
+                            <span class="bf-profile-mail">{{ profile.email }}</span>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="{{ 'staff/profile'|url }}">{{ 'Profile'|trans }}</a>
+                        {% if has_permission('system') %}<a class="dropdown-item" href="{{ 'system'|url }}">{{ 'Settings'|trans }}</a>{% endif %}
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="{{ 'profile/logout'|api_url }}" {{ fb_api_link({ redirect: 'staff/login'|url, message: '' }) }}>{{ 'Logout'|trans }}</a>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page-body bf-body">
+                <div class="container-xl">
+                    <nav class="mb-3{% if current_active_menu == 'dashboard' %} d-none{% endif %}" aria-label="breadcrumb">
+                        {% block breadcrumbs %}
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="{{ '/'|url }}">
+                                    <svg class="icon">
+                                        <use href="#home" />
+                                    </svg>
+                                </a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">{{ block('meta_title') }}</li>
+                        </ol>
+                        {% endblock %}
+                    </nav>
+                    {# Maintenance mode as WHMCS: a banner on every admin page while it is on (TwigFactory maintenance_mode_on). #}
+                    {% if maintenance_mode_on|default(false) %}
+                    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
+                        <strong>{{ 'Maintenance mode is on.'|trans }}</strong>
+                        <span>{{ 'Visitors and clients see the maintenance page; signed-in staff still see the client area.'|trans }}</span>
+                        <a class="alert-link ms-auto" href="{{ 'extension/settings/system'|url }}#tab-maintenance">{{ 'Maintenance settings'|trans }}</a>
+                    </div>
+                    {% endif %}
+                    {# The passkey offer after a sign-in (Client/Passkeys.php); a session read only. #}
+                    {% if admin and admin.profile_passkey_offer %}{{ include('partial_clientlix_passkey_offer.html.twig') }}{% endif %}
+                    {{ render_widgets('admin.theme.content.before') }}
+                    {% block top_content %}{% endblock %}
+                    {% block content %}{% endblock %}
+                    {{ render_widgets('admin.theme.content.after') }}
+                </div>
+            </main>
+
+            <footer class="bf-footer d-print-none">
+                {{ render_widgets('admin.theme.footer.start') }}
+                <span>&copy; {{ 'now'|date('Y') }} {{ company.name }}</span>
+                <span class="bf-footer-links">
+                    <a href="https://clientlix.medialix.in/" target="_blank" rel="noopener" dir="ltr">Clientlix {{ ClientlixVersion }}</a>
+                </span>
+                {{ render_widgets('admin.theme.footer.end') }}
+            </footer>
+        </div>
+    </div>
+    {{ include('partial_clientlix_palette.html.twig') }}
+    {# The "New" menu's popups, on every page (their list pages open the same ones). #}
+    {% if can_new.client|default(false) %}{{ include('mod_client_new_form.html.twig') }}{% endif %}
+    {% if can_new.invoice|default(false) %}{{ include('mod_invoice_new_form.html.twig') }}{% endif %}
+    {% if can_new.support|default(false) %}{{ include('mod_support_new_ticket_form.html.twig') }}{% endif %}
+    {% endif %}
+
+    <div class="loading dim"></div>
+
+    <div class="d-none">
+        {{ svg_sprite() }}
+        {{ include('partial_clientlix_icons.html.twig') }}
+    </div>
+
+    {# Clientlix: a round button with a ring for how far down the page is (ui/backToTop.ts). #}
+    <button type="button" aria-label="{{ 'Back to Top'|trans }}" title="{{ 'Back to Top'|trans }}" class="bf-top" id="back-to-top">
+        <svg class="bf-top-ring" viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="bf-top-track" cx="24" cy="24" r="22" pathLength="100" />
+            <circle class="bf-top-progress" cx="24" cy="24" r="22" pathLength="100" />
+        </svg>
+        <svg class="icon" aria-hidden="true">
+            <use href="#arrow-up" />
+        </svg>
+    </button>
+
+    {% block js %}{% endblock %}
+
+    <noscript id="noscript">
+        <div class="msg error">NOTE: Many features on Clientlix require JavaScript and cookies. You can enable both via your browser's preference settings.</div>
+    </noscript>
+    {% endif %}
+
+    {{ debug_bar_render() }}
+
+    {{ include('partial_clientlix_toasts.html.twig') }}
+<!--/email_off-->
+</body>
+</html>

@@ -1,0 +1,136 @@
+{# Clientlix: Indian GST invoicing, on the Invoices settings page (Invoice/Gst.php). Kept in mod_invoice
+   with the GSTIN as the company tax number; saved with invoice/gst_update. #}
+{% set cfg = admin.extension_config_get({ 'ext': 'mod_invoice' }) %}
+{% set gst_params = admin.system_get_params %}
+{% set gst_on = cfg.gst_enabled|default('0') == '1' %}
+{% set gst_state = cfg.gst_state|default('19') %}
+{% set gst_products = cfg.gst_products|default({}) %}
+{% set states = { '01': 'Jammu and Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh', '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura', '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat', '26': 'Dadra and Nagar Haveli and Daman and Diu', '27': 'Maharashtra', '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman and Nicobar Islands', '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh', '97': 'Other Territory' } %}
+{% set is_rtl = active_locale|default('en_US') is rtl %}
+{{ include('mod_clientlix_settings_style.html.twig') }}
+<div class="card clientlix-settings" id="gst" dir="{{ is_rtl ? 'rtl' : 'ltr' }}">
+	<form method="post" action="{{ 'invoice/gst_update'|api_url }}" {{ fb_api_form({ message: 'Settings Updated'|trans, reload: true }) }}>
+		<div class="clientlix-settings-intro cf-section-head border-0">
+			<h3 class="card-title">{{ 'GST (India)'|trans }}</h3>
+			<p>{{ 'Charge GST as CGST and SGST within your state and IGST to other states. Unpaid invoices are proforma invoices; a paid invoice becomes a tax invoice numbered in the financial year series.'|trans }}</p>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<span class="form-label">{{ 'GST invoicing'|trans }}</span>
+				<div class="clientlix-setting-hint">{{ 'Replaces the tax rules with GST. Turning it on also turns tax on.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<input type="hidden" name="gst_enabled" value="0">
+				<label class="form-check form-switch form-switch-2">
+					<input class="form-check-input" type="checkbox" name="gst_enabled" value="1"{% if gst_on %} checked{% endif %}>
+					<span class="form-check-label">{{ 'Use GST'|trans }}</span>
+				</label>
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="company_gstin">{{ 'Your GSTIN'|trans }}</label>
+				<div class="clientlix-setting-hint">{{ 'Printed on every invoice. It is also your company tax number in the company details.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<input class="form-control font-monospace text-uppercase" id="company_gstin" name="company_gstin" maxlength="15" autocomplete="off" dir="ltr" placeholder="19ABCDE1234F1Z5" value="{{ gst_params.company_vat_number|default('') }}">
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="gst_state">{{ 'Your state'|trans }}</label>
+				<div class="clientlix-setting-hint">{{ 'Clients in this state pay CGST and SGST; clients in other states pay IGST.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<select class="form-select" id="gst_state" name="gst_state">
+					{% for code, name in states %}
+						<option value="{{ code }}"{% if gst_state == code %} selected{% endif %}>{{ name }} ({{ code }})</option>
+					{% endfor %}
+				</select>
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="gst_rate">{{ 'GST rate'|trans }}</label>
+				<div class="clientlix-setting-hint">{{ 'The total rate. Within your state it is split in half between CGST and SGST.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<div class="input-group">
+					<input class="form-control" id="gst_rate" name="gst_rate" inputmode="decimal" value="{{ cfg.gst_rate|default('18') }}">
+					<span class="input-group-text">%</span>
+				</div>
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<span class="form-label">{{ 'Clients outside India'|trans }}</span>
+				<div class="clientlix-setting-hint">{{ 'An export of services is zero-rated when it is paid in foreign currency. Most businesses file a Letter of Undertaking (LUT) each year and charge no GST.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<div class="form-check">
+					<input class="form-check-input" type="radio" id="gst_export_lut" name="gst_export" value="lut"{% if cfg.gst_export|default('lut') != 'igst' %} checked{% endif %}>
+					<label class="form-check-label" for="gst_export_lut">{{ 'Export under LUT: no GST'|trans }}</label>
+				</div>
+				<div class="form-check">
+					<input class="form-check-input" type="radio" id="gst_export_igst" name="gst_export" value="igst"{% if cfg.gst_export|default('lut') == 'igst' %} checked{% endif %}>
+					<label class="form-check-label" for="gst_export_igst">{{ 'Charge IGST'|trans }}</label>
+				</div>
+				<label class="form-label mt-2" for="gst_lut">{{ 'LUT ARN (optional)'|trans }}</label>
+				<input class="form-control font-monospace" id="gst_lut" name="gst_lut" maxlength="30" dir="ltr" value="{{ cfg.gst_lut|default('') }}" placeholder="AD190326000123X">
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<span class="form-label">{{ 'Number series'|trans }}</span>
+				<div class="clientlix-setting-hint">{{ 'Up to 3 letters or digits. Numbers start again at 0001 every 1 April, for example MLX/2026-27/0001.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<div class="row g-2">
+					<div class="col-6">
+						<label class="form-label" for="gst_prefix">{{ 'Tax invoices'|trans }}</label>
+						<input class="form-control text-uppercase" id="gst_prefix" name="gst_prefix" maxlength="3" dir="ltr" value="{{ cfg.gst_prefix|default('INV') }}">
+					</div>
+					<div class="col-6">
+						<label class="form-label" for="gst_cn_prefix">{{ 'Credit notes'|trans }}</label>
+						<input class="form-control text-uppercase" id="gst_cn_prefix" name="gst_cn_prefix" maxlength="3" dir="ltr" value="{{ cfg.gst_cn_prefix|default('CN') }}">
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<span class="form-label">{{ 'SAC codes'|trans }}</span>
+				<div class="clientlix-setting-hint">{{ 'Printed on each invoice line: 998315 is hosting and IT infrastructure, 998319 other IT services. A product may have its own.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<div class="row g-2">
+					<div class="col-6">
+						<label class="form-label" for="gst_sac">{{ 'Default'|trans }}</label>
+						<input class="form-control font-monospace" id="gst_sac" name="gst_sac" maxlength="8" inputmode="numeric" dir="ltr" value="{{ cfg.gst_sac|default('998315') }}">
+					</div>
+					<div class="col-6">
+						<label class="form-label" for="gst_domain_sac">{{ 'Domains'|trans }}</label>
+						<input class="form-control font-monospace" id="gst_domain_sac" name="gst_domain_sac" maxlength="8" inputmode="numeric" dir="ltr" value="{{ cfg.gst_domain_sac|default('998319') }}">
+					</div>
+				</div>
+				{% set products = admin.product_get_pairs %}
+				{% if products is not empty %}
+					<details class="mt-3">
+						<summary>{{ 'SAC code for each product'|trans }}</summary>
+						<div class="row g-2 mt-1">
+							{% for id, title in products %}
+								<div class="col-12 d-flex align-items-center gap-2">
+									<label class="flex-fill text-truncate" for="gst_product_{{ id }}">{{ title }}</label>
+									<input class="form-control font-monospace w-auto" id="gst_product_{{ id }}" name="gst_products[{{ id }}]" maxlength="8" size="9" inputmode="numeric" dir="ltr" placeholder="{{ 'Default'|trans }}" value="{{ gst_products[id]|default('') }}">
+								</div>
+							{% endfor %}
+						</div>
+					</details>
+				{% endif %}
+			</div>
+		</div>
+		<div class="clientlix-settings-actions cf-set-save">
+			<button type="submit" class="btn btn-primary">{{ 'Save GST settings'|trans }}</button>
+		</div>
+	</form>
+</div>

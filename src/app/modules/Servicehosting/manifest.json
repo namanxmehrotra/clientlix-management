@@ -1,0 +1,18 @@
+{
+  "id": "servicehosting",
+  "type": "mod",
+  "name": "Hosting product type",
+  "description": "Clientlix core module",
+  "version": "1.0.0",
+  "client_pages": {
+    "hosting": "products"
+  },
+  "store_calls": {
+    "guest": {
+      "free_tlds": "list"
+    }
+  },
+  "service": {
+    "import": true
+  }
+}

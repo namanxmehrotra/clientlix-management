@@ -1,0 +1,1028 @@
+{# Clientlix: the "Migration" tab of System > Settings (core patch in mod_system_settings;
+   Whmcs/Import.php). A picker of the system to move from, its details (Upmind: the API token and the
+   read, Upmind/Snapshot.php; Blesta: its database details and system key and the read,
+   Blesta/Snapshot.php; ClientExec: its database details and the read, Clientexec/Snapshot.php; FOSSBilling and Paymenter: the same, Fossbilling/Snapshot.php and Paymenter/Snapshot.php; HostFact: its URL and API key and the read, Hostfact/Snapshot.php; WHMCS: the database details (read only; the password and encryption key are
+   encrypted and never shown again), then the plan: what WHMCS holds and what the import does with
+   it, then the import itself (Whmcs/Run.php): the tab runs it a few seconds at a time and shows the
+   progress, the warnings and the check against WHMCS. Super Administrators only; `whmcs` is
+   clientlix/whmcs_import_get. #}
+{% set settings = whmcs.settings %}
+{% set plan = whmcs.plan %}
+{% set target = whmcs.target %}
+{% set run = whmcs.run %}
+{% set labels = {
+    'currencies': 'Currencies'|trans,
+    'client_groups': 'Client groups'|trans,
+    'clients': 'Clients'|trans,
+    'users': 'Logins (users)'|trans,
+    'user_links': 'Logins linked to clients'|trans,
+    'contacts': 'Contacts'|trans,
+    'custom_fields': 'Custom fields'|trans,
+    'custom_values': 'Custom field answers'|trans,
+    'social_logins': 'Social sign-in links'|trans,
+    'admins': 'Staff'|trans,
+    'product_groups': 'Product groups'|trans,
+    'products': 'Products'|trans,
+    'config_groups': 'Configurable option groups'|trans,
+    'config_options': 'Configurable options'|trans,
+    'product_addons': 'Product add-ons'|trans,
+    'upgrade_paths': 'Upgrade paths'|trans,
+    'promotions': 'Promotions'|trans,
+    'tld_pricing': 'Domain extensions'|trans,
+    'servers': 'Servers'|trans,
+    'services': 'Services'|trans,
+    'service_addons': 'Service add-ons'|trans,
+    'domains': 'Domains'|trans,
+    'orders': 'Orders'|trans,
+    'cancel_requests': 'Cancellation requests'|trans,
+    'invoices': 'Invoices'|trans,
+    'invoice_items': 'Invoice lines'|trans,
+    'transactions': 'Transactions'|trans,
+    'credit_log': 'Credit log'|trans,
+    'billing_notes': 'Credit and debit notes'|trans,
+    'quotes': 'Quotes'|trans,
+    'affiliates': 'Affiliates'|trans,
+    'affiliate_referrals': 'Affiliate referrals'|trans,
+    'departments': 'Support departments'|trans,
+    'tickets': 'Tickets'|trans,
+    'ticket_replies': 'Ticket replies'|trans,
+    'ticket_notes': 'Ticket notes'|trans,
+    'predefined_replies': 'Predefined replies'|trans,
+    'kb_categories': 'Knowledge base categories'|trans,
+    'kb_articles': 'Knowledge base articles'|trans,
+    'announcements': 'Announcements'|trans,
+    'emails': 'Sent emails'|trans
+} %}
+{% set handling = { 'import': 'Imported'|trans, 'archive': 'Archived, not imported'|trans, 'settings': 'Settings only'|trans } %}
+
+{% set upmind = whmcs.upmind %}
+{% set blesta = whmcs.blesta %}
+{% set clientexec = whmcs.clientexec %}
+{% set fossbilling = whmcs.fossbilling %}
+{% set paymenter = whmcs.paymenter %}
+{% set hostfact = whmcs.hostfact %}
+{# The plan and import use the source saved last; the picker shows the cards of one source. #}
+{% set chosen = settings.upmind ? 'upmind' : (settings.blesta ? 'blesta' : (settings.clientexec ? 'clientexec' : (settings.fossbilling ? 'fossbilling' : (settings.paymenter ? 'paymenter' : (settings.hostfact ? 'hostfact' : 'whmcs'))))) %}
+{% set source = { 'upmind': 'Upmind', 'blesta': 'Blesta', 'clientexec': 'ClientExec', 'fossbilling': 'FOSSBilling', 'paymenter': 'Paymenter', 'hostfact': 'HostFact', 'whmcs': 'WHMCS' }[chosen] %}
+{# Upmind, Blesta, ClientExec, FOSSBilling, Paymenter and HostFact are read into a snapshot first (the read state, or null before the first read). #}
+{% set snapshot = { 'upmind': upmind, 'blesta': blesta, 'clientexec': clientexec, 'fossbilling': fossbilling, 'paymenter': paymenter, 'hostfact': hostfact }[chosen]|default(null) %}
+<div class="card mb-3" id="clientlix-migration">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Move from another billing system'|trans }}</h3>
+            <p class="card-subtitle">{{ 'Choose the system you are moving from and save its details. Clientlix only reads it: nothing changes there, and nothing is emailed or charged. The plan and the import below use the system saved last: :source.'|trans({ ':source': source }) }}</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <p class="form-label" id="wi-source-label">{{ 'Move from'|trans }}</p>
+        <div class="btn-group flex-wrap" role="radiogroup" aria-labelledby="wi-source-label">
+            {% for key, name in { 'whmcs': 'WHMCS', 'upmind': 'Upmind', 'blesta': 'Blesta', 'clientexec': 'ClientExec', 'fossbilling': 'FOSSBilling', 'paymenter': 'Paymenter', 'hostfact': 'HostFact' } %}
+            <input type="radio" class="btn-check" name="wi-source" id="wi-source-{{ key }}" value="{{ key }}" autocomplete="off"{% if chosen == key %} checked{% endif %}{% if run %} disabled{% endif %}>
+            <label class="btn" for="wi-source-{{ key }}">{{ name }}</label>
+            {% endfor %}
+        </div>
+        {% if run %}
+        <div class="form-hint mt-2">{{ 'The import has started from :source, so the system cannot change.'|trans({ ':source': source }) }}</div>
+        {% endif %}
+    </div>
+</div>
+<script nonce="{{ csp_nonce }}">
+    document.querySelectorAll('input[name="wi-source"]').forEach((radio) => radio.addEventListener('change', () => {
+        document.querySelectorAll('[data-migration-source]').forEach((card) => card.classList.toggle('d-none', card.dataset.migrationSource !== radio.value));
+    }));
+    // Saving the other system's details deletes the plan (Whmcs/Import.php saveSettings): ask first, before the form is sent.
+    document.addEventListener('submit', (event) => {
+        const text = event.target.dataset?.switchConfirm;
+        if (text && !window.confirm(text)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, true);
+</script>
+
+<div class="card mb-3{% if chosen != 'upmind' %} d-none{% endif %}" id="clientlix-upmind-import" data-migration-source="upmind" data-snapshot-fetch="clientlix/whmcs_import_upmind_fetch" data-running="{{ 'Reading Upmind… keep this page open.'|trans }}" data-stopped="{{ 'Reading Upmind stopped. Fix the cause, then go on reading.'|trans }}">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Import from Upmind'|trans }}</h3>
+            <p class="card-subtitle">{{ 'Upmind is hosted, so the import reads it through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in Upmind.'|trans }}</p>
+        </div>
+    </div>
+    <form method="post" action="{{ 'clientlix/whmcs_import_upmind_save'|api_url }}" {{ fb_api_form({ message: 'Connected to Upmind.'|trans, reload: true }) }}{% if plan and chosen != 'upmind' %} data-switch-confirm="{{ 'The plan below was made from :old. Saving these details moves the import to :new and deletes that plan; you then make a new one. Go on?'|trans({ ':old': source, ':new': 'Upmind' }) }}"{% endif %} autocomplete="off">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label{{ settings.has_upmind_token ? '' : ' required' }}" for="wi-upmind-token">{{ 'Upmind API token'|trans }}</label>
+                    <input class="form-control" id="wi-upmind-token" name="upmind_token" type="password" {{ settings.has_upmind_token ? '' : 'required' }} placeholder="{{ settings.has_upmind_token ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="off">
+                    <div class="form-hint">{{ 'In Upmind, open Settings > API Tokens > Create API Token. Allow it to view clients, products, contracts, invoices, payments, tickets and taxes, and add this server\'s IP address to its IP whitelist.'|trans }}</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <p class="form-label mb-1">{{ 'What Upmind does not give, so it is not imported'|trans }}</p>
+                    <ul class="small text-secondary mb-0 ps-3">
+                        <li>{{ 'Passwords: clients set a new one with "Forgot password".'|trans }}</li>
+                        <li>{{ 'Two-factor sign-in, saved cards and other stored payment methods. Stripe cards can be found again with "Find saved cards in Stripe".'|trans }}</li>
+                        <li>{{ 'Ticket attachments.'|trans }}</li>
+                        <li>{{ 'Invoices with a zero total (Upmind makes one for each service it imported) and credit top-ups: the client\'s credit balance carries them.'|trans }}</li>
+                        <li>{{ 'Fixed and regional taxes, other tax rates for companies, domain transfer prices, exchange rates and billing periods other than 1, 3, 6, 12, 24 or 36 months: the warnings name them. Tax rates by country come over with tax switched off.'|trans }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+            {% if settings.upmind and not run %}
+            <button type="button" class="btn btn-outline-primary" data-snapshot-read{% if upmind and upmind.finished_at %} data-restart="1"{% endif %}>{{ upmind and upmind.finished_at ? 'Read Upmind again'|trans : (upmind ? 'Go on reading Upmind'|trans : 'Read Upmind'|trans) }}</button>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">{{ 'Save and test'|trans }}</button>
+        </div>
+    </form>
+    {% if settings.upmind %}
+    <div class="card-body border-top">
+        <p class="mb-2" data-snapshot-status>{{ upmind and upmind.finished_at ? 'Upmind was read on :date. Make the plan below.'|trans({ ':date': upmind.finished_at }) : 'Read Upmind, then make the plan below. Keep this page open while it reads.'|trans }}</p>
+        <div class="alert alert-danger d-none" data-snapshot-error></div>
+        <div class="table-responsive{% if not upmind %} d-none{% endif %}" data-snapshot-progress>
+            <table class="table table-sm table-vcenter mb-0">
+                <thead><tr><th>{{ 'Step'|trans }}</th><th class="text-end">{{ 'Read'|trans }}</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    {% for step, label in { 'setup': 'Currencies, countries and gateways'|trans, 'products': 'Products and domain prices'|trans, 'clients': 'Clients'|trans, 'services': 'Services and domains'|trans, 'invoices': 'Invoices'|trans, 'payments': 'Payments'|trans, 'tickets': 'Tickets'|trans } %}
+                    {% set s = upmind.steps[step]|default({}) %}
+                    <tr data-snapshot-step="{{ step }}"><td>{{ label }}</td><td class="text-end" data-done>{{ s.done|default('') }}</td><td class="text-end" data-state>{{ s.finished|default(false) ? '✓' : '' }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mb-3{% if chosen != 'blesta' %} d-none{% endif %}" id="clientlix-blesta-import" data-migration-source="blesta" data-snapshot-fetch="clientlix/whmcs_import_blesta_fetch" data-running="{{ 'Reading Blesta… keep this page open.'|trans }}" data-stopped="{{ 'Reading Blesta stopped. Fix the cause, then go on reading.'|trans }}">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Import from Blesta'|trans }}</h3>
+            <p class="card-subtitle">{{ 'The import reads Blesta\'s database directly and only reads it: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in Blesta. The password and system key are kept encrypted and are not shown again; leave them empty to keep the saved ones.'|trans }}</p>
+        </div>
+    </div>
+    <form method="post" action="{{ 'clientlix/whmcs_import_blesta_save'|api_url }}" {{ fb_api_form({ message: 'Connected to Blesta.'|trans, reload: true }) }}{% if plan and chosen != 'blesta' %} data-switch-confirm="{{ 'The plan below was made from :old. Saving these details moves the import to :new and deletes that plan; you then make a new one. Go on?'|trans({ ':old': source, ':new': 'Blesta' }) }}"{% endif %} autocomplete="off">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wb-host">{{ 'Host'|trans }}</label>
+                    <input class="form-control" id="wb-host" name="host" value="{{ settings.host }}" maxlength="255" required dir="ltr">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="wb-port">{{ 'Port'|trans }}</label>
+                    <input class="form-control" id="wb-port" name="port" type="number" min="1" max="65535" value="{{ settings.port }}" dir="ltr">
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label required" for="wb-database">{{ 'Database name'|trans }}</label>
+                    <input class="form-control" id="wb-database" name="database" value="{{ settings.database }}" maxlength="64" required dir="ltr">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wb-username">{{ 'Username'|trans }}</label>
+                    <input class="form-control" id="wb-username" name="username" value="{{ settings.username }}" maxlength="80" required dir="ltr" autocomplete="off">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label{{ settings.has_password ? '' : ' required' }}" for="wb-password">{{ 'Password'|trans }}</label>
+                    <input class="form-control" id="wb-password" name="password" type="password" {{ settings.has_password ? '' : 'required' }} placeholder="{{ settings.has_password ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="new-password">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="wb-key">{{ 'System key'|trans }}</label>
+                    <input class="form-control" id="wb-key" name="blesta_key" type="password" placeholder="{{ settings.has_blesta_key ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="off">
+                    <div class="form-hint">{{ 'Blesta.system_key in Blesta\'s config/blesta.php. With it, clients sign in with their Blesta passwords; without it, they set a new one with "Forgot password".'|trans }}</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="wb-attachments">{{ 'Attachments folder'|trans }}</label>
+                    <input class="form-control" id="wb-attachments" name="attachments_dir" value="{{ settings.attachments_dir }}" maxlength="500" dir="ltr" placeholder="/home/blesta/uploads/1/support_manager_files">
+                    <div class="form-hint">{{ 'Only if Blesta runs on another server: a copy of its support_manager_files folder on this one (Blesta > Settings > System > General > Uploads Directory). Files not found are named in the warnings and show as removed.'|trans }}</div>
+                </div>
+                <div class="col-12">
+                    <p class="form-label mb-1">{{ 'What is not imported from Blesta'|trans }}</p>
+                    <ul class="text-secondary small mb-0">
+                        <li>{{ 'Saved cards and bank accounts (Blesta encrypts them with its own key), two-factor sign-in, coupons, recurring invoices, package options and custom client fields: the warnings name what was found.'|trans }}</li>
+                        <li>{{ 'Prices billed in days, weeks or terms Clientlix has no name for: the warnings name each one.'|trans }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+            {% if settings.blesta and not run %}
+            <button type="button" class="btn btn-outline-primary" data-snapshot-read{% if blesta and blesta.finished_at %} data-restart="1"{% endif %}>{{ blesta and blesta.finished_at ? 'Read Blesta again'|trans : (blesta ? 'Go on reading Blesta'|trans : 'Read Blesta'|trans) }}</button>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">{{ 'Save and test'|trans }}</button>
+        </div>
+    </form>
+    {% if settings.blesta %}
+    <div class="card-body border-top">
+        <p class="mb-2" data-snapshot-status>{{ blesta and blesta.finished_at ? 'Blesta was read on :date. Make the plan below.'|trans({ ':date': blesta.finished_at }) : 'Read Blesta, then make the plan below. Keep this page open while it reads.'|trans }}</p>
+        <div class="alert alert-danger d-none" data-snapshot-error></div>
+        <div class="table-responsive{% if not blesta %} d-none{% endif %}" data-snapshot-progress>
+            <table class="table table-sm table-vcenter mb-0">
+                <thead><tr><th>{{ 'Step'|trans }}</th><th class="text-end">{{ 'Read'|trans }}</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    {% for step, label in { 'setup': 'Currencies, taxes, groups and gateways'|trans, 'packages': 'Packages and domain prices'|trans, 'clients': 'Clients'|trans, 'services': 'Services and domains'|trans, 'invoices': 'Invoices'|trans, 'payments': 'Payments'|trans, 'tickets': 'Tickets'|trans } %}
+                    {% set s = blesta.steps[step]|default({}) %}
+                    <tr data-snapshot-step="{{ step }}"><td>{{ label }}</td><td class="text-end" data-done>{{ s.done|default('') }}</td><td class="text-end" data-state>{{ s.finished|default(false) ? '✓' : '' }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mb-3{% if chosen != 'clientexec' %} d-none{% endif %}" id="clientlix-clientexec-import" data-migration-source="clientexec" data-snapshot-fetch="clientlix/whmcs_import_clientexec_fetch" data-running="{{ 'Reading ClientExec… keep this page open.'|trans }}" data-stopped="{{ 'Reading ClientExec stopped. Fix the cause, then go on reading.'|trans }}">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Import from ClientExec'|trans }}</h3>
+            <p class="card-subtitle">{{ 'The import reads ClientExec\'s database directly and only reads it: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in ClientExec. The password is kept encrypted and is not shown again; leave it empty to keep the saved one.'|trans }}</p>
+        </div>
+    </div>
+    <form method="post" action="{{ 'clientlix/whmcs_import_clientexec_save'|api_url }}" {{ fb_api_form({ message: 'Connected to ClientExec.'|trans, reload: true }) }}{% if plan and chosen != 'clientexec' %} data-switch-confirm="{{ 'The plan below was made from :old. Saving these details moves the import to :new and deletes that plan; you then make a new one. Go on?'|trans({ ':old': source, ':new': 'ClientExec' }) }}"{% endif %} autocomplete="off">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wc-host">{{ 'Host'|trans }}</label>
+                    <input class="form-control" id="wc-host" name="host" value="{{ settings.host }}" maxlength="255" required dir="ltr">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="wc-port">{{ 'Port'|trans }}</label>
+                    <input class="form-control" id="wc-port" name="port" type="number" min="1" max="65535" value="{{ settings.port }}" dir="ltr">
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label required" for="wc-database">{{ 'Database name'|trans }}</label>
+                    <input class="form-control" id="wc-database" name="database" value="{{ settings.database }}" maxlength="64" required dir="ltr">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wc-username">{{ 'Username'|trans }}</label>
+                    <input class="form-control" id="wc-username" name="username" value="{{ settings.username }}" maxlength="80" required dir="ltr" autocomplete="off">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label{{ settings.has_password ? '' : ' required' }}" for="wc-password">{{ 'Password'|trans }}</label>
+                    <input class="form-control" id="wc-password" name="password" type="password" {{ settings.has_password ? '' : 'required' }} placeholder="{{ settings.has_password ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="new-password">
+                </div>
+                <div class="col-12">
+                    <p class="form-label mb-1">{{ 'What is not imported from ClientExec'|trans }}</p>
+                    <ul class="text-secondary small mb-0">
+                        <li>{{ 'Saved cards, two-factor sign-in, coupons, package add-ons, ticket attachments and refunds: the warnings name what was found.'|trans }}</li>
+                        <li>{{ 'Packages other than domains billed weekly or every 4 years or more: the warnings name each one.'|trans }}</li>
+                        <li>{{ 'Passwords ClientExec kept in a form PHP cannot check: those clients set a new one with "Forgot password", and the warnings name them.'|trans }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+            {% if settings.clientexec and not run %}
+            <button type="button" class="btn btn-outline-primary" data-snapshot-read{% if clientexec and clientexec.finished_at %} data-restart="1"{% endif %}>{{ clientexec and clientexec.finished_at ? 'Read ClientExec again'|trans : (clientexec ? 'Go on reading ClientExec'|trans : 'Read ClientExec'|trans) }}</button>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">{{ 'Save and test'|trans }}</button>
+        </div>
+    </form>
+    {% if settings.clientexec %}
+    <div class="card-body border-top">
+        <p class="mb-2" data-snapshot-status>{{ clientexec and clientexec.finished_at ? 'ClientExec was read on :date. Make the plan below.'|trans({ ':date': clientexec.finished_at }) : 'Read ClientExec, then make the plan below. Keep this page open while it reads.'|trans }}</p>
+        <div class="alert alert-danger d-none" data-snapshot-error></div>
+        <div class="table-responsive{% if not clientexec %} d-none{% endif %}" data-snapshot-progress>
+            <table class="table table-sm table-vcenter mb-0">
+                <thead><tr><th>{{ 'Step'|trans }}</th><th class="text-end">{{ 'Read'|trans }}</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    {% for step, label in { 'setup': 'Currencies, taxes, groups and departments'|trans, 'packages': 'Packages and domain prices'|trans, 'clients': 'Clients'|trans, 'services': 'Services and domains'|trans, 'invoices': 'Invoices'|trans, 'payments': 'Payments'|trans, 'tickets': 'Tickets'|trans } %}
+                    {% set s = clientexec.steps[step]|default({}) %}
+                    <tr data-snapshot-step="{{ step }}"><td>{{ label }}</td><td class="text-end" data-done>{{ s.done|default('') }}</td><td class="text-end" data-state>{{ s.finished|default(false) ? '✓' : '' }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mb-3{% if chosen != 'fossbilling' %} d-none{% endif %}" id="clientlix-fossbilling-import" data-migration-source="fossbilling" data-snapshot-fetch="clientlix/whmcs_import_fossbilling_fetch" data-running="{{ 'Reading FOSSBilling… keep this page open.'|trans }}" data-stopped="{{ 'Reading FOSSBilling stopped. Fix the cause, then go on reading.'|trans }}">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Import from FOSSBilling'|trans }}</h3>
+            <p class="card-subtitle">{{ 'The import reads FOSSBilling\'s database directly and only reads it: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in FOSSBilling. The password is kept encrypted and is not shown again; leave it empty to keep the saved one.'|trans }}</p>
+        </div>
+    </div>
+    <form method="post" action="{{ 'clientlix/whmcs_import_fossbilling_save'|api_url }}" {{ fb_api_form({ message: 'Connected to FOSSBilling.'|trans, reload: true }) }}{% if plan and chosen != 'fossbilling' %} data-switch-confirm="{{ 'The plan below was made from :old. Saving these details moves the import to :new and deletes that plan; you then make a new one. Go on?'|trans({ ':old': source, ':new': 'FOSSBilling' }) }}"{% endif %} autocomplete="off">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wf-host">{{ 'Host'|trans }}</label>
+                    <input class="form-control" id="wf-host" name="host" value="{{ settings.host }}" maxlength="255" required dir="ltr">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="wf-port">{{ 'Port'|trans }}</label>
+                    <input class="form-control" id="wf-port" name="port" type="number" min="1" max="65535" value="{{ settings.port }}" dir="ltr">
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label required" for="wf-database">{{ 'Database name'|trans }}</label>
+                    <input class="form-control" id="wf-database" name="database" value="{{ settings.database }}" maxlength="64" required dir="ltr">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wf-username">{{ 'Username'|trans }}</label>
+                    <input class="form-control" id="wf-username" name="username" value="{{ settings.username }}" maxlength="80" required dir="ltr" autocomplete="off">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label{{ settings.has_password ? '' : ' required' }}" for="wf-password">{{ 'Password'|trans }}</label>
+                    <input class="form-control" id="wf-password" name="password" type="password" {{ settings.has_password ? '' : 'required' }} placeholder="{{ settings.has_password ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="new-password">
+                </div>
+                <div class="col-12">
+                    <p class="form-label mb-1">{{ 'What is not imported from FOSSBilling'|trans }}</p>
+                    <ul class="text-secondary small mb-0">
+                        <li>{{ 'Promotions, hosting servers and plans, gateway subscriptions and ticket attachments: the warnings name what was found. Clients keep their FOSSBilling passwords.'|trans }}</li>
+                        <li>{{ 'Prices and services billed weekly or every 4 or 5 years: the warnings name each one.'|trans }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+            {% if settings.fossbilling and not run %}
+            <button type="button" class="btn btn-outline-primary" data-snapshot-read{% if fossbilling and fossbilling.finished_at %} data-restart="1"{% endif %}>{{ fossbilling and fossbilling.finished_at ? 'Read FOSSBilling again'|trans : (fossbilling ? 'Go on reading FOSSBilling'|trans : 'Read FOSSBilling'|trans) }}</button>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">{{ 'Save and test'|trans }}</button>
+        </div>
+    </form>
+    {% if settings.fossbilling %}
+    <div class="card-body border-top">
+        <p class="mb-2" data-snapshot-status>{{ fossbilling and fossbilling.finished_at ? 'FOSSBilling was read on :date. Make the plan below.'|trans({ ':date': fossbilling.finished_at }) : 'Read FOSSBilling, then make the plan below. Keep this page open while it reads.'|trans }}</p>
+        <div class="alert alert-danger d-none" data-snapshot-error></div>
+        <div class="table-responsive{% if not fossbilling %} d-none{% endif %}" data-snapshot-progress>
+            <table class="table table-sm table-vcenter mb-0">
+                <thead><tr><th>{{ 'Step'|trans }}</th><th class="text-end">{{ 'Read'|trans }}</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    {% for step, label in { 'setup': 'Currencies, taxes, groups and departments'|trans, 'products': 'Products and domain prices'|trans, 'clients': 'Clients'|trans, 'services': 'Services and domains'|trans, 'invoices': 'Invoices'|trans, 'payments': 'Payments'|trans, 'tickets': 'Tickets'|trans } %}
+                    {% set s = fossbilling.steps[step]|default({}) %}
+                    <tr data-snapshot-step="{{ step }}"><td>{{ label }}</td><td class="text-end" data-done>{{ s.done|default('') }}</td><td class="text-end" data-state>{{ s.finished|default(false) ? '✓' : '' }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mb-3{% if chosen != 'paymenter' %} d-none{% endif %}" id="clientlix-paymenter-import" data-migration-source="paymenter" data-snapshot-fetch="clientlix/whmcs_import_paymenter_fetch" data-running="{{ 'Reading Paymenter… keep this page open.'|trans }}" data-stopped="{{ 'Reading Paymenter stopped. Fix the cause, then go on reading.'|trans }}">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Import from Paymenter'|trans }}</h3>
+            <p class="card-subtitle">{{ 'The import reads Paymenter\'s database directly and only reads it: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in Paymenter. The password is kept encrypted and is not shown again; leave it empty to keep the saved one.'|trans }}</p>
+        </div>
+    </div>
+    <form method="post" action="{{ 'clientlix/whmcs_import_paymenter_save'|api_url }}" {{ fb_api_form({ message: 'Connected to Paymenter.'|trans, reload: true }) }}{% if plan and chosen != 'paymenter' %} data-switch-confirm="{{ 'The plan below was made from :old. Saving these details moves the import to :new and deletes that plan; you then make a new one. Go on?'|trans({ ':old': source, ':new': 'Paymenter' }) }}"{% endif %} autocomplete="off">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wp-host">{{ 'Host'|trans }}</label>
+                    <input class="form-control" id="wp-host" name="host" value="{{ settings.host }}" maxlength="255" required dir="ltr">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="wp-port">{{ 'Port'|trans }}</label>
+                    <input class="form-control" id="wp-port" name="port" type="number" min="1" max="65535" value="{{ settings.port }}" dir="ltr">
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label required" for="wp-database">{{ 'Database name'|trans }}</label>
+                    <input class="form-control" id="wp-database" name="database" value="{{ settings.database }}" maxlength="64" required dir="ltr">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wp-username">{{ 'Username'|trans }}</label>
+                    <input class="form-control" id="wp-username" name="username" value="{{ settings.username }}" maxlength="80" required dir="ltr" autocomplete="off">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label{{ settings.has_password ? '' : ' required' }}" for="wp-password">{{ 'Password'|trans }}</label>
+                    <input class="form-control" id="wp-password" name="password" type="password" {{ settings.has_password ? '' : 'required' }} placeholder="{{ settings.has_password ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="new-password">
+                </div>
+                <div class="col-12">
+                    <p class="form-label mb-1">{{ 'What is not imported from Paymenter'|trans }}</p>
+                    <ul class="text-secondary small mb-0">
+                        <li>{{ 'Saved payment methods, gateway subscriptions, two-factor sign-in, coupons, servers and ticket attachments: the warnings name what was found.'|trans }}</li>
+                        <li>{{ 'Prices and services billed hourly, daily, weekly or every 4 years or more, and payments still processing: the warnings name each one.'|trans }}</li>
+                        <li>{{ 'Text and number options: the answers are kept in the services\' notes.'|trans }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+            {% if settings.paymenter and not run %}
+            <button type="button" class="btn btn-outline-primary" data-snapshot-read{% if paymenter and paymenter.finished_at %} data-restart="1"{% endif %}>{{ paymenter and paymenter.finished_at ? 'Read Paymenter again'|trans : (paymenter ? 'Go on reading Paymenter'|trans : 'Read Paymenter'|trans) }}</button>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">{{ 'Save and test'|trans }}</button>
+        </div>
+    </form>
+    {% if settings.paymenter %}
+    <div class="card-body border-top">
+        <p class="mb-2" data-snapshot-status>{{ paymenter and paymenter.finished_at ? 'Paymenter was read on :date. Make the plan below.'|trans({ ':date': paymenter.finished_at }) : 'Read Paymenter, then make the plan below. Keep this page open while it reads.'|trans }}</p>
+        <div class="alert alert-danger d-none" data-snapshot-error></div>
+        <div class="table-responsive{% if not paymenter %} d-none{% endif %}" data-snapshot-progress>
+            <table class="table table-sm table-vcenter mb-0">
+                <thead><tr><th>{{ 'Step'|trans }}</th><th class="text-end">{{ 'Read'|trans }}</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    {% for step, label in { 'setup': 'Currencies, taxes, options and departments'|trans, 'products': 'Products'|trans, 'clients': 'Clients'|trans, 'services': 'Services'|trans, 'invoices': 'Invoices'|trans, 'payments': 'Payments'|trans, 'tickets': 'Tickets'|trans } %}
+                    {% set s = paymenter.steps[step]|default({}) %}
+                    <tr data-snapshot-step="{{ step }}"><td>{{ label }}</td><td class="text-end" data-done>{{ s.done|default('') }}</td><td class="text-end" data-state>{{ s.finished|default(false) ? '✓' : '' }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card mb-3{% if chosen != 'hostfact' %} d-none{% endif %}" id="clientlix-hostfact-import" data-migration-source="hostfact" data-snapshot-fetch="clientlix/whmcs_import_hostfact_fetch" data-running="{{ 'Reading HostFact… keep this page open.'|trans }}" data-stopped="{{ 'Reading HostFact stopped. Fix the cause, then go on reading.'|trans }}">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Import from HostFact'|trans }}</h3>
+            <p class="card-subtitle">{{ 'The import reads HostFact through its API: it copies what it needs into a private file on this server, then imports that file with the steps below. Nothing changes in HostFact.'|trans }}</p>
+        </div>
+    </div>
+    <form method="post" action="{{ 'clientlix/whmcs_import_hostfact_save'|api_url }}" {{ fb_api_form({ message: 'Connected to HostFact.'|trans, reload: true }) }}{% if plan and chosen != 'hostfact' %} data-switch-confirm="{{ 'The plan below was made from :old. Saving these details moves the import to :new and deletes that plan; you then make a new one. Go on?'|trans({ ':old': source, ':new': 'HostFact' }) }}"{% endif %} autocomplete="off">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wh-url">{{ 'HostFact URL'|trans }}</label>
+                    <input class="form-control" id="wh-url" name="hostfact_url" type="url" value="{{ settings.hostfact_url }}" maxlength="500" required placeholder="https://" dir="ltr">
+                    <div class="form-hint">{{ 'The https:// address of your HostFact.'|trans }}</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label{{ settings.has_hostfact_key ? '' : ' required' }}" for="wh-key">{{ 'HostFact API key'|trans }}</label>
+                    <input class="form-control" id="wh-key" name="hostfact_key" type="password" {{ settings.has_hostfact_key ? '' : 'required' }} placeholder="{{ settings.has_hostfact_key ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="off">
+                    <div class="form-hint">{{ 'In HostFact\'s API settings, allow this server\'s IP address.'|trans }}</div>
+                </div>
+                <div class="col-12">
+                    <p class="form-label mb-1">{{ 'What HostFact does not give, so it is not imported'|trans }}</p>
+                    <ul class="text-secondary small mb-0">
+                        <li>{{ 'Passwords: clients set a new one with "Forgot password".'|trans }}</li>
+                        <li>{{ 'Currencies: HostFact has none, so every amount is imported in the default currency.'|trans }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+            {% if settings.hostfact and not run %}
+            <button type="button" class="btn btn-outline-primary" data-snapshot-read{% if hostfact and hostfact.finished_at %} data-restart="1"{% endif %}>{{ hostfact and hostfact.finished_at ? 'Read HostFact again'|trans : (hostfact ? 'Go on reading HostFact'|trans : 'Read HostFact'|trans) }}</button>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">{{ 'Save and test'|trans }}</button>
+        </div>
+    </form>
+    {% if settings.hostfact %}
+    <div class="card-body border-top">
+        <p class="mb-2" data-snapshot-status>{{ hostfact and hostfact.finished_at ? 'HostFact was read on :date. Make the plan below.'|trans({ ':date': hostfact.finished_at }) : 'Read HostFact, then make the plan below. Keep this page open while it reads.'|trans }}</p>
+        <div class="alert alert-danger d-none" data-snapshot-error></div>
+        <div class="table-responsive{% if not hostfact %} d-none{% endif %}" data-snapshot-progress>
+            <table class="table table-sm table-vcenter mb-0">
+                <thead><tr><th>{{ 'Step'|trans }}</th><th class="text-end">{{ 'Read'|trans }}</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    {% for step, label in { 'setup': 'Currencies'|trans, 'products': 'Products and domain prices'|trans, 'clients': 'Clients'|trans, 'subscriptions': 'Subscriptions'|trans, 'hosting': 'Hosting'|trans, 'domains': 'Domains'|trans, 'invoices': 'Invoices'|trans } %}
+                    {% set s = hostfact.steps[step]|default({}) %}
+                    <tr data-snapshot-step="{{ step }}"><td>{{ label }}</td><td class="text-end" data-done>{{ s.done|default('') }}</td><td class="text-end" data-state>{{ s.finished|default(false) ? '✓' : '' }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script nonce="{{ csp_nonce }}">
+    // Reads Upmind, Blesta, ClientExec, FOSSBilling, Paymenter or HostFact into the snapshot a few seconds a call, until it finishes (Whmcs/Snapshot.php); after the cards, so it binds every button.
+    document.querySelectorAll('[data-snapshot-fetch]').forEach((card) => {
+        const button = card.querySelector('[data-snapshot-read]');
+        if (!button) return;
+        const status = card.querySelector('[data-snapshot-status]');
+        const error = card.querySelector('[data-snapshot-error]');
+        const read = (restart) => {
+            Clientlix.api.admin.post(card.dataset.snapshotFetch, { restart: restart ? 1 : 0 }, (state) => {
+                card.querySelector('[data-snapshot-progress]').classList.remove('d-none');
+                Object.entries(state.steps || {}).forEach(([step, s]) => {
+                    const row = card.querySelector(`[data-snapshot-step="${step}"]`);
+                    if (!row) return;
+                    row.querySelector('[data-done]').textContent = s.done;
+                    row.querySelector('[data-state]').textContent = s.finished ? '✓' : (state.step === step ? '…' : '');
+                });
+                if (state.finished_at) {
+                    window.location.reload();
+                } else {
+                    read(false);
+                }
+            }, (e) => {
+                error.textContent = (e && e.message) || card.dataset.stopped;
+                error.classList.remove('d-none');
+                status.textContent = card.dataset.stopped;
+                button.disabled = false;
+            }, false);
+        };
+        button.addEventListener('click', () => {
+            button.disabled = true;
+            error.classList.add('d-none');
+            status.textContent = card.dataset.running;
+            read(button.dataset.restart === '1');
+        });
+    });
+</script>
+
+<div class="card{% if chosen != 'whmcs' %} d-none{% endif %}" data-migration-source="whmcs">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'WHMCS database'|trans }}</h3>
+            <p class="card-subtitle">{{ 'The import reads WHMCS\'s database directly and only reads it: nothing changes in WHMCS, and WHMCS does not need to run. Use a database user that can read it from this server. The password and encryption key are kept encrypted and are not shown again; leave them empty to keep the saved ones.'|trans }}</p>
+        </div>
+    </div>
+    <form method="post" action="{{ 'clientlix/whmcs_import_save'|api_url }}" {{ fb_api_form({ message: 'Connected to WHMCS.'|trans, reload: true }) }}{% if plan and chosen != 'whmcs' %} data-switch-confirm="{{ 'The plan below was made from :old. Saving these details moves the import to :new and deletes that plan; you then make a new one. Go on?'|trans({ ':old': source, ':new': 'WHMCS' }) }}"{% endif %} autocomplete="off">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wi-host">{{ 'Host'|trans }}</label>
+                    <input class="form-control" id="wi-host" name="host" value="{{ settings.host }}" maxlength="255" required dir="ltr">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="wi-port">{{ 'Port'|trans }}</label>
+                    <input class="form-control" id="wi-port" name="port" type="number" min="1" max="65535" value="{{ settings.port }}" dir="ltr">
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label required" for="wi-database">{{ 'Database name'|trans }}</label>
+                    <input class="form-control" id="wi-database" name="database" value="{{ settings.database }}" maxlength="64" required dir="ltr">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label required" for="wi-username">{{ 'Username'|trans }}</label>
+                    <input class="form-control" id="wi-username" name="username" value="{{ settings.username }}" maxlength="80" required dir="ltr" autocomplete="off">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label{{ settings.has_password ? '' : ' required' }}" for="wi-password">{{ 'Password'|trans }}</label>
+                    <input class="form-control" id="wi-password" name="password" type="password" {{ settings.has_password ? '' : 'required' }} placeholder="{{ settings.has_password ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="new-password">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="wi-key">{{ 'Encryption key'|trans }}</label>
+                    <input class="form-control" id="wi-key" name="encryption_key" type="password" placeholder="{{ settings.has_encryption_key ? 'Saved: leave empty to keep it'|trans : '' }}" dir="ltr" autocomplete="off">
+                    <div class="form-hint">{{ '$cc_encryption_hash in WHMCS\'s configuration.php. It lets the import read what WHMCS keeps encrypted, such as two-factor secrets.'|trans }}</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="wi-attachments">{{ 'Attachments folder'|trans }}</label>
+                    <input class="form-control" id="wi-attachments" name="attachments_dir" value="{{ settings.attachments_dir }}" maxlength="500" dir="ltr" placeholder="/home/whmcs/attachments">
+                    <div class="form-hint">{{ 'Where WHMCS keeps ticket attachments (WHMCS > Storage Settings). If WHMCS runs on another server, copy the folder to this one first. Files not found there are named in the warnings and show as removed.'|trans }}</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="wi-agreements">{{ 'PayPal billing agreements'|trans }}</label>
+                    <select class="form-select" id="wi-agreements" name="paypal_agreements">
+                        <option value="0"{% if not settings.paypal_agreements %} selected{% endif %}>{{ 'Do not import'|trans }}</option>
+                        <option value="1"{% if settings.paypal_agreements %} selected{% endif %}>{{ 'Import'|trans }}</option>
+                    </select>
+                    <div class="form-hint">{{ 'Clients\' billing agreements of WHMCS\'s PayPal Billing Agreements gateway (PayPal Auto-Pay) become their saved PayPal Auto-Pay method, so renewals are charged without them agreeing again. Install PayPal Auto-Pay with the same PayPal API details first, and stop WHMCS from charging them.'|trans }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end">
+            <button class="btn btn-primary" type="submit">{{ 'Save and test'|trans }}</button>
+        </div>
+    </form>
+</div>
+
+<div class="card mt-3" data-migration-source="{{ chosen }}">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Import plan'|trans }}</h3>
+            <p class="card-subtitle">{{ 'What :source holds and what the import does with it. Making the plan changes nothing in :source. For very large installs, the console runs the same steps: php console.php clientlix:whmcs-import plan'|trans({ ':source': source }) }}</p>
+        </div>
+        {% set can_plan = chosen != 'whmcs' ? (snapshot and snapshot.finished_at) : settings.has_password %}
+        {% if can_plan or plan %}
+        <div class="card-actions d-flex flex-wrap gap-2">
+            {% if plan %}
+            <a class="btn btn-outline-secondary" href="{{ 'clientlix/import/plan-csv'|url(query: { CSRFToken: CSRFToken }) }}">{{ 'Download CSV'|trans }}</a>
+            {% endif %}
+            {% if can_plan %}
+            <a class="btn btn-primary" href="{{ 'clientlix/whmcs_import_plan'|api_url }}" {{ fb_api_link({ message: 'Plan made.'|trans, reload: true }) }}>{{ plan ? 'Make the plan again'|trans : 'Make the plan'|trans }}</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if not target.fresh %}
+            <div class="alert alert-warning">{{ 'This install already has data (%counts%). The import keeps the ids and invoice numbers of :source, so it needs a fresh install.'|trans({ ':source': source, '%counts%': target.counts|map((n, what) => n ~ ' ' ~ what|trans)|join(', ') }) }}</div>
+        {% endif %}
+        {% if not plan %}
+            <p class="text-secondary mb-0">{{ chosen != 'whmcs' and not (snapshot and snapshot.finished_at) ? 'Read :name first.'|trans({ ':name': source }) : (chosen != 'whmcs' or settings.has_password ? 'No plan yet. Make one to see what :source holds.'|trans({ ':source': source }) : 'Save the WHMCS database details first.'|trans) }}</p>
+        {% else %}
+            <p class="mb-3">
+                <strong>{{ chosen == 'whmcs' ? 'WHMCS ' ~ (plan.version ?: '?') : source }}</strong>
+                <span class="text-secondary">· {{ 'Plan made %date%'|trans({ '%date%': plan.made_at|format_datetime }) }}</span>
+            </p>
+            {% for warning in plan.warnings %}
+                <div class="alert alert-warning">{{ warning }}</div>
+            {% endfor %}
+
+            {% if plan.preflight is defined %}
+                <h4 class="mb-2">{{ 'This server'|trans }}</h4>
+                <p class="text-secondary small">{{ 'What the import needs, checked when the plan was made by the PHP that made it (the memory row names it: the website and the console each have their own). The import checks again when it starts, and does not start while a check fails.'|trans }}</p>
+                {% for check in plan.preflight|filter(c => not c.ok) %}
+                    <div class="alert alert-danger"><strong>{{ check.check }}:</strong> {{ check.detail }} {{ check.fix }}</div>
+                {% endfor %}
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm table-vcenter mb-0">
+                        <tbody>
+                            {% for check in plan.preflight %}
+                                <tr>
+                                    <td class="w-1"><span class="badge {{ check.ok ? 'bg-success-lt' : 'bg-danger-lt' }}">{{ check.ok ? 'OK'|trans : 'Fix'|trans }}</span></td>
+                                    <td class="text-nowrap">{{ check.check }}</td>
+                                    <td class="text-secondary small text-break">{{ check.detail }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+
+            <div class="row g-3">
+                {% for group, label in { 'clients': 'Clients and logins'|trans, 'catalogue': 'Catalogue'|trans, 'services': 'Services'|trans, 'billing': 'Billing'|trans, 'support': 'Support'|trans, 'content': 'Content and history'|trans } %}
+                <div class="col-12 col-xl-6">
+                    <h4 class="mb-2">{{ label }}</h4>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-vcenter mb-0">
+                            <tbody>
+                                {% for key, area in plan.areas|filter(a => a.group == group) %}
+                                <tr>
+                                    <td>{{ labels[key]|default(area.label) }}</td>
+                                    <td class="text-end text-nowrap fw-semibold">{{ area.rows }}</td>
+                                    <td class="text-secondary small">{% for status, count in area.by_status %}{{ status }} {{ count }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if plan.money %}
+            <h4 class="mt-4 mb-2">{{ 'Money'|trans }}</h4>
+            <div class="table-responsive">
+                <table class="table table-sm table-vcenter mb-0">
+                    <thead><tr><th>{{ 'Currency'|trans }}</th><th class="text-end">{{ 'Unpaid invoices'|trans }}</th><th class="text-end">{{ 'Client credit'|trans }}</th><th class="text-end">{{ 'Paid invoices'|trans }}</th></tr></thead>
+                    <tbody>
+                        {% for money in plan.money %}
+                        <tr><td>{{ money.currency }}</td><td class="text-end">{{ money.unpaid_invoices|number_format(2) }}</td><td class="text-end">{{ money.client_credit|number_format(2) }}</td><td class="text-end">{{ money.paid_invoices|number_format(2) }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if plan.credit_clients|default([]) %}
+            <h4 class="mt-4 mb-2">{{ 'Clients with the most credit'|trans }}</h4>
+            <p class="text-secondary small">{{ 'Imported credit pays the client\'s next invoices automatically: check these balances before you import.'|trans }}</p>
+            <div class="table-responsive">
+                <table class="table table-sm table-vcenter mb-0">
+                    <thead><tr><th>{{ 'Client'|trans }}</th><th>{{ 'Email'|trans }}</th><th>{{ 'Currency'|trans }}</th><th class="text-end">{{ 'Client credit'|trans }}</th></tr></thead>
+                    <tbody>
+                        {% for client in plan.credit_clients %}
+                        <tr><td><bdi>#{{ client.id }}</bdi> {{ client.name }}</td><td>{{ client.email }}</td><td>{{ client.currency }}</td><td class="text-end">{{ client.credit|number_format(2) }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <h4 class="mt-4 mb-2">{{ 'Add-on modules'|trans }}</h4>
+            <p class="text-secondary small">{{ 'Modules with a Clientlix counterpart are imported. The rows of every other module are kept in an archive file next to the database backups, so nothing is lost and they can be imported later.'|trans }}</p>
+            <div class="table-responsive">
+                <table class="table table-sm table-vcenter mb-0">
+                    <thead><tr><th>{{ 'Module'|trans }}</th><th>{{ 'Import'|trans }}</th><th class="text-end">{{ 'Rows'|trans }}</th><th>{{ 'Tables'|trans }}</th></tr></thead>
+                    <tbody>
+                        {% for module in plan.modules %}
+                        <tr>
+                            <td>{{ module.handling == 'import' and module.module == 'licensing' ? 'WHMCS Licensing (licence keys, check log and bans)'|trans : module.label }}{% if not module.active %} <span class="badge bg-secondary-lt ms-1">{{ 'Not switched on'|trans }}</span>{% endif %}</td>
+                            <td><span class="badge {{ module.handling == 'import' ? 'bg-success-lt' : 'bg-secondary-lt' }}">{{ handling[module.handling]|default(module.handling) }}</span></td>
+                            <td class="text-end">{{ module.rows }}</td>
+                            <td class="text-secondary small">{% for table in module.tables %}{{ table.table }} ({{ table.rows }}){% if not loop.last %}, {% endif %}{% endfor %}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-secondary">{{ 'No add-on modules found.'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row g-3 mt-2">
+                <div class="col-12 col-xl-6">
+                    <h4 class="mb-2">{{ 'Payment gateways'|trans }}</h4>
+                    <table class="table table-sm table-vcenter mb-0">
+                        <thead><tr><th>{{ 'Gateway'|trans }}</th><th class="text-end">{{ 'Services'|trans }}</th><th class="text-end">{{ 'Invoices'|trans }}</th></tr></thead>
+                        <tbody>
+                            {% for gateway in plan.gateways %}
+                            <tr><td>{{ gateway.label }} <code class="ms-1">{{ gateway.gateway }}</code></td><td class="text-end">{{ gateway.services }}</td><td class="text-end">{{ gateway.invoices }}</td></tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-secondary">{{ 'None'|trans }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <h4 class="mb-2">{{ 'Server modules'|trans }}</h4>
+                    <table class="table table-sm table-vcenter mb-0">
+                        <thead><tr><th>{{ 'Module'|trans }}</th><th class="text-end">{{ 'Products'|trans }}</th><th class="text-end">{{ 'Services'|trans }}</th></tr></thead>
+                        <tbody>
+                            {% for module in plan.server_modules %}
+                            <tr><td><code>{{ module.module }}</code></td><td class="text-end">{{ module.products }}</td><td class="text-end">{{ module.services }}</td></tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-secondary">{{ 'None'|trans }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {# What each product becomes (Whmcs/Import.php products(), saveProducts(); applied in Catalogue::productKind()).
+               Read from the source only when staff ask: the page itself never connects to it. #}
+            <h4 class="mt-4 mb-2">{{ 'Products'|trans }}</h4>
+            {% if run %}
+                <p class="text-secondary small mb-0">{{ 'The import has started: what the products become can no longer change.'|trans }}</p>
+            {% else %}
+            <div id="wi-products">
+                <p class="text-secondary small">{{ 'What each product becomes. Automatic keeps the result shown. A product made hosting imports its services as hosting accounts on that server, keeping their domain and username: nothing is created on the server. Its plan is the hosting plan with the name you enter, else a new plan of that package; leave it empty for the package shown. A plan entered next to Automatic applies when the import makes the product hosting.'|trans }}</p>
+                <button type="button" class="btn btn-outline-primary" data-wi-products-show>{{ 'Show the products'|trans }}</button>
+                <form class="d-none" method="post" action="{{ 'clientlix/whmcs_import_products_save'|api_url }}" {{ fb_api_form({ message: 'Products saved.'|trans, reload: true }) }}>
+                    <datalist id="wi-plans"></datalist>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-vcenter mb-0">
+                            <thead><tr><th>{{ 'Product'|trans }}</th><th class="text-end">{{ 'Services'|trans }}</th><th>{{ 'Without a choice'|trans }}</th><th>{{ 'Import as'|trans }}</th><th>{{ 'Hosting plan'|trans }}</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-end mt-3">
+                        <button class="btn btn-primary" type="submit">{{ 'Save the products'|trans }}</button>
+                    </div>
+                </form>
+            </div>
+            <script nonce="{{ csp_nonce }}">
+                (() => {
+                    const box = document.getElementById('wi-products');
+                    const text = {
+                        hosting: {{ 'Hosting on :server, plan :plan'|trans|json_encode|raw }},
+                        license: {{ 'Licence product'|trans|json_encode|raw }},
+                        custom: {{ 'Custom product'|trans|json_encode|raw }},
+                        reasons: {
+                            module: {{ 'Clientlix has no server manager for its module :module.'|trans|json_encode|raw }},
+                            none: {{ 'It has no server module in :source.'|trans({ ':source': source })|json_encode|raw }},
+                            group: {{ 'No server of its module in its server group.'|trans|json_encode|raw }},
+                            server: {{ 'No server of its module.'|trans|json_encode|raw }},
+                        },
+                        stays: {{ 'Stays a licence product.'|trans|json_encode|raw }},
+                        automatic: {{ 'Automatic'|trans|json_encode|raw }},
+                        imported: {{ 'Servers from :source'|trans({ ':source': source })|json_encode|raw }},
+                        ours: {{ 'Servers in Clientlix'|trans|json_encode|raw }},
+                        importAs: {{ 'Import :product as'|trans|json_encode|raw }},
+                        planOf: {{ 'Hosting plan of :product'|trans|json_encode|raw }},
+                        none: {{ 'None'|trans|json_encode|raw }},
+                        failed: {{ 'The products could not be read.'|trans|json_encode|raw }},
+                    };
+                    const cell = (value, className = '') => {
+                        const td = document.createElement('td');
+                        td.className = className;
+                        td.textContent = value;
+                        return td;
+                    };
+                    const option = (value, label, chosen) => {
+                        const o = new Option(label, value);
+                        o.selected = value === chosen;
+                        return o;
+                    };
+                    box.querySelector('[data-wi-products-show]').addEventListener('click', (event) => {
+                        const button = event.currentTarget;
+                        button.disabled = true;
+                        Clientlix.api.admin.get('clientlix/whmcs_import_products', {}, (list) => {
+                            if (list.error) {
+                                Clientlix.message(list.error, 'error');
+                                button.disabled = false;
+                                return;
+                            }
+                            const form = box.querySelector('form');
+                            form.querySelector('#wi-plans').replaceChildren(...list.plans.map((name) => new Option('', name)));
+                            const body = form.querySelector('tbody');
+                            body.replaceChildren();
+                            list.products.forEach((p) => {
+                                const tr = document.createElement('tr');
+                                const today = p.kind === 'hosting' ? text.hosting.replace(':server', () => p.server).replace(':plan', () => p.plan)
+                                    : (p.kind === 'license' ? text.license : [text.custom, (text.reasons[p.reason] || '').replace(':module', () => p.module)].filter(Boolean).join(' · '));
+                                tr.append(cell(p.name), cell(p.services, 'text-end'), cell(today, 'small'));
+                                if (p.kind === 'license') {
+                                    const td = cell(text.stays, 'text-secondary small');
+                                    td.colSpan = 2;
+                                    tr.append(td);
+                                } else {
+                                    const select = document.createElement('select');
+                                    select.className = 'form-select form-select-sm';
+                                    select.name = `products[${p.id}][server]`;
+                                    select.setAttribute('aria-label', text.importAs.replace(':product', () => p.name));
+                                    select.append(option('', text.automatic, p.choice.server), option('custom', text.custom, p.choice.server));
+                                    [[text.imported, list.servers, 's'], [text.ours, list.clientlix_servers, 'c']].forEach(([label, servers, prefix]) => {
+                                        if (!servers.length) return;
+                                        const group = document.createElement('optgroup');
+                                        group.label = label;
+                                        servers.forEach((s) => group.append(option(prefix + s.id, `${s.name} (${s.manager})`, p.choice.server)));
+                                        select.append(group);
+                                    });
+                                    const plan = document.createElement('input');
+                                    plan.className = 'form-control form-control-sm';
+                                    plan.name = `products[${p.id}][plan]`;
+                                    plan.value = p.choice.plan;
+                                    plan.placeholder = p.plan;
+                                    plan.maxLength = 255;
+                                    plan.setAttribute('list', 'wi-plans');
+                                    plan.setAttribute('aria-label', text.planOf.replace(':product', () => p.name));
+                                    // The product the list showed (Import::choose() refuses a row the source now gives another).
+                                    const check = document.createElement('input');
+                                    check.type = 'hidden';
+                                    check.name = `products[${p.id}][check]`;
+                                    check.value = p.check;
+                                    const td = document.createElement('td');
+                                    td.append(select, check);
+                                    const tdPlan = document.createElement('td');
+                                    tdPlan.append(plan);
+                                    tr.append(td, tdPlan);
+                                }
+                                body.append(tr);
+                            });
+                            if (!list.products.length) {
+                                const td = cell(text.none, 'text-secondary');
+                                td.colSpan = 5;
+                                const tr = document.createElement('tr');
+                                tr.append(td);
+                                body.append(tr);
+                            }
+                            form.classList.remove('d-none');
+                            button.classList.add('d-none');
+                        }, (e) => {
+                            Clientlix.message((e && e.message) || text.failed, 'error');
+                            button.disabled = false;
+                        }, false);
+                    });
+                })();
+            </script>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mt-3" id="clientlix-whmcs-import" data-migration-source="{{ chosen }}">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">{{ 'Import'|trans }}</h3>
+            <p class="card-subtitle">{{ 'Imports everything in the plan: clients and logins, the catalogue, services, billing, support, content and history, licences, and the add-on module archive. Nothing is emailed. It first checks what it needs from this server, and a stopped import goes on from where it stopped. The console runs the same import: php console.php clientlix:whmcs-import apply'|trans }}</p>
+        </div>
+        {% if plan and (run or target.fresh) and not run.finished_at|default(false) %}
+        <div class="card-actions">
+            <button type="button" class="btn btn-primary" data-whmcs-import-run data-confirm="{{ run ? '' : 'Import from :source into this install now? Keep this page open until it finishes.'|trans({ ':source': source }) }}">{{ run ? 'Go on with the import'|trans : 'Start the import'|trans }}</button>
+        </div>
+        {% elseif run.finished_at|default(false) %}
+        <div class="card-actions d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{{ 'clientlix/import/audit-csv'|url(query: { CSRFToken: CSRFToken }) }}">{{ 'Download audit CSV'|trans }}</a>
+            <button type="button" class="btn btn-outline-primary" data-whmcs-import-verify>{{ 'Check against :source'|trans({ ':source': source }) }}</button>
+        </div>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% set step_labels = {
+            currencies: 'Currencies'|trans, groups: 'Client groups'|trans, fields: 'Client custom fields'|trans,
+            clients: 'Clients and their owner logins'|trans, users: 'Authorized users'|trans, contacts: 'Contacts'|trans,
+            twofactor: 'Two-factor sign-in carried over'|trans, google: 'Google sign-in links'|trans,
+            servers: 'Hosting servers (switched off)'|trans, products: 'Products and prices'|trans, tlds: 'Domain prices'|trans,
+            taxes: 'Tax rules'|trans, bundles: 'Bundles (not imported)'|trans, licencebans: 'Licence bans'|trans,
+            balances: 'Client credit balances'|trans, agreements: 'PayPal Auto-Pay billing agreements'|trans,
+            affiliates: 'Affiliates'|trans, affiliatebalances: 'Affiliates whose available balance matches'|trans, affiliatereferrals: 'Affiliate referrals'|trans,
+            feedback: 'Ticket feedback'|trans, networkissues: 'Network issues'|trans, emails: 'Email log'|trans,
+            archive: 'Add-on module archive'|trans
+        } %}
+        {% if not plan %}
+            <p class="text-secondary mb-0">{{ 'Make the plan first.'|trans }}</p>
+        {% elseif not run %}
+            <p class="text-secondary mb-0" data-whmcs-import-status>{{ target.fresh ? 'Not started.'|trans : 'This install already has data, so the import cannot start.'|trans }}</p>
+        {% endif %}
+        <div class="alert alert-danger{% if not run.error|default(null) %} d-none{% endif %}" data-whmcs-import-error>{{ run.error|default('') }}</div>
+        <div class="{% if not run %}d-none{% endif %}" data-whmcs-import-progress>
+            <p class="mb-2" data-whmcs-import-status>
+                {% if run.finished_at|default(false) %}{{ 'Finished :date.'|trans({ ':date': run.finished_at|format_datetime }) }}{% elseif run %}{{ 'Started :date; not finished.'|trans({ ':date': run.started_at|format_datetime }) }}{% endif %}
+            </p>
+            <table class="table table-sm table-vcenter mb-0">
+                <thead><tr><th>{{ 'Step'|trans }}</th><th class="text-end">{{ 'In :source'|trans({ ':source': source }) }}</th><th class="text-end">{{ 'Imported'|trans }}</th><th></th></tr></thead>
+                <tbody>
+                    {% for step, s in run.steps|default({}) %}
+                        <tr data-whmcs-import-step="{{ step }}">
+                            <td>{{ step_labels[step]|default(s.label|trans) }}</td>
+                            <td class="text-end" data-total>{{ s.total|default('') }}</td>
+                            <td class="text-end" data-done>{{ s.done|default('') }}</td>
+                            <td class="text-end" data-state>{% if s.finished|default(false) %}<span class="badge bg-green-lt">{{ 'Done'|trans }}</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if whmcs.archive %}
+                <p class="small text-secondary mt-2 mb-0">{{ 'Add-on module archive: :file (:size MB) in :dir. It can hold the secrets those modules keep: treat it as a backup.'|trans({ ':file': whmcs.archive.name, ':size': (whmcs.archive.bytes / 1048576)|number_format(2), ':dir': whmcs.archive.dir }) }}</p>
+            {% endif %}
+        </div>
+        <div class="mt-3 d-none" data-whmcs-import-verify-out>
+            <h4 class="mb-2">{{ 'Check against :source'|trans({ ':source': source }) }}</h4>
+            <table class="table table-sm table-vcenter mb-0">
+                <thead><tr><th>{{ 'What'|trans }}</th><th class="text-end">{{ 'In :source'|trans({ ':source': source }) }}</th><th class="text-end">{{ 'Imported'|trans }}</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <p class="small text-secondary mt-2 mb-0" data-whmcs-import-verify-note></p>
+        </div>
+        {% if run.warnings|default(0) > 0 %}
+            <details class="mt-3" data-whmcs-import-warnings>
+                <summary>{{ 'Warnings (:count): what was not imported as it was, and what to do'|trans({ ':count': run.warnings }) }}</summary>
+                <ul class="mt-2 mb-0 small">
+                    {% for warning in whmcs.warnings %}<li>{{ warning }}</li>{% endfor %}
+                </ul>
+                {% if run.warnings > whmcs.warnings|length %}
+                    <p class="small text-secondary mb-0">{{ 'The first :shown are shown. Download audit CSV (once the import has finished) lists them all, as does the console: php console.php clientlix:whmcs-import apply'|trans({ ':shown': whmcs.warnings|length }) }}</p>
+                {% endif %}
+            </details>
+        {% endif %}
+    </div>
+</div>
+<script nonce="{{ csp_nonce }}">
+    (() => {
+        const card = document.getElementById('clientlix-whmcs-import');
+        if (!card) return;
+        const labels = {{ step_labels|json_encode|raw }};
+        const text = {
+            running: {{ 'Importing… keep this page open.'|trans|json_encode|raw }},
+            stopped: {{ 'The import stopped. Fix the cause, then go on with the import.'|trans|json_encode|raw }},
+            same: {{ 'The counts match.'|trans|json_encode|raw }},
+            differ: {{ 'Where the counts differ, the warnings say why.'|trans|json_encode|raw }},
+            missing: {{ 'Imported clients missing from this install: :count.'|trans|json_encode|raw }},
+        };
+        const status = card.querySelector('[data-whmcs-import-progress] [data-whmcs-import-status]');
+        const error = card.querySelector('[data-whmcs-import-error]');
+        const show = (run) => {
+            card.querySelector('[data-whmcs-import-progress]').classList.remove('d-none');
+            Object.entries(run.steps || {}).forEach(([step, s]) => {
+                let row = card.querySelector(`[data-whmcs-import-step="${step}"]`);
+                if (!row) {
+                    // A run that started on this page: its rows are made as it goes.
+                    row = document.createElement('tr');
+                    row.dataset.whmcsImportStep = step;
+                    const name = document.createElement('td');
+                    name.textContent = labels[step] || s.label;
+                    row.append(name);
+                    ['total', 'done', 'state'].forEach((key) => {
+                        const td = document.createElement('td');
+                        td.className = 'text-end';
+                        td.dataset[key] = '';
+                        row.append(td);
+                    });
+                    card.querySelector('[data-whmcs-import-progress] tbody').append(row);
+                }
+                row.querySelector('[data-total]').textContent = s.total;
+                row.querySelector('[data-done]').textContent = s.done;
+                row.querySelector('[data-state]').textContent = s.finished ? '✓' : (run.step === step ? '…' : '');
+            });
+        };
+        const step = (button) => {
+            Clientlix.api.admin.post('clientlix/whmcs_import_apply', {}, (run) => {
+                show(run);
+                if (run.finished_at) {
+                    window.location.reload();
+                } else {
+                    step(button);
+                }
+            }, (e) => {
+                error.textContent = (e && e.message) || text.stopped;
+                error.classList.remove('d-none');
+                status.textContent = text.stopped;
+                button.disabled = false;
+            }, false);
+        };
+        card.querySelector('[data-whmcs-import-run]')?.addEventListener('click', (event) => {
+            const button = event.currentTarget;
+            if (button.dataset.confirm && !window.confirm(button.dataset.confirm)) return;
+            button.disabled = true;
+            error.classList.add('d-none');
+            status.textContent = text.running;
+            card.querySelector('[data-whmcs-import-progress]').classList.remove('d-none');
+            step(button);
+        });
+        card.querySelector('[data-whmcs-import-verify]')?.addEventListener('click', (event) => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            Clientlix.api.admin.post('clientlix/whmcs_import_verify', {}, (result) => {
+                const out = card.querySelector('[data-whmcs-import-verify-out]');
+                const body = out.querySelector('tbody');
+                body.replaceChildren();
+                let differ = false;
+                result.rows.forEach((row) => {
+                    const tr = document.createElement('tr');
+                    [labels[row.step] || row.label, row.whmcs, row.imported].forEach((value, i) => {
+                        const td = document.createElement('td');
+                        if (i > 0) td.className = 'text-end';
+                        td.textContent = value;
+                        tr.append(td);
+                    });
+                    if (row.whmcs !== row.imported) { differ = true; tr.classList.add('table-warning'); }
+                    body.append(tr);
+                });
+                out.querySelector('[data-whmcs-import-verify-note]').textContent = [differ ? text.differ : text.same, result.missing_clients ? text.missing.replace(':count', result.missing_clients) : ''].join(' ').trim();
+                out.classList.remove('d-none');
+                button.disabled = false;
+            }, (e) => {
+                Clientlix.message((e && e.message) || text.stopped, 'error');
+                button.disabled = false;
+            }, false);
+        });
+    })();
+</script>

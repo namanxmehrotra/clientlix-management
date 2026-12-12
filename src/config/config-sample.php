@@ -1,0 +1,266 @@
+<?php
+
+declare(strict_types=1);
+/**
+ * Clientlix configuration file example.
+ *
+ * If you are not using the web installer, you can rename this file
+ * to "config.php" and fill in the values.
+ * Import /install/sql/structure.sql to your database
+ * Import /install/sql/content.sql to your database
+ * Open browser https://www.yourdomain.com/admin to create a new admin account.
+ * Remove /install directory
+ *
+ * Clientlix core patch: configuration documentation is at https://clientlix.medialix.in/docs/.
+ */
+
+return [
+    /*
+     * These configuration options allow you to configure the security options inside of Clientlix.
+     * The default values are what we recommended running unless they are causing issues.
+     */
+    'security' => [
+        'mode' => 'strict',
+        'force_https' => true,
+        /*
+         * Configure trusted reverse proxies when HTTPS is terminated before the PHP backend.
+         * Keep this disabled unless requests arrive through a proxy you control.
+         * Security > Settings > Proxies changes it.
+         */
+        'trusted_proxies' => [
+            'enabled' => false,
+            'proxies' => [],
+            'headers' => 'x_forwarded',
+        ],
+        'session_lifespan' => 7200,
+        'session_regeneration_grace_period' => 300,
+        'perform_session_fingerprinting' => true,
+        'debug_fingerprint' => false,
+        /*
+         * Clientlix session protection (Security > Settings > Sessions): sign staff out after this many minutes without
+         * activity (0 is off), the same for clients, and sign staff out when their country or network changes.
+         */
+        'staff_idle_minutes' => 30,
+        'client_idle_minutes' => 0,
+        'staff_network_lock' => true,
+        /*
+         * Clientlix audit log (Security > Audit log): days its entries are kept (30 to 3650).
+         */
+        'audit_days' => 365,
+    ],
+
+    'debug_and_monitoring' => [
+        /*
+         * Enable or disable displaying advanced debugging messages.
+         * You should keep this disabled unless you're making tests as it can reveal some information about your server.
+         */
+        'debug' => false,
+        /*
+         * Enable or disable stacktraces when an exception is thrown (also requires debug to be enabled).
+         */
+        'log_stacktrace' => true,
+        /*
+         * How long the stacktrace should be.
+         */
+        'stacktrace_length' => 25,
+    ],
+
+    'info' => [
+        'salt' => bin2hex(random_bytes(16)),
+        'instance_id' => 'XXXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXXX',
+    ],
+
+    /*
+     * Full URL where Clientlix is installed with trailing slash.
+     */
+    'url' => 'localhost/',
+
+    /*
+     * The URL prefix to access the admin area. Ex: '/admin' for https://example.com/admin.
+     */
+    'admin_area_prefix' => '/admin',
+
+    /*
+     * Configure the update branch for the automatic updater.
+     * Currently acceptable options are "release" or "preview".
+     */
+    'update_branch' => 'release',
+
+    'maintenance_mode' => [
+        /*
+         * Enable or disable the system maintenance mode.
+         * Enabling this will block public access to your website, and API endpoints except the allowed ones won't work
+         * However, this will not block access to the administrator area.
+         */
+        'enabled' => false,
+
+        /*
+         * Don't block these URLs when the maintenance is going on.
+         * Supports wildcard (e.g. '/api/guest/staff/*').
+         */
+        'allowed_urls' => [],
+
+        /*
+         * Don't block these IP/Subnet addresses when the maintenance is going on.
+         * Supported formats: 127.0.0.1、127.0.0.1/32.
+         */
+        'allowed_ips' => [],
+    ],
+
+    /*
+     * These configuration options allow you to configure the default localisation.
+     */
+    'i18n' => [
+        'locale' => 'en_US',
+        // Set to false to always use the configured locale unless the user manually selects another language.
+        'auto_detect_locale' => true,
+        'timezone' => 'UTC',
+
+        // Short names for formats (none, short, medium, long).
+        // @see https://www.php.net/manual/en/class.intldateformatter.php
+        'date_format' => 'medium',
+        'time_format' => 'short',
+
+        // Specifying a pattern will override the above date/time options.
+        // @see https://unicode-org.github.io/icu/userguide/format_parse/datetime/#datetime-format-syntax
+        'datetime_pattern' => '',
+    ],
+
+    /*
+     * Set location to store sensitive data.
+     */
+    'path_data' => dirname(__DIR__) . '/storage',
+
+    'db' => [
+        /*
+         * Database type. Don't change this if in doubt.
+         */
+        'driver' => 'pdo_mysql',
+
+        /*
+         * Database hostname. Don't change this if in doubt.
+         */
+        'host' => getenv('DB_HOST') ?: '127.0.0.1',
+
+        /*
+         * The name of the database for Clientlix.
+         */
+        'name' => getenv('DB_NAME') ?: 'clientlix',
+
+        /*
+         * Database username.
+         */
+        'user' => getenv('DB_USER') ?: 'foo',
+
+        /*
+         * Database password.
+         */
+        'password' => getenv('DB_PASS') ?: 'bar',
+
+        /*
+         * Database Port.
+         */
+        'port' => getenv('DB_PORT') ?: '3306',
+    ],
+
+    /*
+     * Cache backend used for the general application cache, the rate limiter, and the
+     * Doctrine ORM metadata/query/result cache. This is unrelated to the 'twig' cache below.
+     */
+    'cache' => [
+        /*
+         * Supported values: 'filesystem' (default), 'redis', 'memcached'.
+         * 'redis' requires the PHP redis (or relay) extension, and 'memcached' requires the
+         * PHP memcached extension. Also configurable from the admin area under System > Settings > Cache.
+         */
+        'driver' => 'filesystem',
+
+        /*
+         * Used when 'driver' is set to 'redis'.
+         */
+        'redis' => [
+            'host' => '127.0.0.1',
+            'port' => 6379,
+            'password' => null,
+            'database' => 0,
+
+            /*
+             * TLS ('rediss://') for the connection to the Redis server. Required whenever
+             * 'password' is set and 'host' isn't a loopback address (127.0.0.1, ::1, localhost) -
+             * see CacheFactory::assertRedisTransportIsSafe() for why. Also configurable from the
+             * admin area under System > Settings > Cache.
+             */
+            'tls' => [
+                'enabled' => false,
+
+                // Verify the server's certificate, and that its certificate name matches 'host'.
+                // Leave both enabled unless you have a specific reason not to.
+                'verify_peer' => true,
+                'verify_peer_name' => true,
+
+                // Path to a CA bundle to trust, if the Redis server's certificate isn't signed by
+                // a CA your system already trusts.
+                'cafile' => null,
+
+                // Only for a self-signed certificate in a development/testing environment - never
+                // enable this in production.
+                'allow_self_signed' => false,
+            ],
+        ],
+
+        /*
+         * Used when 'driver' is set to 'memcached'.
+         */
+        'memcached' => [
+            'host' => '127.0.0.1',
+            'port' => 11211,
+        ],
+    ],
+
+    'twig' => [
+        'debug' => false,
+        'auto_reload' => true,
+        'cache' => dirname(__DIR__) . '/storage/cache',
+        'strict_variables' => true,
+    ],
+
+    'api' => [
+        // All requests made to the API must have referrer request header with the same URL as the Clientlix installation
+        'require_referrer_header' => false,
+
+        // Addresses or ranges API keys may be used from; empty allows all. The admin and client pages are not affected.
+        // Security > Settings > Access lists changes it.
+        'allowed_ips' => [],
+
+        // Enables CSRF token protection.
+        // Disabling this is highly discouraged and opens your instance to a known vulnerability.
+        'CSRFPrevention' => true,
+    ],
+
+    'update' => [
+        /**
+         * Clientlix: the public key that signs Clientlix releases (base64; tools/release-keygen.php prints it).
+         * System → Update installs only a release signed with its private key, so a changed release feed or
+         * archive cannot put code on this site. Empty: new releases are shown, but none installs.
+         */
+        'release_key' => '',
+    ],
+
+    'rate_limiter' => [
+        'enabled' => true,
+
+        /**
+         * Any IP address within this list will not be put through the rate-limiter system.
+         * This is useful if you have an application with a static IP address that needs to make frequent API requests to Clientlix.
+         */
+        'whitelist_ips' => [],
+
+        /**
+         * Override individual rate limiter policies here.
+         * Defaults are defined in Clientlix\Security\RateLimiter::getDefaultConfig().
+         */
+        'policies' => [
+            // 'client_signup' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '1 hour'],
+        ],
+    ],
+];

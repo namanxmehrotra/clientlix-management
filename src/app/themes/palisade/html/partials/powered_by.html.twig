@@ -1,0 +1,6 @@
+{# The "Powered by Clientlix" line of every client area, store and sign-in page (layout_default.html.twig,
+   partials/auth_shell.html.twig). No setting hides it; an extension may, with an onBeforeClientPoweredBy
+   listener (ClientlixExtension::poweredByShown()). #}
+{% if powered_by_shown() %}
+<p class="cf-powered-by">{{ 'Powered by :name'|trans({ ':name': '<a href="https://clientlix.medialix.in/">Clientlix</a>' })|raw }}</p>
+{% endif %}

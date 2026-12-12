@@ -1,0 +1,627 @@
+<?php
+
+/**
+ * Copyright 2022-2026 FOSSBilling
+ * SPDX-License-Identifier: Apache-2.0.
+ *
+ * @copyright FOSSBilling (https://www.fossbilling.org)
+ * @license http://www.apache.org/licenses/LICENSE-2.0 Apache-2.0
+ */
+
+declare(strict_types=1);
+
+namespace Tests\Helpers;
+
+use Pimple\Container;
+use Psr\Log\AbstractLogger;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * Create a minimal DI container for testing.
+ */
+function container(): Container
+{
+    $di = new Container();
+    $di['config'] = [
+        'salt' => 'test_salt_' . uniqid(),
+        'url' => 'http://localhost/',
+    ];
+    $di['validator'] = fn (): \Clientlix\Validate => new \Clientlix\Validate();
+    $di['tools'] = fn (): \Clientlix\Tools => new \Clientlix\Tools();
+    $di['filesystem'] = fn (): \Symfony\Component\Filesystem\Filesystem => new \Symfony\Component\Filesystem\Filesystem();
+    $di['logger'] = fn (): \Psr\Log\LoggerInterface => new class extends AbstractLogger {
+        public array $calls = [];
+
+        public function log($level, string|\Stringable $message, array $context = []): void
+        {
+            $this->calls[] = ['method' => $level, 'params' => [$message, $context]];
+        }
+
+        public function setChannel(string $channel): self
+        {
+            $this->calls[] = ['method' => 'setChannel', 'params' => [$channel]];
+
+            return $this;
+        }
+    };
+    $di['request'] = fn (): Request => Request::create('http://localhost/');
+    $di['session'] = static function (): object {
+        $session = \Mockery::mock(\Clientlix\Session::class)->shouldIgnoreMissing();
+        $session->shouldReceive('regenerateId')->byDefault()->andReturnNull();
+        $session->shouldReceive('set')->byDefault()->andReturnNull();
+        $session->shouldReceive('get')->byDefault()->andReturnNull();
+        $session->shouldReceive('delete')->byDefault()->andReturnNull();
+
+        return $session;
+    };
+    $di['db'] = static function (): object {
+        $db = \Mockery::mock(\Clientlix\Database::class)->shouldIgnoreMissing();
+        $db->shouldReceive('find')->byDefault()->andReturn([]);
+        $db->shouldReceive('getAll')->byDefault()->andReturn([]);
+        $db->shouldReceive('getAssoc')->byDefault()->andReturn([]);
+        $db->shouldReceive('toArray')->byDefault()->andReturn([]);
+        $db->shouldReceive('exec')->byDefault()->andReturn(1);
+        $db->shouldReceive('transaction')->byDefault()->andReturnUsing(static fn (callable $callback): mixed => $callback());
+
+        return $db;
+    };
+    $di['dbal'] = static function (): object {
+        $dbal = \Mockery::mock(\Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();
+        $dbal->shouldReceive('transactional')->byDefault()->andReturnUsing(static fn (callable $work): mixed => $work($dbal));
+        $result = \Mockery::mock(\Doctrine\DBAL\Result::class)->shouldIgnoreMissing();
+        $result->shouldReceive('fetchAssociative')->byDefault()->andReturn(false);
+        $result->shouldReceive('fetchAllAssociative')->byDefault()->andReturn([]);
+        $result->shouldReceive('fetchOne')->byDefault()->andReturn(false);
+
+        $queryBuilder = \Mockery::mock(\Doctrine\DBAL\Query\QueryBuilder::class)->shouldIgnoreMissing();
+        foreach ([
+            'select',
+            'addSelect',
+            'from',
+            'leftJoin',
+            'innerJoin',
+            'where',
+            'andWhere',
+            'orWhere',
+            'orderBy',
+            'addOrderBy',
+            'setFirstResult',
+            'setMaxResults',
+            'setParameter',
+            'setParameters',
+            'insert',
+            'update',
+            'delete',
+            'values',
+            'setValue',
+            'set',
+        ] as $method) {
+            $queryBuilder->shouldReceive($method)->byDefault()->andReturn($queryBuilder);
+        }
+        $queryBuilder->shouldReceive('executeQuery')->byDefault()->andReturn($result);
+        $queryBuilder->shouldReceive('executeStatement')->byDefault()->andReturn(1);
+        $queryBuilder->shouldReceive('fetchAssociative')->byDefault()->andReturn(false);
+        $queryBuilder->shouldReceive('fetchAllAssociative')->byDefault()->andReturn([]);
+        $queryBuilder->shouldReceive('fetchOne')->byDefault()->andReturn(false);
+
+        $dbal->shouldReceive('fetchAssociative')->byDefault()->andReturn([]);
+        $dbal->shouldReceive('fetchAllAssociative')->byDefault()->andReturn([]);
+        $dbal->shouldReceive('fetchOne')->byDefault()->andReturn(null);
+        $dbal->shouldReceive('fetchFirstColumn')->byDefault()->andReturn([]);
+        $dbal->shouldReceive('executeQuery')->byDefault()->andReturn($result);
+        $dbal->shouldReceive('executeStatement')->byDefault()->andReturn(1);
+        $dbal->shouldReceive('insert')->byDefault()->andReturn(1);
+        $dbal->shouldReceive('update')->byDefault()->andReturn(1);
+        $dbal->shouldReceive('lastInsertId')->byDefault()->andReturn(1);
+        $dbal->shouldReceive('createQueryBuilder')->byDefault()->andReturn($queryBuilder);
+
+        return $dbal;
+    };
+    $di['events_manager'] = fn (): object => new class {
+        public array $events = [];
+
+        public function fire(array|string $event): void
+        {
+            $this->events[] = $event;
+        }
+    };
+    $di['auth'] = fn (): object => \Mockery::mock()->shouldIgnoreMissing();
+    $di['pager'] = fn (): object => new class {
+        public function getDefaultPerPage(): int
+        {
+            return 20;
+        }
+
+        public function getAdvancedSearch(array $data, array $fields = [], string $table = ''): array
+        {
+            return ['', []];
+        }
+
+        public function getSimpleResultSet(string $query, array $params = [], int $perPage = 20): array
+        {
+            return ['list' => [], 'total' => 0, 'pages' => 0, 'page' => 1, 'per_page' => $perPage];
+        }
+
+        public function getPaginatedResultSet(string $query, array $params = [], mixed $pagination = null): array
+        {
+            return ['list' => [], 'total' => 0, 'pages' => 0, 'page' => 1, 'per_page' => 20];
+        }
+
+        public function paginateDoctrineQuery(\Doctrine\ORM\QueryBuilder $qb, \Clientlix\PaginationOptions $pagination, mixed ...$apiArrayArgs): array
+        {
+            return ['list' => [], 'total' => 0, 'pages' => 0, 'page' => $pagination->page, 'per_page' => $pagination->perPage];
+        }
+    };
+    $di['rate_limiter'] = fn (): object => new class {
+        public function consume(string $policyName, string $subject, int $tokens = 1): \Clientlix\Security\RateLimitResult
+        {
+            return new \Clientlix\Security\RateLimitResult($policyName, false, null, null);
+        }
+
+        public function consumeOrThrow(string $policyName, string $subject, int $tokens = 1): \Clientlix\Security\RateLimitResult
+        {
+            return $this->consume($policyName, $subject, $tokens);
+        }
+    };
+    $di['mod_config'] = $di->protect(fn (string $name): array => []);
+    $di['period'] = $di->protect(fn ($code): \Clientlix\Period => new \Clientlix\Period($code));
+    // Gateway and registrar configs decrypt their secret fields (SecretConfig) with the install's key.
+    $di['crypt'] = fn (): \Clientlix\Crypt => new \Clientlix\Crypt();
+    // Clientlix is built in: its code reads module settings through $di['mod'] on every install.
+    // A test that does not set them gets each module's defaults (an empty config).
+    $di['mod'] = $di->protect(static function (string $name) use ($di): object {
+        $module = \Mockery::mock(\Clientlix\Module::class)->shouldIgnoreMissing();
+        $module->shouldReceive('getConfig')->byDefault()->andReturnUsing(fn (): array => ($di['mod_config'])($name));
+
+        return $module;
+    });
+    $di['cookie_queue'] = fn (): \Clientlix\Http\CookieQueue => new \Clientlix\Http\CookieQueue();
+    $di['em'] = static function (): object {
+        $adminGroupRepository = \Mockery::mock(\Clientlix\Mod\Staff\Repository\AdminGroupRepository::class)->shouldIgnoreMissing();
+        $adminGroupMemberRepository = \Mockery::mock(\Clientlix\Mod\Staff\Repository\AdminGroupMemberRepository::class)->shouldIgnoreMissing();
+
+        $clientQueryBuilder = \Mockery::mock(\Doctrine\ORM\QueryBuilder::class)->shouldIgnoreMissing();
+        foreach (['andWhere', 'orWhere', 'setParameter', 'orderBy', 'setFirstResult', 'setMaxResults', 'delete', 'where'] as $method) {
+            $clientQueryBuilder->shouldReceive($method)->byDefault()->andReturn($clientQueryBuilder);
+        }
+        $clientQuery = \Mockery::mock(\Doctrine\ORM\AbstractQuery::class)->shouldIgnoreMissing();
+        $clientQuery->shouldReceive('getResult')->byDefault()->andReturn([]);
+        $clientQuery->shouldReceive('execute')->byDefault()->andReturn(0);
+        $clientQueryBuilder->shouldReceive('getQuery')->byDefault()->andReturn($clientQuery);
+
+        $clientRepository = \Mockery::mock(\Clientlix\Mod\Client\Repository\ClientRepository::class)->shouldIgnoreMissing();
+        $clientRepository->shouldReceive('find')->byDefault()->andReturnUsing(static fn (int $id): ?object => createEntity(\Clientlix\Mod\Client\Entity\Client::class, ['id' => $id]));
+        $clientRepository->shouldReceive('findOneBy')->byDefault()->andReturn(null);
+        $clientRepository->shouldReceive('findOneByEmail')->byDefault()->andReturnUsing(static fn (string $email): ?object => createEntity(\Clientlix\Mod\Client\Entity\Client::class, ['id' => 1, 'email' => $email]));
+        $clientRepository->shouldReceive('findOneByEmailAndActive')->byDefault()->andReturnUsing(static fn (string $email): ?object => createEntity(\Clientlix\Mod\Client\Entity\Client::class, ['id' => 1, 'email' => $email, 'status' => 'active']));
+        $clientRepository->shouldReceive('findOneByApiToken')->byDefault()->andReturn(null);
+        $clientRepository->shouldReceive('getIdNamePairs')->byDefault()->andReturn([]);
+        $clientRepository->shouldReceive('getStatusCounts')->byDefault()->andReturn(['active' => 1, 'suspended' => 0, 'canceled' => 0]);
+        $clientRepository->shouldReceive('createQueryBuilder')->byDefault()->andReturn($clientQueryBuilder);
+
+        $clientBalanceRepository = \Mockery::mock(\Clientlix\Mod\Client\Repository\ClientBalanceRepository::class)->shouldIgnoreMissing();
+        $clientBalanceRepository->shouldReceive('find')->byDefault()->andReturnUsing(static fn (int $id): ?object => createEntity(\Clientlix\Mod\Client\Entity\ClientBalance::class, ['id' => $id]));
+        $clientBalanceRepository->shouldReceive('findBy')->byDefault()->andReturn([]);
+        $clientBalanceRepository->shouldReceive('getClientBalanceSum')->byDefault()->andReturn(0.0);
+
+        $clientGroupRepository = \Mockery::mock(\Clientlix\Mod\Client\Repository\ClientGroupRepository::class)->shouldIgnoreMissing();
+        $clientGroupRepository->shouldReceive('find')->byDefault()->andReturnUsing(static fn (int $id): ?object => createEntity(\Clientlix\Mod\Client\Entity\ClientGroup::class, ['id' => $id]));
+        $clientGroupRepository->shouldReceive('getIdTitlePairs')->byDefault()->andReturn([]);
+
+        $clientPasswordResetRepository = \Mockery::mock(\Clientlix\Mod\Client\Repository\ClientPasswordResetRepository::class)->shouldIgnoreMissing();
+        $clientPasswordResetRepository->shouldReceive('find')->byDefault()->andReturn(null);
+        $clientPasswordResetRepository->shouldReceive('findBy')->byDefault()->andReturn([]);
+        $clientPasswordResetRepository->shouldReceive('findOneBy')->byDefault()->andReturn(null);
+        $clientPasswordResetRepository->shouldReceive('findOneByHash')->byDefault()->andReturn(null);
+        $clientPasswordResetRepository->shouldReceive('findExpiredBefore')->byDefault()->andReturn([]);
+        $clientPasswordResetRepository->shouldReceive('createQueryBuilder')->byDefault()->andReturn($clientQueryBuilder);
+
+        $extensionMetaRepository = \Mockery::mock(\Clientlix\Mod\Extension\Repository\ExtensionMetaRepository::class)->shouldIgnoreMissing();
+        $extensionMetaRepository->shouldReceive('findOneByExtensionAndScope')->byDefault()->andReturn(null);
+        $extensionMetaRepository->shouldReceive('findByExtensionAndScope')->byDefault()->andReturn([]);
+        $extensionMetaRepository->shouldReceive('deleteByExtensionAndScope')->byDefault()->andReturn(0);
+
+        $emailTemplateRepository = \Mockery::mock(\Clientlix\Mod\Email\Repository\EmailTemplateRepository::class)->shouldIgnoreMissing();
+        $templateQueryBuilder = \Mockery::mock(\Doctrine\ORM\QueryBuilder::class)->shouldIgnoreMissing();
+        $emailTemplateRepository->shouldReceive('find')->byDefault()->andReturn(null);
+        $emailTemplateRepository->shouldReceive('findOneByActionCode')->byDefault()->andReturn(null);
+        $emailTemplateRepository->shouldReceive('getSearchQueryBuilder')->byDefault()->andReturn($templateQueryBuilder);
+
+        $emailTemplateGroupRepository = \Mockery::mock(\Clientlix\Mod\Email\Repository\EmailTemplateGroupRepository::class)->shouldIgnoreMissing();
+        $emailTemplateGroupRepository->shouldReceive('getGroupIdsForTemplate')->byDefault()->andReturn([]);
+        $emailTemplateGroupRepository->shouldReceive('countTemplatesUsingGroup')->byDefault()->andReturn(0);
+
+        $activityClientEmailRepository = \Mockery::mock(\Clientlix\Mod\Email\Repository\ActivityClientEmailRepository::class)->shouldIgnoreMissing();
+        $queuedEmailRepository = \Mockery::mock(\Clientlix\Mod\Email\Repository\QueuedEmailRepository::class)->shouldIgnoreMissing();
+
+        $kbArticleRepository = \Mockery::mock(\Clientlix\Mod\Support\Repository\KbArticleRepository::class)->shouldIgnoreMissing();
+        $kbArticleCategoryRepository = \Mockery::mock(\Clientlix\Mod\Support\Repository\KbArticleCategoryRepository::class)->shouldIgnoreMissing();
+        $cannedResponseRepository = \Mockery::mock(\Clientlix\Mod\Support\Repository\CannedResponseRepository::class)->shouldIgnoreMissing();
+        $cannedResponseCategoryRepository = \Mockery::mock(\Clientlix\Mod\Support\Repository\CannedResponseCategoryRepository::class)->shouldIgnoreMissing();
+        $helpdeskRepository = \Mockery::mock(\Clientlix\Mod\Support\Repository\HelpdeskRepository::class)->shouldIgnoreMissing();
+        $supportTicketRepository = \Mockery::mock(\Clientlix\Mod\Support\Repository\SupportTicketRepository::class)->shouldIgnoreMissing();
+        $supportTicketMessageRepository = \Mockery::mock(\Clientlix\Mod\Support\Repository\SupportTicketMessageRepository::class)->shouldIgnoreMissing();
+        $supportTicketNoteRepository = \Mockery::mock(\Clientlix\Mod\Support\Repository\SupportTicketNoteRepository::class)->shouldIgnoreMissing();
+        $supportTicketMessageHistoryRepository = \Mockery::mock(\Clientlix\Mod\Support\Repository\SupportTicketMessageHistoryRepository::class)->shouldIgnoreMissing();
+
+        $customPageRepository = \Mockery::mock(\Clientlix\Mod\Custompages\Repository\CustomPageRepository::class)->shouldIgnoreMissing();
+        $customPageRepository->shouldReceive('find')->byDefault()->andReturn(null);
+        $customPageRepository->shouldReceive('findOneBySlug')->byDefault()->andReturn(null);
+        $customPageRepository->shouldReceive('findOneBySlugExcludingId')->byDefault()->andReturn(null);
+        $customPageRepository->shouldReceive('deleteByIds')->byDefault()->andReturn(0);
+        $customPageQueryBuilder = \Mockery::mock(\Doctrine\ORM\QueryBuilder::class)->shouldIgnoreMissing();
+        foreach (['andWhere', 'orWhere', 'setParameter', 'orderBy', 'setFirstResult', 'setMaxResults', 'where'] as $method) {
+            $customPageQueryBuilder->shouldReceive($method)->byDefault()->andReturn($customPageQueryBuilder);
+        }
+        $customPageRepository->shouldReceive('getSearchQueryBuilder')->byDefault()->andReturn($customPageQueryBuilder);
+
+        $em = \Mockery::mock(\Doctrine\ORM\EntityManagerInterface::class)->shouldIgnoreMissing();
+        $em->shouldReceive('getRepository')->byDefault()->andReturnUsing(static fn (string $class): object => match ($class) {
+            \Clientlix\Mod\Client\Entity\Client::class => $clientRepository,
+            \Clientlix\Mod\Client\Entity\ClientBalance::class => $clientBalanceRepository,
+            \Clientlix\Mod\Client\Entity\ClientGroup::class => $clientGroupRepository,
+            \Clientlix\Mod\Client\Entity\ClientPasswordReset::class => $clientPasswordResetRepository,
+            \Clientlix\Mod\Staff\Entity\AdminGroup::class => $adminGroupRepository,
+            \Clientlix\Mod\Staff\Entity\AdminGroupMember::class => $adminGroupMemberRepository,
+            \Clientlix\Mod\Email\Entity\EmailTemplate::class => $emailTemplateRepository,
+            \Clientlix\Mod\Email\Entity\EmailTemplateGroup::class => $emailTemplateGroupRepository,
+            \Clientlix\Mod\Email\Entity\ActivityClientEmail::class => $activityClientEmailRepository,
+            \Clientlix\Mod\Email\Entity\QueuedEmail::class => $queuedEmailRepository,
+            \Clientlix\Mod\Support\Entity\KbArticle::class => $kbArticleRepository,
+            \Clientlix\Mod\Support\Entity\KbArticleCategory::class => $kbArticleCategoryRepository,
+            \Clientlix\Mod\Support\Entity\CannedResponse::class => $cannedResponseRepository,
+            \Clientlix\Mod\Support\Entity\CannedResponseCategory::class => $cannedResponseCategoryRepository,
+            \Clientlix\Mod\Support\Entity\Helpdesk::class => $helpdeskRepository,
+            \Clientlix\Mod\Support\Entity\SupportTicket::class => $supportTicketRepository,
+            \Clientlix\Mod\Support\Entity\SupportTicketMessage::class => $supportTicketMessageRepository,
+            \Clientlix\Mod\Support\Entity\SupportTicketNote::class => $supportTicketNoteRepository,
+            \Clientlix\Mod\Support\Entity\SupportTicketMessageHistory::class => $supportTicketMessageHistoryRepository,
+            \Clientlix\Mod\Custompages\Entity\CustomPage::class => $customPageRepository,
+            \Clientlix\Mod\Extension\Entity\Extension::class => \Mockery::mock(\Clientlix\Mod\Extension\Repository\ExtensionRepository::class)->shouldIgnoreMissing(),
+            default => $extensionMetaRepository,
+        });
+
+        return $em;
+    };
+
+    $staffService = \Mockery::mock(\Clientlix\Mod\Staff\Service::class)->shouldIgnoreMissing();
+    $staffService->shouldReceive('hasPermission')->byDefault()->andReturn(true);
+    $staffService->shouldReceive('checkPermissionsAndThrowException')->byDefault()->andReturn(true);
+
+    $emailService = \Mockery::mock(\Clientlix\Mod\Email\Service::class)->shouldIgnoreMissing();
+    $emailTemplateGroupRepositoryDefault = \Mockery::mock(\Clientlix\Mod\Email\Repository\EmailTemplateGroupRepository::class)->shouldIgnoreMissing();
+    $emailTemplateGroupRepositoryDefault->shouldReceive('countTemplatesUsingGroup')->byDefault()->andReturn(0);
+    $emailService->shouldReceive('getTemplateGroupRepository')->byDefault()->andReturn($emailTemplateGroupRepositoryDefault);
+
+    $di['mod_service'] = $di->protect(static function (string $name = '', string $sub = '') use ($staffService, $emailService): object {
+        if (strtolower($name) === 'staff') {
+            return $staffService;
+        }
+
+        if (strtolower($name) === 'email') {
+            return $emailService;
+        }
+
+        if (strtolower($name) === 'extension') {
+            return extensionServiceWithoutClientlix();
+        }
+
+        // getCompany() always returns an array (the invoice serializer passes it to typed code).
+        if (strtolower($name) === 'system') {
+            $system = \Mockery::mock()->shouldIgnoreMissing();
+            $system->allows('getCompany')->andReturn([]);
+
+            return $system;
+        }
+
+        return \Mockery::mock()->shouldIgnoreMissing();
+    });
+
+    return $di;
+}
+
+/**
+ * An Extension service stub: every optional extension is inactive (Clientlix is built in and
+ * does not ask it).
+ */
+function extensionServiceWithoutClientlix(): object
+{
+    $extension = \Mockery::mock()->shouldIgnoreMissing();
+    $extension->shouldReceive('isExtensionActive')->byDefault()->andReturn(false);
+    $extension->shouldReceive('getModuleAdapterFiles')->byDefault()->andReturn([]);
+
+    return $extension;
+}
+
+/**
+ * Create a module service resolver with staff permissions enabled by default.
+ *
+ * @param array<string, object> $services
+ */
+function moduleService(array $services = []): \Closure
+{
+    $staffService = $services['staff'] ?? \Mockery::mock(\Clientlix\Mod\Staff\Service::class)->shouldIgnoreMissing();
+    $staffService->shouldReceive('hasPermission')->byDefault()->andReturn(true);
+    $staffService->shouldReceive('checkPermissionsAndThrowException')->byDefault()->andReturn(true);
+
+    if (!isset($services['email'])) {
+        $emailTemplateGroupRepositoryDefault = \Mockery::mock(\Clientlix\Mod\Email\Repository\EmailTemplateGroupRepository::class)->shouldIgnoreMissing();
+        $emailTemplateGroupRepositoryDefault->shouldReceive('countTemplatesUsingGroup')->byDefault()->andReturn(0);
+        $services['email'] = \Mockery::mock(\Clientlix\Mod\Email\Service::class)->shouldIgnoreMissing();
+        $services['email']->shouldReceive('getTemplateGroupRepository')->byDefault()->andReturn($emailTemplateGroupRepositoryDefault);
+    }
+
+    return static function (string $name = '', string $sub = '') use ($services, $staffService): object {
+        if (strtolower($name) === 'staff') {
+            return $staffService;
+        }
+
+        $module = strtolower($name);
+        $moduleWithSub = $sub === '' ? $module : $module . ':' . strtolower($sub);
+        if ($module === 'extension' && !isset($services['extension'])) {
+            return extensionServiceWithoutClientlix();
+        }
+
+        return $services[$moduleWithSub] ?? $services[$module] ?? \Mockery::mock()->shouldIgnoreMissing();
+    };
+}
+
+/**
+ * Clientlix: makes the request in `$di` one on site B (https://b.example.test/, stored key "shop/b") of a switched-on
+ * site module "shop" whose visibility() answers `$offers[$resource]` (null when absent) for every site, and whose
+ * helpdeskSite() answers `$helpdeskSite`. Call it after setting $di['mod_service'] and $di['mod']: the other modules
+ * stay as they were. Returns the module's service; `asked` lists the [resource, site key] it was asked.
+ *
+ * @param array<string, mixed> $offers
+ */
+function offeringSite(Container $di, array $offers, ?\Clientlix\Site $helpdeskSite = null): object
+{
+    $shop = new class($offers, $helpdeskSite) {
+        /** @var list<array{0: string, 1: ?string}> */
+        public array $asked = [];
+
+        public function __construct(private readonly array $offers, private readonly ?\Clientlix\Site $helpdesk)
+        {
+        }
+
+        public function siteByKey(string $key): ?\Clientlix\Site
+        {
+            return $key === 'b' ? new \Clientlix\Site('https://b.example.test/', 'b.example.test', 'b') : null;
+        }
+
+        public function visibility(string $resource, \Clientlix\Site $site): mixed
+        {
+            $this->asked[] = [$resource, $site->key];
+
+            return $this->offers[$resource] ?? null;
+        }
+
+        public function helpdeskSite(int $helpdeskId): ?\Clientlix\Site
+        {
+            return $this->helpdesk;
+        }
+    };
+    $extension = extensionServiceWithoutClientlix();
+    $extension->shouldReceive('getCoreAndActiveModules')->andReturn(['shop']);
+    $extension->shouldReceive('getConfig')->byDefault()->andReturn([]);
+    $services = isset($di['mod_service']) ? $di['mod_service'] : static fn (): object => \Mockery::mock()->shouldIgnoreMissing();
+    $di['mod_service'] = $di->protect(fn (string $name = '', string $sub = ''): ?object => match (strtolower($name)) {
+        'extension' => $extension,
+        'shop' => $shop,
+        default => $services($name, $sub),
+    });
+    $modules = isset($di['mod']) ? $di['mod'] : static fn (): object => \Mockery::mock(\Clientlix\Module::class)->shouldIgnoreMissing();
+    $module = \Mockery::mock(\Clientlix\Module::class);
+    $module->allows('hasManifest')->andReturn(true);
+    $module->allows('getManifest')->andReturn(['id' => 'shop', 'sites' => true]);
+    $module->allows('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn (string $name): object => $name === 'shop' ? $module : $modules($name));
+    $di['site'] = new \Clientlix\Site('https://b.example.test/', 'b.example.test', 'shop/b');
+
+    return $shop;
+}
+
+/**
+ * A switched-on site module "shop" serving the request's site B ("shop/b") whose catalogPrice() answers `$answer`
+ * (resource, id, period, field, currency); `asked` lists what it was asked, with the site key.
+ */
+function sitePrices(Container $di, \Closure $answer): object
+{
+    $shop = new class($answer) {
+        /** @var list<list<mixed>> */
+        public array $asked = [];
+
+        public function __construct(private readonly \Closure $answer)
+        {
+        }
+
+        public function catalogPrice(string $resource, int $id, string $period, string $field, string $currency, \Clientlix\Site $site, ?int $productId = null): mixed
+        {
+            $this->asked[] = [$resource, $id, $period, $field, $currency, $site->key];
+
+            return ($this->answer)($resource, $id, $period, $field, $currency);
+        }
+    };
+    $extension = \Mockery::mock()->shouldIgnoreMissing();
+    $extension->shouldReceive('getCoreAndActiveModules')->andReturn(['shop']);
+    // A container whose services were already read keeps them frozen until they are removed.
+    unset($di['mod_service'], $di['mod'], $di['logger'], $di['site']);
+    $di['mod_service'] = $di->protect(fn (string $name): object => match ($name) {
+        'extension' => $extension,
+        'shop' => $shop,
+        default => \Mockery::mock()->shouldIgnoreMissing(),
+    });
+    $module = \Mockery::mock(\Clientlix\Module::class);
+    $module->allows('hasManifest')->andReturn(true);
+    $module->allows('getManifest')->andReturn(['id' => 'shop', 'sites' => true]);
+    $module->allows('cannotRun')->andReturn(null);
+    $di['mod'] = $di->protect(fn (string $name): object => $module);
+    $di['logger'] = \Mockery::mock()->shouldIgnoreMissing();
+    $di['site'] = new \Clientlix\Site('https://b.example.test/', 'b.example.test', 'shop/b');
+
+    return $shop;
+}
+
+/**
+ * Access a private property on an object using reflection.
+ *
+ * @return mixed The property value when getting, null when setting
+ */
+function accessPrivate(object $instance, string $property, mixed $value = null): mixed
+{
+    $refl = new \ReflectionClass($instance);
+    $prop = null;
+
+    if ($refl->hasProperty($property)) {
+        $prop = $refl->getProperty($property);
+    } else {
+        $parentClass = $refl->getParentClass();
+        if ($parentClass && $parentClass->hasProperty($property)) {
+            $prop = $parentClass->getProperty($property);
+        }
+    }
+
+    if ($prop === null || $prop->isStatic()) {
+        return null;
+    }
+
+    // If value is provided, set the property
+    if (func_num_args() > 2) {
+        $prop->setValue($instance, $value);
+
+        return null;
+    }
+
+    // Otherwise, get the property value
+    return $prop->getValue($instance);
+}
+
+/**
+ * Create a Doctrine entity proxy that accepts snake_case and camelCase properties.
+ *
+ * The helper keeps focused unit tests concise while leaving production entities
+ * with explicit getters and setters.
+ *
+ * @param class-string $class
+ */
+function createEntity(string $class, array $properties = []): object
+{
+    static $proxied = [];
+
+    $key = md5($class);
+    if (!isset($proxied[$key])) {
+        $namespace = 'Tests\\Helpers';
+        $shortName = 'EntityProxy_' . $key;
+        $fqcn = $namespace . '\\' . $shortName;
+        $code = sprintf(
+            <<<'PHP'
+                namespace %s;
+
+                class %s extends \%s
+                {
+                    private array $_extra = [];
+
+                    public function __construct(array $properties = [])
+                    {
+                        foreach ($properties as $name => $value) {
+                            $this->$name = $value;
+                        }
+                    }
+
+                        public function __set(string $name, mixed $value): void
+                        {
+                            $method = 'set' . str_replace('_', '', ucwords($name, '_'));
+                            if (method_exists($this, $method)) {
+                                $parameter = (new \ReflectionMethod($this, $method))->getParameters()[0] ?? null;
+                                $type = $parameter?->getType();
+                                if ($type instanceof \ReflectionNamedType) {
+                                    if ($type->getName() === \DateTime::class && is_string($value)) {
+                                        $value = new \DateTime($value);
+                                    } elseif ($type->getName() === 'int' && is_string($value) && ctype_digit($value)) {
+                                        $value = (int) $value;
+                                    } elseif ($type->getName() === 'float' && is_numeric($value)) {
+                                        $value = (float) $value;
+                                    } elseif ($type->getName() === 'bool' && is_int($value)) {
+                                        $value = (bool) $value;
+                                    } elseif ($type->getName() === 'string' && is_scalar($value)) {
+                                        $value = (string) $value;
+                                    }
+                                }
+                                $this->$method($value);
+                                return;
+                            }
+
+                            $propertyName = lcfirst(str_replace('_', '', ucwords($name, '_')));
+                            $reflection = new \ReflectionClass($this);
+                            while (!$reflection->hasProperty($propertyName) && ($parent = $reflection->getParentClass())) {
+                                $reflection = $parent;
+                            }
+                            if ($reflection->hasProperty($propertyName)) {
+                                $property = $reflection->getProperty($propertyName);
+                                $type = $property->getType();
+                                if ($type instanceof \ReflectionNamedType) {
+                                    if ($type->getName() === \DateTime::class && is_string($value)) {
+                                        $value = new \DateTime($value);
+                                    } elseif ($type->getName() === 'int' && is_numeric($value)) {
+                                        $value = (int) $value;
+                                    } elseif ($type->getName() === 'bool' && is_int($value)) {
+                                        $value = (bool) $value;
+                                    } elseif ($type->getName() === 'string' && is_scalar($value)) {
+                                        $value = (string) $value;
+                                    }
+                                }
+                                $property->setValue($this, $value);
+                                return;
+                            }
+
+                            $this->_extra[$name] = $value;
+                        }
+
+                    public function __get(string $name): mixed
+                    {
+                        if (array_key_exists($name, $this->_extra)) {
+                            return $this->_extra[$name];
+                        }
+
+                        $method = 'get' . str_replace('_', '', ucwords($name, '_'));
+
+                        return method_exists($this, $method) ? $this->$method() : null;
+                    }
+
+                    public function __isset(string $name): bool
+                    {
+                        return $this->__get($name) !== null;
+                    }
+                }
+                PHP,
+            $namespace,
+            $shortName,
+            $class,
+        );
+        eval($code);
+        $proxied[$key] = $fqcn;
+    }
+
+    $proxy = $proxied[$key];
+
+    return new $proxy($properties);
+}
+
+/**
+ * Inject a mock filesystem into a service that has a private filesystem property.
+ */
+function injectMockFilesystem(object $service, \Mockery\MockInterface $filesystemMock): void
+{
+    $refl = new \ReflectionClass($service);
+    while (!$refl->hasProperty('filesystem')) {
+        $parent = $refl->getParentClass();
+        if ($parent === false) {
+            throw new \ReflectionException(sprintf('Property %s::$filesystem does not exist', $service::class));
+        }
+
+        $refl = $parent;
+    }
+
+    $prop = $refl->getProperty('filesystem');
+    $prop->setValue($service, $filesystemMock);
+}

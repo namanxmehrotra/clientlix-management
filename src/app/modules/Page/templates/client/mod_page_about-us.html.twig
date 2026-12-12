@@ -1,0 +1,24 @@
+{% extends "layout_default.html.twig" %}
+
+{% set company = guest.system_company %}
+
+{% block meta_title %}{{ 'About Us'|trans }}{% endblock %}
+{% block meta_description %}{{ (company.note ?? company.signature ?? company.name)|markdown_to_html|striptags|trim|truncate(160) }}{% endblock %}
+
+{% block body_class %}about-us{% endblock %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item active" aria-current="page">{{ 'About'|trans }}</li>
+{% endblock %}
+
+{% block content %}
+    {# Clientlix core patch: a short hero with the title, the text in a glass card (CF-135 redesign). #}
+    <header class="bf-store-head cf-pub-head mb-4">
+        <h1>{{ 'About Us'|trans }}</h1>
+        {% if company.signature %}<p>{{ company.signature }}</p>{% endif %}
+    </header>
+    <div class="card bf-card mb-4">
+        <div class="card-body p-4 p-lg-5">
+            {{ (company.note ?? '')|markdown_to_html }}
+        </div>
+    </div>
+{% endblock %}

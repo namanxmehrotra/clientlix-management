@@ -1,0 +1,190 @@
+{# Clientlix: the cart page (/cart, Cart/Controller/Client.php). Hosting and domain plans and
+   "Add to cart" on the one-page checkout put plans here; the visitor reviews them, applies a promo
+   code, signs in and checks out. The page script is assets/src/js/cart.js: remove, promo code
+   and checkout through the API, then the payment page (online methods) or the invoice. #}
+{% extends request.ajax ? "layout_blank.html.twig" : "layout_default.html.twig" %}
+{% import 'partials/store_macros.html.twig' as sm %}
+
+{% set active_menu = 'order' %}
+{% set allow_guest = guest.clientlix_store_open %}
+
+{% block meta_title %}{{ 'Cart'|trans }}{% endblock %}
+{% block body_class %}bf-cart-page{% endblock %}
+{# Clientlix core patch: the order steps (Choose, Checkout, Done) in the top bar, as on the store and one-page checkout (CF-135 redesign). #}
+{% block topbar_nav %}{{ include('partials/order_steps.html.twig', { step: 2 }) }}{% endblock %}
+
+{% block content %}
+{% set cart = guest.cart_get %}
+{% set cur = guest.cart_get_currency %}
+{% set rate = cur.conversion_rate %}
+<div class="bf-checkout" data-bf-cart>
+    <a class="bf-linkbtn" href="{{ 'order'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Continue shopping'|trans }}</a>
+    <h1 class="bf-page-title mt-2 mb-4">{{ 'Your cart'|trans }}</h1>
+
+{% if not cart.items %}
+    <div class="card bf-card bf-cart-empty">
+        <span class="bf-cart-empty-icon" aria-hidden="true"><svg class="icon"><use href="#shopping-cart"/></svg></span>
+        <p class="mb-0">{{ 'Your cart is empty.'|trans }}</p>
+        <a class="btn btn-primary" href="{{ 'order'|url }}">{{ 'Browse the store'|trans }}</a>
+    </div>
+{% else %}
+    {# Clientlix core patch (kept from the old cart step): the balance is in the client's currency, so the cart's total, tax included, is compared in that currency. #}
+    {% set tax = client ? client.clientlix_tax : { name: '', rate: 0 } %}
+    {% set total = cart.total * rate %}
+    {# Clientlix core patch: prices that include tax are what the invoice asks for (less the tax for an exempt client). #}
+    {% set inclusive = tax.inclusive|default(false) %}
+    {% set tax_amount = not inclusive and tax.rate > 0 ? ((total * tax.rate)|round) / 100 : 0 %}
+    {% set due = inclusive ? (tax.deduct > 0 ? (total * 100 / (100 + tax.deduct))|round(2) : total) : total + tax_amount %}
+    {% set from_balance = client and due > 0 and client.profile_get.currency|default(cur.code) == cur.code and client.client_balance_get_total >= due %}
+    {# The invoice's taxed lines before tax, for the tax of a taxed payment fee (checkout.js does the same). #}
+    {% set taxed = inclusive ? (tax.rate > 0 ? (total * 100 / (100 + tax.rate))|round(2) : 0) : total %}
+    {# Clientlix core patch: a cart with a recurring item can start a subscription, so recurring-only gateways are offered too, as checkout accepts them. #}
+    {% set methods = client and due > 0 and not from_balance ? guest.invoice_payment_methods({ amount: due, currency: cur.code, taxed: taxed, subscribable: cart.items|filter(i => i.period|default(false))|length > 0 ? 1 : 0 }) : [] %}
+    {% set back = 'cart' %}
+    <script nonce="{{ csp_nonce }}" type="application/json" data-bf-cart-data>{{ {
+        urls: { invoice: 'invoice'|url, banklink: 'invoice/banklink'|url, service: 'order/service/manage'|url },
+        texts: {
+            remove: 'Remove :item from your cart?'|trans,
+            failed: 'The order could not be placed: :error'|trans,
+        },
+    }|json_encode|raw }}</script>
+
+    <div class="bf-checkout-grid">
+        <div class="bf-checkout-main">
+            <section class="card bf-card bf-section" aria-labelledby="bf-h-items">
+                <h2 id="bf-h-items">{{ ':count item(s)'|trans({ ':count': cart.items|length }) }}</h2>
+                <ul class="bf-cart-items">
+                    {% for item in cart.items %}
+                        <li class="bf-cart-item">
+                            <span class="bf-cart-item-icon" aria-hidden="true"><svg class="icon"><use href="#{{ item.type == 'hosting' ? 'server' : (item.type == 'domain' ? 'world' : service_type(item.type).icon ?? 'apps') }}"/></svg></span>
+                            <div class="bf-cart-item-text">
+                                <strong dir="auto">{{ item.title }}</strong>
+                                <span>
+                                    {%- if item.period|default(false) %}{{ sm.cycle_label(item.period) }}{% else %}{{ 'One-time payment'|trans }}{% endif -%}
+                                    {#- Clientlix core patch: an add-on for a service is charged to the service's due date, then renews at its full price. -#}
+                                    {%- if item.addon_due|default(false) %} · {{ 'to :date'|trans({':date': item.addon_due|format_date}) }}, {{ 'then'|trans }} {{ (item.recurring_price * rate)|format_currency(cur.code) }}{% endif -%}
+                                    {%- if item.quantity > 1 %} · {{ 'Quantity'|trans }} {{ item.quantity }}{% endif -%}
+                                    {%- if item.setup_price > 0 %} · {{ 'Setup fee'|trans }} {{ ((item.setup_price - item.discount_setup) * rate)|format_currency(cur.code) }}{% endif -%}
+                                </span>
+                            </div>
+                            <div class="bf-cart-item-price">
+                                {% if item.discount_price > 0 %}<del>{{ (item.total * rate)|format_currency(cur.code) }}</del>{% endif %}
+                                <strong>{{ ((item.total - item.discount_price) * rate)|format_currency(cur.code) }}</strong>
+                            </div>
+                            <button type="button" class="bf-cart-remove" data-bf-cart-remove="{{ item.id }}" data-title="{{ item.title }}" aria-label="{{ 'Remove :item'|trans({ ':item': item.title }) }}" title="{{ 'Remove'|trans }}">
+                                <svg class="icon" aria-hidden="true"><use href="#trash"/></svg>
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="card bf-card bf-section" aria-labelledby="bf-h-account">
+                <h2 id="bf-h-account">{{ 'Account'|trans }}</h2>
+                {% if client %}
+                    {% set profile = client.profile_get %}
+                    <div class="bf-account">
+                        <span class="bf-avatar" aria-hidden="true">{{ (profile.first_name|default('')|first ~ profile.last_name|default('')|first)|upper|default('?') }}</span>
+                        <div class="bf-account-text">
+                            <strong>{{ profile.first_name }} {{ profile.last_name }}</strong>
+                            <span>{{ 'The order and its invoice go to this account.'|trans }}</span>
+                        </div>
+                    </div>
+                    {# Clientlix (CF-239): a domain registered or transferred in the client's name needs the registrant details the profile lacks (cart.js saves them before the order). #}
+                    {% set registrant = cart.items|filter(i => i.type|default('') == 'domain' and i.action|default('') in ['register', 'transfer'])|length > 0 ? client.cart_registrant_missing : [] %}
+                    {% if registrant %}{{ include('partials/registrant_fields.html.twig', { fields: registrant, country: profile.country|default('') }) }}{% endif %}
+                {% else %}
+                    <p class="mb-0">{{ 'Sign in to place your order; you come back to this cart.'|trans }}</p>
+                    <div class="bf-cart-signin">
+                        <a class="btn btn-primary" href="{{ 'login'|url({ back: '/cart' }) }}">{{ 'Sign in'|trans }}</a>
+                        {% if guest.clientlix_signup_info.open %}<a class="btn bf-btn-ghost" href="{{ 'signup'|url({ back: '/cart' }) }}">{{ 'Create an account'|trans }}</a>{% endif %}
+                    </div>
+                {% endif %}
+            </section>
+
+            {% if methods %}
+                <section class="card bf-card bf-section" aria-labelledby="bf-h-pay">
+                    <h2 id="bf-h-pay">{{ 'Payment method'|trans }}</h2>
+                    {{ include('partials/pay_methods.html.twig', { methods: methods, context: 'checkout', amount: due, currency: cur.code }) }}
+                </section>
+            {% endif %}
+        </div>
+
+        <aside class="bf-checkout-side" aria-label="{{ 'Order summary'|trans }}">
+            <div class="card bf-card bf-section bf-summary">
+                <h2>{{ 'Summary'|trans }}</h2>
+                <div class="bf-lines">
+                    <div class="bf-line"><span>{{ 'Subtotal'|trans }}</span><span>{{ (cart.subtotal * rate)|format_currency(cur.code) }}</span></div>
+                    {% if cart.discount > 0 %}
+                        <div class="bf-line bf-line-promo"><span>{{ (cart.promocode ?: cart.auto_promo) ? 'Promo code :code'|trans({ ':code': cart.promocode ?: cart.auto_promo }) : 'Discount'|trans }}</span><span>− {{ (cart.discount * rate)|format_currency(cur.code) }}</span></div>
+                    {% endif %}
+                    {% if tax_amount > 0 %}
+                        <div class="bf-line"><span>{{ tax.name ?: 'Tax'|trans }} ({{ tax.rate }}%)</span><span>{{ tax_amount|format_currency(cur.code) }}</span></div>
+                    {% endif %}
+                </div>
+                {# Clientlix: as the Place order button, what the chosen method takes (its gateway fee and the fee's tax included). #}
+                {% set dues = {} %}
+                {% for m in methods %}{% set dues = dues|merge({ ('m' ~ m.id): (m.total ?? due)|format_currency(cur.code) }) %}{% endfor %}
+                <div class="bf-total"><span>{{ 'Due today'|trans }}</span><strong data-bf-cart-due data-dues="{{ dues|json_encode }}">{{ methods ? dues|first : due|format_currency(cur.code) }}</strong></div>
+                {% if not client and guest.clientlix_tax_enabled %}<span class="bf-hint bf-small">{{ 'Tax for your country, if any, is added on the invoice.'|trans }}</span>{% endif %}
+
+                {% if cart.promocode %}
+                    <div class="bf-row-between bf-small">
+                        <span>{{ 'Promo code :code applied.'|trans({ ':code': cart.promocode }) }}</span>
+                        <button type="button" class="bf-linkbtn" data-bf-cart-promo-remove>{{ 'Remove'|trans }}</button>
+                    </div>
+                {% else %}
+                    {# Clientlix core patch: a store link's ?promo= code (order_configure.html.twig) is applied once by cart.js through this box. #}
+                    {% set link_promo = request.promo is iterable ? '' : request.promo|default('') %}
+                    <form class="bf-promo" data-bf-cart-promo{% if link_promo %} data-bf-cart-promo-auto{% endif %} novalidate>
+                        <label class="bf-label" for="bf-cart-promo">{{ 'Promo code'|trans }}</label>
+                        <div class="bf-promo-row">
+                            <input class="form-control" id="bf-cart-promo" name="promocode" value="{{ link_promo }}" autocomplete="off" required>
+                            <button type="submit" class="btn bf-btn-ghost">{{ 'Apply'|trans }}</button>
+                        </div>
+                    </form>
+                {% endif %}
+
+                {# Clientlix core patch: the Terms and Privacy Policy addresses of the site the page is on (Clientlix\Site::presentation()), else these pages. #}
+                {% set terms_href = guest.system_company.terms_url|default('tos'|url) %}{% set privacy_href = guest.system_company.privacy_url|default('privacy-policy'|url) %}
+                {% if client %}
+                    <form class="d-flex flex-column gap-2" data-bf-cart-checkout novalidate>
+                        {% if settings.checkout_tos|default('0') == 'explicit' %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="bf-tos" required>
+                                <label class="form-check-label" for="bf-tos">{{ 'I agree to the'|trans }} <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</label>
+                            </div>
+                        {% endif %}
+                        {# Clientlix: the button's amount is what the chosen method takes, its gateway fee included (Receipts::paymentMethods() total). #}
+                        {% set pay_labels = {} %}
+                        {% for m in methods %}{% set pay_labels = pay_labels|merge({ ('m' ~ m.id): 'Place order · :amount'|trans({ ':amount': (m.total ?? due)|format_currency(cur.code) }) }) %}{% endfor %}
+                        <button type="submit" class="btn btn-primary bf-pay-btn" data-bf-cart-pay data-labels="{{ pay_labels|json_encode }}"{% if due > 0 and not from_balance and not methods %} disabled{% endif %}>{{ methods ? pay_labels|first : 'Place order · :amount'|trans({ ':amount': due|format_currency(cur.code) }) }}</button>
+                        <span class="bf-hint bf-small">{{ from_balance ? 'Your balance covers this order, so it is paid from your balance.'|trans : (due > 0 ? 'Next you pay the invoice with the method you chose.'|trans : 'Nothing to pay today.'|trans) }}</span>
+                    </form>
+                {% else %}
+                    <a class="btn btn-primary bf-pay-btn d-inline-flex align-items-center justify-content-center" href="{{ 'login'|url({ back: '/cart' }) }}">{{ 'Sign in to continue'|trans }}</a>
+                {% endif %}
+                {% if settings.checkout_tos|default('0') == 'implicit' %}
+                    <span class="bf-hint bf-small">{{ 'By completing your order, you agree to our'|trans }} <a href="{{ terms_href }}" target="_blank">{{ 'Terms of Service'|trans }}</a> {{ 'and'|trans }} <a href="{{ privacy_href }}" target="_blank">{{ 'Privacy Policy'|trans }}</a>.</span>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+    {# Clientlix (Phase 7, #556): products suggested for what is in the cart (Cart/Suggestions.php). #}
+    {% set suggestions = guest.cart_suggestions %}
+    {% if suggestions %}
+        <section class="card bf-card bf-section mt-4 cf-cart-suggest" aria-labelledby="cf-cart-suggest-title">
+            <h2 class="h5 mb-3" id="cf-cart-suggest-title">{{ 'You may also need'|trans }}</h2>
+            <ul class="list-unstyled d-grid gap-2 mb-0">
+                {% for product in suggestions %}
+                    <li class="d-flex justify-content-between align-items-center gap-3">
+                        <span>{{ product.title }}</span>
+                        <a class="btn btn-outline-primary btn-sm" href="{{ product.url }}">{{ 'Add'|trans }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endif %}
+</div>
+{% endblock %}

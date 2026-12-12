@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+use Clientlix\Mod\Invoice\Controller\Admin;
+use Clientlix\Mod\Invoice\InvoicePdf;
+use Symfony\Component\HttpFoundation\Request;
+
+function invoicePdfFixture(string $locale = 'ar_SA'): array
+{
+    $di = new Pimple\Container();
+    $system = Mockery::mock(Clientlix\Mod\System\Service::class);
+    $system->shouldReceive('getCompany')->andReturn(['name' => 'Example Hosting']);
+    $system->shouldReceive('getParamValue')->with('invoice_document_format', 'A4')->andReturn('A4');
+    $currency = Mockery::mock(Clientlix\Mod\Currency\Service::class);
+    $currency->shouldReceive('formatCurrency')->andReturnUsing(static fn (mixed $amount, string $code): string => number_format((float) $amount, 2) . ' ' . $code);
+    $theme = Mockery::mock(Clientlix\Mod\Theme\Service::class);
+    $theme->shouldReceive('getDefaultMarkdownAttributes')->andReturn([]);
+    $di['mod_service'] = $di->protect(static fn (string $module): object => match ($module) {
+        'system' => $system,
+        'currency' => $currency,
+        'theme' => $theme,
+    });
+
+    $buyer = match ($locale) {
+        'he_IL' => ['Company' => 'אחסון לדוגמה', 'Name' => 'לקוח לדוגמה', 'Address' => '7440 – רחוב הרצל – תל אביב'],
+        'fa_IR' => ['Company' => 'میزبانی نمونه', 'Name' => 'مشتری نمونه', 'Address' => '7440 – خیابان آزادی – تهران'],
+        'hi_IN' => ['Company' => 'उदाहरण होस्टिंग', 'Name' => 'उदाहरण क्लाइंट', 'Address' => '7440 – महात्मा गांधी मार्ग – नई दिल्ली'],
+        default => ['Company' => 'شركة قمة للمقاولات', 'Name' => 'عميل לקוח', 'Address' => 'الرياض'],
+    };
+
+    return [$di, [
+        'currency_code' => 'USD',
+        'logo_source' => '',
+        'seller' => ['Name' => 'Example Hosting', 'Address 1' => '1 Example Street'],
+        'buyer' => $buyer,
+        'invoice' => [
+            'serie_nr' => 'CF-00001',
+            'created_at' => '2026-10-01 12:00:00',
+            'due_at' => '2026-10-15 12:00:00',
+            'status' => 'unpaid',
+            'text_1' => '**خدمات الاستضافة**',
+            'text_2' => 'شكراً لكم',
+            'lines' => [['title' => 'استضافة אתר CF-12', 'quantity' => 2, 'price' => 10.0, 'total' => 20.0]],
+            'taxname' => 'VAT',
+            'taxrate' => 15,
+            'tax' => 3.0,
+            'total' => 23.0,
+        ],
+        'footer' => [
+            'company_name' => 'Example Hosting',
+            'display_bank_info' => 1,
+            'bank_name' => 'Example Bank',
+            'account_number' => '12345678',
+            'bic' => 'EXAMPLE',
+            'address_1' => '1 Example Street',
+            'address_2' => null,
+            'address_3' => null,
+            'email' => 'billing@example.com',
+            'phone' => '+20 100 000 0000',
+            'company_vat' => 'VAT-123',
+            'company_number' => 'REG-123',
+            'www' => 'https://example.com',
+            'signature' => 'شكراً لكم',
+        ],
+    ]];
+}
+
+test('invoice PDFs render buyers in the chosen language and restore the request locale', function (string $locale, bool $rtl): void {
+    $previous = Locale::getDefault();
+    (new Clientlix\Translate())->setLocale('de_DE')->setup();
+    try {
+        [$di, $data] = invoicePdfFixture($locale);
+        $pdf = InvoicePdf::render($di, $data, $locale);
+
+        expect($pdf)->toStartWith('%PDF-')
+            ->toContain($rtl ? '/Direction /R2L' : '/Direction /L2R')
+            ->and(Locale::getDefault())->toBe('de_DE');
+    } finally {
+        (new Clientlix\Translate())->setLocale($previous)->setup();
+    }
+})->with([
+    'Arabic' => ['ar_SA', true],
+    'Hebrew' => ['he_IL', true],
+    'Persian' => ['fa_IR', true],
+    'Hindi' => ['hi_IN', false],
+    'English' => ['en_US', false],
+]);
+
+test('PDF documents use a font that has the letters of their language', function (string $locale, string $font): void {
+    [$di] = invoicePdfFixture($locale);
+
+    expect(Clientlix\Mod\Invoice\RtlPdf::document($di, $locale, 'Test')->getFontFamily())->toBe($font);
+})->with([
+    'Hindi (Devanagari, not in DejaVu Sans)' => ['hi_IN', 'freesans'],
+    'Bengali (not in DejaVu Sans)' => ['bn_BD', 'freesans'],
+    'Thai' => ['th_TH', 'freeserif'],
+    'Korean' => ['ko_KR', 'cid0kr'],
+    'Chinese (Simplified)' => ['zh_CN', 'cid0cs'],
+    'Chinese (Hong Kong)' => ['zh_HK', 'cid0ct'],
+    'Arabic' => ['ar_SA', 'dejavusans'],
+    'English' => ['en_US', 'dejavusans'],
+]);
+
+test('invoice PDF failures restore the request locale', function (): void {
+    $previous = Locale::getDefault();
+    (new Clientlix\Translate())->setLocale('de_DE')->setup();
+    try {
+        [$di, $data] = invoicePdfFixture();
+        $di['mod_service'] = $di->protect(static function (): never {
+            throw new RuntimeException('PDF rendering failed');
+        });
+
+        expect(fn () => InvoicePdf::render($di, $data, 'ar_SA'))->toThrow(RuntimeException::class, 'PDF rendering failed');
+        expect(Locale::getDefault())->toBe('de_DE');
+    } finally {
+        (new Clientlix\Translate())->setLocale($previous)->setup();
+    }
+});
+
+test('admin invoice PDFs reject a language that is not installed', function (): void {
+    $app = Mockery::mock(Clientlix\App::class);
+    $app->shouldReceive('getRequest')->once()->andReturn(Request::create('/invoice/pdf/' . str_repeat('a', 32), 'GET', ['lang' => 'zz_ZZ']));
+    $controller = new Admin();
+    $di = new Pimple\Container(['is_admin_logged' => true]);
+    $di['mod_service'] = $di->protect(fn () => new class {
+        public function checkPermissionsAndThrowException(string ...$args): void
+        {
+        }
+    });
+    $controller->setDi($di);
+
+    expect(fn () => $controller->get_pdf($app, str_repeat('a', 32)))
+        ->toThrow(Clientlix\InformationException::class, 'Language not found');
+});
+
+test('invoice PDFs use the Document Title and Tax Number Label settings when set (GitHub #9)', function (string $title, string $label, array $expected): void {
+    [$di, $data] = invoicePdfFixture('en_US');
+    $data['footer'] += ['invoice_title' => $title, 'tax_label' => $label];
+    $data['seller']['VAT Number'] = '12 345 678 901';
+    $data['buyer'] = ['Name' => 'Example Client', 'VAT Number' => '98 765 432 109'];
+    $html = (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, $data, static fn (mixed $amount): string => (string) $amount, 'en_US');
+
+    expect($html)->toContain(...$expected);
+})->with([
+    'set' => ['Tax Invoice', 'ABN', ['>Tax Invoice CF-00001</h1>', 'ABN: 12 345 678 901', 'ABN: 98 765 432 109', '<b>ABN</b> VAT-123']],
+    'empty' => ['', '', ['>Invoice Number: CF-00001</h1>', 'VAT Number: 12 345 678 901', '<b>VAT ID</b> VAT-123']],
+]);
+
+test('Hindi, Bengali and Kannada PDFs are labelled in English, other languages in their own', function (string $locale, string $labels): void {
+    expect(Clientlix\Mod\Invoice\RtlPdf::labels($locale))->toBe($labels);
+})->with([
+    'Hindi' => ['hi_IN', 'en_US'],
+    'Bengali' => ['bn_BD', 'en_US'],
+    'Kannada' => ['kn_IN', 'en_US'],
+    'Arabic' => ['ar_SA', 'ar_SA'],
+    'Korean' => ['ko_KR', 'ko_KR'],
+]);
+
+test('a PDF labelled in English writes its dates in English too', function (string $locale): void {
+    [$di, $data] = invoicePdfFixture($locale);
+    $html = (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, $data, fn (mixed $amount): string => (string) $amount, $locale);
+
+    expect($html)->toContain('Oct 1, 2026')->toContain('Oct 15, 2026');
+})->with(['Bengali' => ['bn_BD'], 'Kannada' => ['kn_IN'], 'Hindi' => ['hi_IN']]);
+
+test('the invoice PDF labels the company number and escapes the custom client fields copied onto the invoice', function (): void {
+    [$di, $data] = invoicePdfFixture('en_US');
+    $data['buyer'] = ['Name' => 'Example Client', 'Company Number' => '12345', 'custom:0' => 'Ref <b>x</b>: <script>alert(1)</script>'];
+    $html = (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, $data, static fn (mixed $amount): string => (string) $amount, 'en_US');
+
+    expect($html)->toContain('Company Number: 12345')
+        ->toContain('Ref &lt;b&gt;x&lt;/b&gt;: &lt;script&gt;alert(1)&lt;/script&gt;')
+        ->not->toContain('<script>');
+});
+
+test('in a right-to-left PDF a line title keeps its right-to-left dates on a line of their own', function (string $title, string $dates): void {
+    [$di, $data] = invoicePdfFixture('ar_SA');
+    $data['invoice']['lines'] = [['title' => $title . ' (' . $dates . ')', 'quantity' => 1, 'price' => 10, 'total' => 10]];
+    $text = Clientlix\Mod\Invoice\RtlPdf::text(true);
+    $html = (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, $data, static fn (mixed $amount): string => (string) $amount, 'ar_SA');
+
+    expect($html)->toContain($text($title) . '<br>' . $text($dates));
+})->with(['Latin name' => ['QA BB Premium Managed Mail Service for Teams'], 'mixed name with an option' => ['QA BB Managed بريد إلكتروني Mail Plus (Priority Mail Archive)'], 'two-line name' => ["example.com\nPremium Hosting"], 'number name' => ['24-7'], 'symbol name' => ['+∞']])->with(['ICU 74 dates' => ['٢٨ ديسمبر ٢٠٢٦ م - ٢٧ يناير ٢٠٢٧ م'], 'ICU 76 dates' => ["٢٨\u{200F}/١٢\u{200F}/٢٠٢٦ - ٢٧\u{200F}/٠١\u{200F}/٢٠٢٧"]]);
+
+test('in a right-to-left PDF a title with an option in brackets stays whole', function (string $locale, string $title): void {
+    [$di, $data] = invoicePdfFixture($locale);
+    $data['invoice']['lines'] = [['title' => $title, 'quantity' => 1, 'price' => 10, 'total' => 10]];
+    $html = (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, $data, static fn (mixed $amount): string => (string) $amount, $locale);
+
+    expect($html)->toContain(Clientlix\Mod\Invoice\RtlPdf::text(true)($title));
+})->with(['Arabic' => ['ar_SA', 'بريد - أعمال (أرشيف ٢٤ ساعة)'], 'Persian' => ['fa_IR', "میزبانی وب نیمه\u{200C}اختصاصی (بایگانی ۲۴ ساعته)"], 'Arabic number range' => ['ar_SA', 'رصيد الرسائل (١٠ - ٢٠)'], 'Persian number range' => ['fa_IR', 'بسته پیامک (۱۰۰ - ۲۰۰)']]);
+

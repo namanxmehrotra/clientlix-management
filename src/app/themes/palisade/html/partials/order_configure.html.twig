@@ -1,0 +1,65 @@
+{# Clientlix: the configure step for plans with their own order form (domains; hosting plans use the checkout, CF-146), in place
+   of FOSSBilling's order steps: the plan, its billing cycle and options, the product's order form
+   (domain choice) and add-ons, then Add to cart, which opens the cart page. #}
+{% set cart_currency = guest.cart_get_currency %}
+{% set product_details %}
+    <div class="bf-configure-plan">
+        {% if product.description %}<div class="bf-configure-desc">{{ (product.description ?? '')|markdown_to_html }}</div>{% endif %}
+        {% if product.pricing.type is defined %}
+            <div class="bf-configure-row">
+                {% if product.pricing.type == 'recurrent' %}
+                    {% set periods = guest.system_periods %}
+                    <label class="bf-label" for="period-selector">{{ 'Billing cycle'|trans }}</label>
+                    <select class="form-select" name="period" id="period-selector">
+                        {% for code, prices in product.pricing.recurrent %}
+                            {% if prices.enabled %}
+                                <option value="{{ code }}"{% if request.period == code %} selected{% endif %}>{{ (prices.price * cart_currency.conversion_rate)|format_currency(cart_currency.code) }} ({{ periods[code] }}){% if prices.save|default(0) > 0 %} · {{ 'Save :percent%'|trans({ ':percent': prices.save }) }}{% endif %}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                {% else %}
+                    <span class="bf-label">{{ 'Price'|trans }}</span>
+                    <strong>{{ ((product.pricing.type == 'free' ? 0 : product.pricing.once.price) * cart_currency.conversion_rate)|format_currency(cart_currency.code) }}</strong>
+                {% endif %}
+            </div>
+        {% endif %}
+        {# Clientlix (Phase 7, #1419): name your price (Product/NameYourPrice.php), amounts in the default currency. #}
+        {% if product.type != 'domain' and product.config.nyp_enabled|default('0') == '1' %}
+            {% set nyp_min = max(0, product.config.nyp_min|default(0) + 0) %}
+            {% set nyp_start = max(nyp_min, product.config.nyp_suggested|default(0) + 0) %}
+            <div class="bf-configure-row">
+                <label class="bf-label" for="cf-nyp-amount">{{ 'Your price'|trans }} ({{ cart_currency.code }})</label>
+                <input class="form-control" type="number" id="cf-nyp-amount" name="chosen_price" inputmode="decimal" step="0.01"
+                       min="{{ (nyp_min * cart_currency.conversion_rate)|round(2, 'ceil') }}" value="{{ nyp_start > 0 ? (nyp_start * cart_currency.conversion_rate)|round(2) : '' }}" required>
+                {% if nyp_min > 0 %}<div class="form-text">{{ 'At least :amount.'|trans({ ':amount': (nyp_min * cart_currency.conversion_rate)|format_currency(cart_currency.code) }) }}</div>{% endif %}
+            </div>
+        {% endif %}
+        {% if product.allow_quantity_select %}
+            <div class="bf-configure-row">
+                <label class="bf-label" for="bf-configure-qty">{{ 'Quantity'|trans }}</label>
+                {# Clientlix core patch: no stock limit here, as a client's product data has no stock fields; the cart checks the stock. #}
+                <input class="form-control bf-configure-qty" id="bf-configure-qty" type="number" name="quantity" value="1" min="1">
+            </div>
+        {% endif %}
+        {# Clientlix core patch: configurable options (Product/Options.php). #}
+        {{ include('mod_product_options_form.html.twig', { 'product_id': product.id, 'currency': cart_currency }) }}
+    </div>
+{% endset %}
+
+<a class="bf-linkbtn" href="{{ 'order'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back to the store'|trans }}</a>
+<h1 class="bf-page-title mt-2 mb-4">{{ product.title }}</h1>
+{# Clientlix core patch: a store link's ?promo= code goes on to the cart page, which applies it with its promo box. #}
+<form class="card bf-card bf-section bf-configure" method="post" action="{{ 'cart/add_item'|api_url(role: 'guest') }}"
+    {{ fb_api_form({ message: 'Added to your cart'|trans, redirect: 'cart'|url(request.promo is iterable or not request.promo ? {} : { promo: request.promo }) }) }}>
+    {% set tpl = 'mod_service' ~ product.type ~ '_order_form.html.twig' %}
+    {{ include(tpl, product) }}
+    {{ include('mod_order_addons.html.twig', product) }}
+    <input type="hidden" name="multiple" value="1">
+    <input type="hidden" name="id" value="{{ product.id }}">
+    <div class="bf-configure-actions">
+        {# id config-next: the domain order form hides it until a domain is checked. #}
+        <button type="submit" class="btn btn-primary bf-btn-lg" id="config-next">
+            <svg class="icon" aria-hidden="true"><use href="#shopping-cart"/></svg> {{ 'Add to cart'|trans }}
+        </button>
+    </div>
+</form>
