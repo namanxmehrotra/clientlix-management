@@ -17,7 +17,9 @@
     <div class="bf-brand">
         <a class="bf-brand-link" href="{{ '/'|url }}" aria-label="{{ company.name }}">
             {% if company.logo_url_dark or company.logo_url %}
-                <img class="bf-brand-logo" src="{{ company.logo_url_dark|default(company.logo_url) }}" alt="{{ company.name }}">
+                {# The grey menu shows the normal logo in light mode and the dark logo in dark mode (Phase 9). #}
+                <img class="bf-brand-logo hide-theme-dark" src="{{ company.logo_url|default(company.logo_url_dark) }}" alt="{{ company.name }}">
+                <img class="bf-brand-logo hide-theme-light" src="{{ company.logo_url_dark|default(company.logo_url) }}" alt="{{ company.name }}">
             {% else %}
                 <span class="bf-brand-name">{{ company.name }}</span>
             {% endif %}

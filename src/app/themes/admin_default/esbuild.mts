@@ -51,6 +51,16 @@ async function build() {
       },
     });
 
+    // Clientlix (Phase 9, #62): the design system shared with the client area, loaded after clientlix-admin.css.
+    await buildCssFile({
+      entryPoint: resolve(rootDir, 'frontend/styles/design-system/clientlix-ds.scss'),
+      outfile: join(paths.cssDir, 'clientlix-ds.css'),
+      nodeModulesDir,
+      isProduction,
+      loader: adminLoaders,
+      themePath: __dirname,
+    });
+
     for (const name of ['vendor', 'vendor.rtl']) {
       await buildCssFile({
         entryPoint: resolve(__dirname, `assets-src/css/${name}.css`),
@@ -81,6 +91,7 @@ async function build() {
       'build/vendor.css': '/themes/admin_default/assets/build/css/vendor.css',
       'build/vendor.rtl.css': '/themes/admin_default/assets/build/css/vendor.rtl.css',
       'build/clientlix.css': '/themes/admin_default/assets/build/css/clientlix.css',
+      'build/clientlix-ds.css': '/themes/admin_default/assets/build/css/clientlix-ds.css',
       'build/symbol/icons-sprite.svg': '/themes/admin_default/assets/build/symbol/icons-sprite.svg',
     });
 

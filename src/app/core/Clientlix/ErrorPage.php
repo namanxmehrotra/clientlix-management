@@ -163,32 +163,33 @@ class ErrorPage
     <meta name="robots" content="noindex">
     <title>' . $error['title'] . ' · Clientlix</title>
     <style>
+        /* The design system palette (frontend/styles/design-system/_tokens.scss): this page loads no theme. */
         :root {
             color-scheme: light dark;
-            --bg: #f4f6fa;
+            --bg: #f4f5f7;
             --card: #ffffff;
-            --border: #e3e7ee;
-            --text: #1b2433;
-            --muted: #66738a;
-            --chip: #eef1f6;
-            --code: #f1f3f8;
-            --accent: #1f6feb;
+            --border: #e2e5ea;
+            --text: #111827;
+            --muted: #5b6472;
+            --chip: #eef0f3;
+            --code: #f7f8fa;
+            --accent: #1b2f5e;
             --accent-text: #ffffff;
-            --danger: #d1435b;
-            --shadow: 0 10px 30px rgba(17, 24, 39, .08);
+            --danger: #b91c1c;
+            --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 4px 12px rgba(17, 24, 39, .05);
         }
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #0b111b;
-                --card: #121a27;
-                --border: #233046;
-                --text: #e6ebf3;
-                --muted: #95a2b8;
-                --chip: #1a2434;
-                --code: #0e1521;
-                --accent: #3b82f6;
-                --danger: #f0627a;
-                --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+                --bg: #0b1222;
+                --card: #111a2e;
+                --border: #24304a;
+                --text: #e6e9ef;
+                --muted: #a3acbb;
+                --chip: #1c2944;
+                --code: #16213a;
+                --accent: #3456a0;
+                --danger: #f87171;
+                --shadow: none;
             }
         }
         * { box-sizing: border-box; }

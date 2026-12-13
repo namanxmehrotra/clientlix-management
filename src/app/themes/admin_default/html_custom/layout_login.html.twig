@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{{ (frame_dir == 'rtl' ? 'build/css/vendor.rtl.css' : 'build/css/vendor.css') | asset_url }}?v={{ include('partial_clientlix_asset_version.html.twig')|trim }}">
     <link rel="stylesheet" href="{{ 'build/css/clientlix.css' | asset_url }}?v={{ include('partial_clientlix_asset_version.html.twig')|trim }}">
     <link rel="stylesheet" href="{{ 'clientlix/clientlix-admin.css' | asset_url }}?v={{ include('partial_clientlix_asset_version.html.twig')|trim }}">
+    <link rel="stylesheet" href="{{ 'build/css/clientlix-ds.css' | asset_url }}?v={{ include('partial_clientlix_asset_version.html.twig')|trim }}">
     {# The brand color (Clientlix Branding.php): admin accents; none with the default color. #}
     {% set brand_css = guest.clientlix_brand.css_url|default(null) %}
     {% if brand_css %}<link rel="stylesheet" href="{{ brand_css }}">{% endif %}
@@ -33,11 +34,15 @@
 {# Clientlix core patch: Cloudflare leaves emails alone here; its email decode script has no CSP nonce, so obfuscated emails would never show. #}
 <!--email_off-->
     <script nonce="{{ csp_nonce }}">
-        if (localStorage.getItem('theme') === 'dark') {
-            document.documentElement.setAttribute("data-bs-theme", localStorage.getItem('theme'));
-        } else {
-            document.documentElement.removeAttribute("data-bs-theme");
-        }
+        {# Clientlix (Phase 9): the staff member's own choice (the light/dark button), else the device's preference. #}
+        (() => {
+            let theme = null;
+            try { theme = localStorage.getItem('theme'); } catch (e) {}
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
     </script>
 
     {% block content %}{% endblock %}

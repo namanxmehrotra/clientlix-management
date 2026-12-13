@@ -311,7 +311,7 @@ VALUES
 	(11,'company_tos','This is a sample Terms of Service. Please replace this with your own legal terms.\nInclude details such as:\n- Your company name and address\n- Conditions of service\n- Payment and refund policies\n- Service-level agreements (SLAs)',0,NULL,NULL,NOW(),NOW()),
 	(12,'company_privacy_policy','This is a sample Privacy Policy. Please replace this with your company''s actual privacy terms.\nInclude details such as:\n- How customer data is collected and used\n- Security measures\n- Third-party sharing policies\n- Customer rights',0,NULL,NULL,NOW(),NOW()),
 	(13,'company_note','This is a placeholder for your About Us page. It will be available in /about-us.\nReplace this with information about your company, such as:\n- Your company history and mission\n- Services offered\n- Values and vision\n- Contact or support information\n- Any other details you want your clients to know about your business',0,NULL,NULL,NOW(),NOW()),
-	(14,'invoice_series','CF',0,NULL,NULL,NOW(),NOW()),
+	(14,'invoice_series','CLX',0,NULL,NULL,NOW(),NOW()),
 	(15,'invoice_due_days','5',0,NULL,NULL,NOW(),NOW()),
 	(16,'invoice_auto_approval','1',0,NULL,NULL,NOW(),NOW()),
 	(17,'invoice_issue_days_before_expire','14',0,NULL,NULL,NOW(),NOW()),
@@ -346,7 +346,7 @@ VALUES
 	-- Clientlix core patch: fresh installs include the separate accounts email migration.
 	(33,'clientlix_patch','33',0,NULL,NULL,NOW(),NOW()),
 	(34,'clientlix_setup','pending',0,NULL,NULL,NOW(),NOW()),
-	(35,'invoice_series_paid','CF',0,NULL,NULL,NOW(),NOW()),
+	(35,'invoice_series_paid','CLX',0,NULL,NULL,NOW(),NOW()),
 	(36,'migrations_servicednshosting','1',0,NULL,NULL,NOW(),NOW());
 
 /*!40000 ALTER TABLE `setting` ENABLE KEYS */;

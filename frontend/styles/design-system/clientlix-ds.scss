@@ -1,0 +1,429 @@
+// Clientlix design system (Phase 9, #62): the shared look of the admin panel and the client area.
+//
+// Loaded last by both themes: Palisade imports it at the end of palisade.scss, the admin theme builds it to
+// build/css/clientlix-ds.css (themes/admin_default/esbuild.mts) and loads it after clientlix-admin.css.
+//
+// 1. Tokens: --clx-* custom properties, light and dark (_tokens.scss).
+// 2. Bridges: Bootstrap's (--bs-*), Tabler's (--tblr-*) and each theme's own variables read the tokens, so the
+//    frames and FOSSBilling's pages take the palette without their own colours.
+// 3. Components: buttons, cards, tables, forms, badges, tabs, alerts, menus, dialogs and pagination, one look
+//    for both. Flat surfaces, no gradients or glass.
+//
+// Right to left: only logical properties (inline-start/end), so the same rules serve Arabic, Persian and Hebrew.
+// A brand colour chosen in the admin (Clientlix/Branding.php) sets --clx-brand and friends after this file.
+
+@use "sass:color";
+@use "sass:map";
+@use "sass:meta";
+@use "tokens" as t;
+
+@mixin clx-vars($tokens) {
+  @each $name, $value in $tokens {
+    @if meta.type-of($value) == "list" {
+      --clx-#{$name}: #{meta.inspect($value)};
+    } @else {
+      --clx-#{$name}: #{$value};
+    }
+  }
+}
+
+@function rgb-of($color) {
+  @return #{color.channel($color, "red", $space: rgb)}, #{color.channel($color, "green", $space: rgb)}, #{color.channel($color, "blue", $space: rgb)};
+}
+
+// ---- 1. Tokens
+:root,
+:root[data-bs-theme="light"],
+[data-bs-theme="light"] {
+  @include clx-vars(t.$clx-light);
+  --clx-brand-rgb: #{rgb-of(map.get(t.$clx-light, brand))};
+  --clx-radius-sm: #{t.$clx-radius-sm};
+  --clx-radius: #{t.$clx-radius};
+  --clx-radius-lg: #{t.$clx-radius-lg};
+  --clx-font: #{meta.inspect(t.$clx-font)};
+  --clx-font-heading: #{meta.inspect(t.$clx-font-heading)};
+  --clx-font-mono: #{meta.inspect(t.$clx-font-mono)};
+  color-scheme: light;
+}
+
+:root[data-bs-theme="dark"],
+[data-bs-theme="dark"] {
+  @include clx-vars(t.$clx-dark);
+  --clx-brand-rgb: #{rgb-of(map.get(t.$clx-dark, brand))};
+  color-scheme: dark;
+}
+
+// ---- 2. Bridges (the doubled :root selectors outrank Tabler's own :root[data-bs-theme] blocks)
+:root,
+:root[data-bs-theme],
+[data-bs-theme] {
+  // Bootstrap (client area) and Tabler (admin) alike.
+  --bs-body-bg: var(--clx-bg);
+  --bs-body-color: var(--clx-ink);
+  --bs-emphasis-color: var(--clx-ink-strong);
+  --bs-secondary-color: var(--clx-muted);
+  --bs-tertiary-color: var(--clx-muted);
+  --bs-secondary-bg: var(--clx-surface-3);
+  --bs-tertiary-bg: var(--clx-surface-2);
+  --bs-border-color: var(--clx-line);
+  --bs-border-color-translucent: var(--clx-line);
+  --bs-heading-color: var(--clx-ink-strong);
+  --bs-link-color: var(--clx-link);
+  --bs-link-hover-color: var(--clx-link-hover);
+  --bs-primary: var(--clx-brand);
+  --bs-primary-rgb: var(--clx-brand-rgb);
+  --bs-primary-text-emphasis: var(--clx-brand-soft-ink);
+  --bs-primary-bg-subtle: var(--clx-brand-soft);
+  --bs-primary-border-subtle: var(--clx-line);
+  --bs-success-text-emphasis: var(--clx-ok);
+  --bs-success-bg-subtle: var(--clx-ok-soft);
+  --bs-warning-text-emphasis: var(--clx-warn);
+  --bs-warning-bg-subtle: var(--clx-warn-soft);
+  --bs-danger-text-emphasis: var(--clx-bad);
+  --bs-danger-bg-subtle: var(--clx-bad-soft);
+  --bs-info-text-emphasis: var(--clx-info);
+  --bs-info-bg-subtle: var(--clx-info-soft);
+  --bs-focus-ring-color: var(--clx-focus);
+  --bs-border-radius: var(--clx-radius);
+  --bs-border-radius-sm: var(--clx-radius-sm);
+  --bs-border-radius-lg: var(--clx-radius-lg);
+  --bs-box-shadow-sm: var(--clx-shadow-sm);
+  --bs-box-shadow: var(--clx-shadow);
+
+  --tblr-body-bg: var(--clx-bg);
+  --tblr-body-color: var(--clx-ink);
+  --tblr-emphasis-color: var(--clx-ink-strong);
+  --tblr-secondary: var(--clx-muted);
+  --tblr-secondary-color: var(--clx-muted);
+  --tblr-muted: var(--clx-muted);
+  --tblr-bg-surface: var(--clx-surface);
+  --tblr-bg-surface-secondary: var(--clx-surface-2);
+  --tblr-bg-surface-tertiary: var(--clx-surface-3);
+  --tblr-bg-forms: var(--clx-surface);
+  --tblr-secondary-bg: var(--clx-surface-3);
+  --tblr-tertiary-bg: var(--clx-surface-2);
+  --tblr-border-color: var(--clx-line);
+  --tblr-border-color-translucent: var(--clx-line);
+  --tblr-link-color: var(--clx-link);
+  --tblr-link-hover-color: var(--clx-link-hover);
+  --tblr-primary: var(--clx-brand);
+  --tblr-primary-rgb: var(--clx-brand-rgb);
+  --tblr-primary-fg: var(--clx-brand-ink);
+  --tblr-primary-lt: var(--clx-brand-soft);
+  --tblr-focus-ring-color: var(--clx-focus);
+  --tblr-border-radius: var(--clx-radius);
+  --tblr-border-radius-sm: var(--clx-radius-sm);
+  --tblr-border-radius-lg: var(--clx-radius-lg);
+  --tblr-font-sans-serif: var(--clx-font);
+  --tblr-box-shadow-card: var(--clx-shadow-sm);
+
+  // The admin frame (clientlix-admin.css).
+  --bf-brand: var(--clx-brand);
+  --bf-brand-hover: var(--clx-brand-hover);
+  --bf-bg: var(--clx-bg);
+  --bf-surface: var(--clx-surface);
+  --bf-surface-2: var(--clx-surface-2);
+  --bf-line: var(--clx-line);
+  --bf-ink: var(--clx-ink);
+  --bf-muted: var(--clx-muted);
+  --bf-soft: var(--clx-brand-soft);
+  --bf-soft-ink: var(--clx-brand-soft-ink);
+  --bf-side: var(--clx-side-bg);
+  --bf-side-ink: var(--clx-side-ink);
+  --bf-side-muted: var(--clx-side-muted);
+  --bf-side-hover: var(--clx-side-hover);
+  --bf-side-active: var(--clx-side-active-bg);
+  --bf-ok: var(--clx-ok);
+  --bf-ok-soft: var(--clx-ok-soft);
+  --bf-warn: var(--clx-warn);
+  --bf-warn-soft: var(--clx-warn-soft);
+  --bf-bad: var(--clx-bad);
+  --bf-bad-soft: var(--clx-bad-soft);
+  --bf-violet: var(--clx-violet);
+  --bf-violet-soft: var(--clx-violet-soft);
+  --bf-teal: var(--clx-brand);
+  --bf-teal-soft: var(--clx-brand-soft);
+  --bf-shadow: var(--clx-shadow);
+  --bf-glass: var(--clx-surface);
+  --bf-glow-1: transparent;
+  --bf-glow-2: transparent;
+  --bf-glow-3: transparent;
+  --bf-font: var(--clx-font);
+  --bf-font-h: var(--clx-font-heading);
+
+  // The client area frame (palisade.scss).
+  --pal-brand: var(--clx-brand);
+  --pal-brand-rgb: var(--clx-brand-rgb);
+  --pal-brand-deep: var(--clx-brand-hover);
+  --pal-brand-deep-rgb: var(--clx-brand-rgb);
+  --pal-accent: var(--clx-brand);
+  --pal-accent-rgb: var(--clx-brand-rgb);
+  --pal-glass: var(--clx-surface);
+  --bf-sidebar-bg: var(--clx-side-bg);
+  --bf-sidebar-border: var(--clx-side-line);
+  --bf-sidebar-text: var(--clx-side-ink);
+  --bf-sidebar-muted: var(--clx-side-muted);
+  --bf-sidebar-hover: var(--clx-side-hover);
+  --bf-sidebar-strong: var(--clx-side-ink);
+  --bf-sidebar-active-bg: var(--clx-side-active-bg);
+  --bf-sidebar-active-ink: var(--clx-side-active-ink);
+  --bf-sidebar-chip: var(--clx-side-chip);
+  --bf-topbar-bg: var(--clx-surface);
+}
+
+// ---- 3. Components
+
+body {
+  background: var(--clx-bg);
+  color: var(--clx-ink);
+  font-family: var(--clx-font);
+}
+
+::selection { background: var(--clx-brand-soft); color: var(--clx-ink-strong); }
+
+a { color: var(--clx-link); }
+a:hover { color: var(--clx-link-hover); }
+
+:focus-visible { outline: 2px solid var(--clx-brand); outline-offset: 2px; }
+[data-bs-theme="dark"] :focus-visible { outline-color: var(--clx-link); }
+
+// Buttons: a filled navy primary, white secondaries with a grey edge, tinted outlines. No lift, no gradient.
+.btn {
+  border-radius: var(--clx-radius);
+  font-weight: 600;
+  box-shadow: none;
+  background-image: none;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn:hover, .btn:active { transform: none; }
+.btn:focus-visible { box-shadow: 0 0 0 3px var(--clx-focus); outline: 0; }
+
+.btn-primary,
+.btn-primary:focus {
+  --bs-btn-bg: var(--clx-brand); --bs-btn-border-color: var(--clx-brand); --bs-btn-color: var(--clx-brand-ink);
+  --tblr-btn-bg: var(--clx-brand); --tblr-btn-border-color: var(--clx-brand); --tblr-btn-color: var(--clx-brand-ink);
+  background: var(--clx-brand); border-color: var(--clx-brand); color: var(--clx-brand-ink); box-shadow: none;
+}
+.btn-primary:hover { background: var(--clx-brand-hover); border-color: var(--clx-brand-hover); color: var(--clx-brand-ink); box-shadow: none; }
+.btn-primary:active, .btn-primary.active, .btn-check:checked + .btn-primary {
+  background: var(--clx-brand-active); border-color: var(--clx-brand-active); color: var(--clx-brand-ink);
+}
+.btn-primary:disabled, .btn-primary.disabled { background: var(--clx-brand); border-color: var(--clx-brand); color: var(--clx-brand-ink); opacity: .55; }
+
+.btn-outline-primary {
+  background: transparent; border-color: var(--clx-brand); color: var(--clx-brand);
+}
+[data-bs-theme="dark"] .btn-outline-primary { border-color: var(--clx-link); color: var(--clx-link); }
+.btn-outline-primary:hover, .btn-outline-primary:active, .btn-outline-primary.active {
+  background: var(--clx-brand); border-color: var(--clx-brand); color: var(--clx-brand-ink);
+}
+
+// Secondary actions (Bootstrap's secondary, light and outline-secondary; Tabler's plain .btn).
+:is(.btn-secondary, .btn-light, .btn-outline-secondary, .btn-default, .btn-white, .btn-outline-light),
+.btn:not([class*="btn-"]) {
+  background: var(--clx-surface); border-color: var(--clx-line-strong); color: var(--clx-ink);
+}
+:is(.btn-secondary, .btn-light, .btn-outline-secondary, .btn-default, .btn-white, .btn-outline-light):hover,
+.btn:not([class*="btn-"]):hover {
+  background: var(--clx-surface-3); border-color: var(--clx-line-strong); color: var(--clx-ink-strong);
+}
+.btn-ghost-secondary, .btn-ghost-primary, .btn-link { background: transparent; border-color: transparent; }
+.btn-ghost-secondary:hover, .btn-ghost-primary:hover { background: var(--clx-surface-3); color: var(--clx-ink-strong); }
+
+.btn-success, .btn-success:focus { background: var(--clx-ok); border-color: var(--clx-ok); color: #ffffff; }
+.btn-danger, .btn-danger:focus { background: var(--clx-bad); border-color: var(--clx-bad); color: #ffffff; }
+[data-bs-theme="dark"] :is(.btn-success, .btn-danger) { color: #0b1220; }
+.btn-success:hover { filter: brightness(.92); }
+.btn-danger:hover { filter: brightness(.92); }
+.btn-outline-danger { background: transparent; border-color: var(--clx-bad); color: var(--clx-bad); }
+.btn-outline-danger:hover { background: var(--clx-bad); border-color: var(--clx-bad); color: #ffffff; }
+[data-bs-theme="dark"] .btn-outline-danger:hover { color: #0b1220; }
+
+// Cards: white on the grey page, one hairline edge, a faint shadow (none in dark mode).
+.card {
+  --bs-card-bg: var(--clx-surface); --tblr-card-bg: var(--clx-surface);
+  --bs-card-border-color: var(--clx-line); --tblr-card-border-color: var(--clx-line);
+  --bs-card-cap-bg: transparent; --tblr-card-cap-bg: transparent;
+  background-color: var(--clx-surface);
+  border: 1px solid var(--clx-line);
+  border-radius: var(--clx-radius-lg);
+  box-shadow: var(--clx-shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.card:hover { transform: none; }
+.card-header { background: transparent; border-bottom-color: var(--clx-line); }
+.card-footer { background: var(--clx-surface-2); border-top-color: var(--clx-line); }
+.card-title, .card-header h1, .card-header h2, .card-header h3 { color: var(--clx-ink-strong); }
+
+// Tables: a quiet grey header row with small caps labels, hairline rows, a light hover.
+.table {
+  --bs-table-bg: transparent; --tblr-table-bg: transparent;
+  --bs-table-color: var(--clx-ink); --tblr-table-color: var(--clx-ink);
+  --bs-table-border-color: var(--clx-line); --tblr-table-border-color: var(--clx-line);
+  --bs-table-hover-bg: var(--clx-surface-2); --tblr-table-hover-bg: var(--clx-surface-2);
+  --bs-table-striped-bg: var(--clx-surface-2); --tblr-table-striped-bg: var(--clx-surface-2);
+  color: var(--clx-ink);
+  border-color: var(--clx-line);
+}
+.table > thead > tr > th,
+.table > thead > tr > td {
+  background: var(--clx-surface-2);
+  color: var(--clx-muted);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--clx-line);
+}
+[dir="rtl"] .table > thead > tr > :is(th, td) { letter-spacing: 0; }
+.table > tbody > tr > * { border-bottom-color: var(--clx-line); }
+.table-hover > tbody > tr:hover > *,
+.table > tbody > tr:hover > * { --bs-table-bg-state: var(--clx-surface-2); --tblr-table-bg-state: var(--clx-surface-2); }
+.table-bordered > :not(caption) > * > * { border-color: var(--clx-line); }
+
+// Forms: white fields with a 3:1 grey edge, navy focus ring.
+.form-control,
+.form-select,
+.input-group-text {
+  background-color: var(--clx-surface);
+  border-color: var(--clx-line-strong);
+  color: var(--clx-ink);
+  border-radius: var(--clx-radius);
+}
+.input-group-text { background-color: var(--clx-surface-2); color: var(--clx-muted); }
+.form-control::placeholder { color: var(--clx-muted); opacity: 1; }
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--clx-surface);
+  border-color: var(--clx-brand);
+  color: var(--clx-ink);
+  box-shadow: 0 0 0 3px var(--clx-focus);
+}
+[data-bs-theme="dark"] :is(.form-control, .form-select):focus { border-color: var(--clx-link); }
+.form-control:disabled,
+.form-select:disabled,
+.form-control[readonly] { background-color: var(--clx-surface-3); color: var(--clx-muted); }
+.form-label, .col-form-label { color: var(--clx-ink); font-weight: 500; }
+.form-text, .form-hint { color: var(--clx-muted); }
+.form-check-input { background-color: var(--clx-surface); border-color: var(--clx-line-strong); }
+.form-check-input:checked { background-color: var(--clx-brand); border-color: var(--clx-brand); }
+.form-check-input:focus { box-shadow: 0 0 0 3px var(--clx-focus); border-color: var(--clx-brand); }
+.form-switch .form-check-input:not(:checked) { background-color: var(--clx-surface-3); }
+.is-invalid, .was-validated :invalid { border-color: var(--clx-bad) !important; }
+.invalid-feedback { color: var(--clx-bad); }
+
+// Badges: soft chips in the status colour, the text always AA on its tint.
+.badge {
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.badge:is(.bg-success, .text-bg-success, .bg-green, .bg-success-lt, .bg-green-lt) { background: var(--clx-ok-soft) !important; color: var(--clx-ok) !important; }
+.badge:is(.bg-warning, .text-bg-warning, .bg-yellow, .bg-orange, .bg-warning-lt, .bg-yellow-lt, .bg-orange-lt) { background: var(--clx-warn-soft) !important; color: var(--clx-warn) !important; }
+.badge:is(.bg-danger, .text-bg-danger, .bg-red, .bg-danger-lt, .bg-red-lt) { background: var(--clx-bad-soft) !important; color: var(--clx-bad) !important; }
+.badge:is(.bg-info, .text-bg-info, .bg-blue, .bg-azure, .bg-cyan, .bg-info-lt, .bg-blue-lt, .bg-azure-lt, .bg-cyan-lt) { background: var(--clx-info-soft) !important; color: var(--clx-info) !important; }
+.badge:is(.bg-primary, .text-bg-primary, .bg-primary-lt, .bg-indigo, .bg-indigo-lt, .bg-teal, .bg-teal-lt) { background: var(--clx-brand-soft) !important; color: var(--clx-brand-soft-ink) !important; }
+.badge:is(.bg-purple, .bg-purple-lt, .bg-pink, .bg-pink-lt) { background: var(--clx-violet-soft) !important; color: var(--clx-violet) !important; }
+.badge:is(.bg-secondary, .text-bg-secondary, .bg-secondary-lt, .bg-light, .text-bg-light, .bg-dark, .text-bg-dark, .bg-gray, .bg-gray-lt) { background: var(--clx-surface-3) !important; color: var(--clx-muted) !important; }
+
+// Tabs: a navy underline on the active tab; pills a navy fill.
+.nav-tabs { border-bottom-color: var(--clx-line); }
+.nav-tabs .nav-link { color: var(--clx-muted); border-color: transparent; background: none; }
+.nav-tabs .nav-link:hover { color: var(--clx-ink-strong); border-color: transparent; }
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-item.show .nav-link {
+  color: var(--clx-ink-strong);
+  background: none;
+  border-color: transparent;
+  box-shadow: inset 0 -2px 0 var(--clx-brand);
+}
+[data-bs-theme="dark"] .nav-tabs .nav-link.active { box-shadow: inset 0 -2px 0 var(--clx-link); }
+.nav-pills .nav-link { color: var(--clx-muted); border-radius: var(--clx-radius); }
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link { background: var(--clx-brand); color: var(--clx-brand-ink); }
+
+// Alerts: a tinted panel with a coloured start edge.
+.alert {
+  border: 1px solid var(--clx-line);
+  border-inline-start-width: 3px;
+  border-radius: var(--clx-radius);
+  background: var(--clx-surface);
+  color: var(--clx-ink);
+  box-shadow: none;
+}
+.alert:is(.alert-success) { background: var(--clx-ok-soft); border-inline-start-color: var(--clx-ok); }
+.alert:is(.alert-warning) { background: var(--clx-warn-soft); border-inline-start-color: var(--clx-warn); }
+.alert:is(.alert-danger) { background: var(--clx-bad-soft); border-inline-start-color: var(--clx-bad); }
+.alert:is(.alert-info, .alert-primary) { background: var(--clx-info-soft); border-inline-start-color: var(--clx-info); }
+.alert :is(.alert-title, h4, strong) { color: var(--clx-ink-strong); }
+
+// Menus and dialogs: solid surfaces with one edge and a soft shadow.
+.dropdown-menu {
+  --bs-dropdown-bg: var(--clx-surface); --tblr-dropdown-bg: var(--clx-surface);
+  --bs-dropdown-border-color: var(--clx-line); --tblr-dropdown-border-color: var(--clx-line);
+  --bs-dropdown-link-color: var(--clx-ink); --tblr-dropdown-link-color: var(--clx-ink);
+  --bs-dropdown-link-hover-bg: var(--clx-surface-3); --tblr-dropdown-link-hover-bg: var(--clx-surface-3);
+  --bs-dropdown-link-hover-color: var(--clx-ink-strong); --tblr-dropdown-link-hover-color: var(--clx-ink-strong);
+  --bs-dropdown-link-active-bg: var(--clx-brand); --tblr-dropdown-link-active-bg: var(--clx-brand);
+  --bs-dropdown-divider-bg: var(--clx-line); --tblr-dropdown-divider-bg: var(--clx-line);
+  background-color: var(--clx-surface);
+  border: 1px solid var(--clx-line);
+  border-radius: var(--clx-radius);
+  box-shadow: var(--clx-shadow-lg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.dropdown-item { color: var(--clx-ink); }
+.dropdown-item:hover, .dropdown-item:focus { background: var(--clx-surface-3); color: var(--clx-ink-strong); }
+.dropdown-item.active, .dropdown-item:active { background: var(--clx-brand); color: var(--clx-brand-ink); }
+
+.modal-content {
+  --bs-modal-bg: var(--clx-surface); --tblr-modal-bg: var(--clx-surface);
+  background-color: var(--clx-surface);
+  border: 1px solid var(--clx-line);
+  border-radius: var(--clx-radius-lg);
+  box-shadow: var(--clx-shadow-lg);
+}
+.modal-header, .modal-footer { border-color: var(--clx-line); }
+.modal-footer { background: var(--clx-surface-2); }
+.offcanvas { background-color: var(--clx-surface); color: var(--clx-ink); }
+
+// Pagination.
+.page-link {
+  background: var(--clx-surface); border-color: var(--clx-line); color: var(--clx-ink);
+}
+.page-link:hover { background: var(--clx-surface-3); color: var(--clx-ink-strong); }
+.page-item.active .page-link, .page-link.active { background: var(--clx-brand); border-color: var(--clx-brand); color: var(--clx-brand-ink); }
+.page-item.disabled .page-link, .page-link.disabled { background: var(--clx-surface); color: var(--clx-muted); }
+
+// Lists, breadcrumbs, progress and text helpers.
+.list-group-item { background: var(--clx-surface); border-color: var(--clx-line); color: var(--clx-ink); }
+.list-group-item-action:hover { background: var(--clx-surface-2); }
+.list-group-item.active { background: var(--clx-brand); border-color: var(--clx-brand); color: var(--clx-brand-ink); }
+.breadcrumb-item, .breadcrumb-item + .breadcrumb-item::before { color: var(--clx-muted); }
+.breadcrumb-item.active { color: var(--clx-ink-strong); }
+.progress { background: var(--clx-surface-3); }
+.progress-bar { background: var(--clx-brand); }
+:is(.text-muted, .text-secondary, .text-body-secondary) { color: var(--clx-muted) !important; }
+.text-primary { color: var(--clx-link) !important; }
+.text-success { color: var(--clx-ok) !important; }
+.text-warning { color: var(--clx-warn) !important; }
+.text-danger { color: var(--clx-bad) !important; }
+.bg-primary:not(.badge) { background-color: var(--clx-brand) !important; color: var(--clx-brand-ink); }
+.border, .border-top, .border-bottom, .border-start, .border-end { border-color: var(--clx-line) !important; }
+hr { border-color: var(--clx-line); opacity: 1; }
+code { color: var(--clx-violet); }
+
+// Headings: the display face for page titles only.
+h1, .h1, .page-title { font-family: var(--clx-font-heading); color: var(--clx-ink-strong); letter-spacing: -.01em; }
+[dir="rtl"] :is(h1, .h1, .page-title) { letter-spacing: 0; }
+
+// The theme logo: two images, one per mode (the light grey menu takes the normal logo, dark mode the dark one).
+[data-bs-theme="light"] .hide-theme-light,
+:root:not([data-bs-theme="dark"]) .hide-theme-light,
+[data-bs-theme="dark"] .hide-theme-dark { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .card, .dropdown-item, .nav-link { transition: none; }
+}

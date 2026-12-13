@@ -14,9 +14,9 @@ Issue numbers (#NNN) refer to the FOSSBilling issue tracker, which is where most
 | 4 | Signed updates and release tools (1.1.0) | Done |
 | 5 | Folder restructure: `public/` is the only web root | Done |
 | 6 | Security: install defaults, sign-in alerts, session protection, audit log | Done |
-| 7 | Store and visibility: savings, name your price, menu links, cart, SEO | Done, awaiting sign-off |
-| 8 | Privacy, backups, custom fields, tickets, error codes, translations, speed | Planned |
-| 9 | Full admin and client redesign (corporate dark navy) | Planned |
+| 7 | Store and visibility: savings, name your price, menu links, cart, SEO | Done |
+| 8 | Privacy, backups, custom fields, tickets, error codes, translations, speed | Done |
+| 9 | Admin and client redesign: grey side menu, dark navy, one design system | Done, awaiting sign-off |
 
 ---
 
@@ -58,7 +58,7 @@ Issue numbers (#NNN) refer to the FOSSBilling issue tracker, which is where most
 
 ---
 
-## Phase 7: Store and visibility (done, awaiting sign-off)
+## Phase 7: Store and visibility (done)
 
 ### 7.1 Savings badge on longer billing cycles (#1037)
 Already there: the store's cycle switch shows "Save up to X%".
@@ -122,7 +122,7 @@ Done when every engine has its own status line, turning the switch off stops cro
 
 ---
 
-## Phase 8: Privacy, backups and operations (planned)
+## Phase 8: Privacy, backups and operations (done)
 
 ### Privacy (#254)
 - Clients can download all their data as one ZIP containing JSON and their invoice PDFs.
@@ -162,8 +162,13 @@ Done when every engine has its own status line, turning the switch off stops cro
 
 ---
 
-## Phase 9: Redesign (planned)
-- Complete visual redesign of the admin panel and client area in a corporate dark-navy palette.
-- One design system for both: colours, type, spacing, and components (cards, tables, forms, menus).
-- Light and dark modes, right-to-left support, and the WCAG 2.1 AA contrast standard.
-- The Clientlix logo and the Medialix brand throughout.
+## Phase 9: Redesign (done, awaiting sign-off)
+- One design system for the admin panel and the client area: a light grey side menu (dark grey in dark mode) and
+  dark navy for buttons, the active menu item and links. Same buttons, cards, tables, forms, badges, tabs, alerts,
+  menus and dialogs in both. Flat surfaces: the glow, glass and gradient effects are gone. See
+  [docs/DESIGN.md](docs/DESIGN.md).
+- Light and dark modes. New visitors and staff see the mode of their device; the light/dark button still overrides it.
+- Right to left (Arabic, Persian, Hebrew): the shared rules use logical properties only.
+- WCAG 2.1 AA: every text colour pair 4.5:1, control edges 3:1, in both modes. A test checks the palette.
+- The default brand colour is the new navy (#1b2f5e). A brand colour chosen in the admin still recolours both areas.
+- Also: new installs number invoices CLX instead of CF, and the error page and installer use the palette.

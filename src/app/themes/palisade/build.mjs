@@ -23,7 +23,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(join(src, '.build'), { recursive: true });
 
 const compiled = sass.compile(join(src, 'scss/palisade.scss'), {
-  loadPaths: [join(root, 'node_modules')],
+  loadPaths: [join(root, 'node_modules'), join(root, '../../../../frontend/styles')],
   quietDeps: true,
   silenceDeprecations: ['import', 'global-builtin', 'color-functions'],
 });

@@ -24,8 +24,10 @@ final class Branding
     public const string COLOR = 'clientlix_brand_color';
     public const string LOGIN_STYLE = 'clientlix_login_style';
     public const string CSS = 'clientlix_brand_css';
-    /** The client theme's own brand color (palisade.scss $brand): no stylesheet is written for it. */
-    public const string DEFAULT_COLOR = '#0e5a7a';
+    /** The themes' own brand color (the design system's navy, frontend/styles/design-system): no stylesheet is written for it. */
+    public const string DEFAULT_COLOR = '#1b2f5e';
+    /** Earlier defaults: saved without a stylesheet, they mean the theme's own colour (#2672e3 before 1.0.56, #0e5a7a before Phase 9). */
+    public const array LEGACY_DEFAULTS = ['#2672e3', '#0e5a7a'];
     public const array LOGIN_STYLES = ['dark', 'brand', 'light'];
     /** Clientlix: relative to public/ (the web root) and to the site's address alike. */
     public const string DIR = 'uploads/brand';
@@ -70,8 +72,8 @@ final class Branding
         $style = (string) ($rows[self::LOGIN_STYLE] ?? '');
         $css = (string) ($rows[self::CSS] ?? '');
         $cssOk = $css !== '' && preg_match('#\A' . preg_quote(self::DIR, '#') . '/brand-[a-f0-9]{12}\.css\z#', $css) === 1;
-        // The default before 1.0.56, saved without a stylesheet: those sites show the theme's own color.
-        if ($color === '#2672e3' && !$cssOk) {
+        // An earlier default, saved without a stylesheet: those sites show the theme's own color.
+        if (in_array($color, self::LEGACY_DEFAULTS, true) && !$cssOk) {
             $color = self::DEFAULT_COLOR;
         }
 
@@ -202,6 +204,8 @@ final class Branding
             'hover' => self::mix($hex, '#000000', 0.15),
             'active' => self::mix($hex, '#000000', 0.22),
             'text' => self::textOn($hex),
+            // Link text on white: the brand itself when white text reads on it (4.5:1 both ways), else its deep shade.
+            'link' => self::textOn($hex) === '#ffffff' ? $hex : self::mix($hex, '#000000', 0.45),
             'subtle' => self::mix($hex, '#ffffff', 0.85),
             'border_subtle' => self::mix($hex, '#ffffff', 0.6),
             'dark_subtle' => self::mix($hex, '#000000', 0.8),
@@ -223,7 +227,19 @@ final class Branding
 
         return <<<CSS
             /* Clientlix brand color (Clientlix/Branding.php): written when the color is saved. */
-            :root, [data-bs-theme="light"] {
+            :root, :root[data-bs-theme="light"], [data-bs-theme="light"] {
+              --clx-brand: {$p['brand']};
+              --clx-brand-rgb: {$r};
+              --clx-brand-hover: {$p['hover']};
+              --clx-brand-active: {$p['active']};
+              --clx-brand-ink: {$p['text']};
+              --clx-brand-soft: {$p['subtle']};
+              --clx-brand-soft-ink: {$p['deep']};
+              --clx-side-active-bg: {$p['brand']};
+              --clx-side-active-ink: {$p['text']};
+              --clx-link: {$p['link']};
+              --clx-link-hover: {$p['hover']};
+              --clx-focus: rgba({$r}, .32);
               --pal-brand: {$p['brand']};
               --pal-brand-rgb: {$r};
               --pal-brand-deep: {$p['deep']};
@@ -246,7 +262,19 @@ final class Branding
               --tblr-primary-rgb: {$r};
               --tblr-primary-fg: {$p['text']};
             }
-            [data-bs-theme="dark"] {
+            :root[data-bs-theme="dark"], [data-bs-theme="dark"] {
+              --clx-brand: {$p['brand']};
+              --clx-brand-rgb: {$r};
+              --clx-brand-hover: {$p['hover']};
+              --clx-brand-active: {$p['active']};
+              --clx-brand-ink: {$p['text']};
+              --clx-side-active-bg: {$p['brand']};
+              --clx-side-active-ink: {$p['text']};
+              --clx-brand-soft: {$p['dark_subtle']};
+              --clx-brand-soft-ink: {$p['accent']};
+              --clx-link: {$p['accent']};
+              --clx-link-hover: {$p['dark_link_hover']};
+              --clx-focus: rgba({$accentRgb}, .4);
               --bs-primary-text-emphasis: {$p['accent']};
               --bs-primary-bg-subtle: {$p['dark_subtle']};
               --bs-primary-border-subtle: {$p['dark_border']};

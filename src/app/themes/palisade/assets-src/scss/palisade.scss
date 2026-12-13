@@ -10,24 +10,26 @@
 @font-face { font-family: "Jakarta"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/jakarta-700.woff2") format("woff2"); }
 @font-face { font-family: "Jakarta"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/jakarta-800.woff2") format("woff2"); }
 
-// ---- Brand
-$navy-950: #05131c;
-$navy-900: #0a1821;
-$navy-850: #0c2738;
-$navy-800: #10222f;
-$navy-700: #1c3445;
-$navy-600: #2a4a5e;
-$brand: #0e5a7a;
-$brand-deep: #0a4862;
-$accent: #14a39a;
+// ---- Brand: the shared design system's palette (frontend/styles/design-system, Phase 9). The navy scale is the
+// dark mode's page, surfaces and edges; the brand is the dark navy of buttons, the active menu item and links.
+@import "design-system/tokens";
+$navy-950: #080e1b;
+$navy-900: map-get($clx-dark, bg);
+$navy-850: map-get($clx-dark, surface);
+$navy-800: map-get($clx-dark, surface-2);
+$navy-700: map-get($clx-dark, line);
+$navy-600: #3a4866;
+$brand: map-get($clx-light, brand);
+$brand-deep: map-get($clx-light, brand-hover);
+$accent: map-get($clx-light, link);
 
 // ---- Bootstrap configuration
 $primary: $brand;
-$secondary: #5b6779;
-$success: #16a34a;
-$info: #0891b2;
-$warning: #d97706;
-$danger: #dc2626;
+$secondary: map-get($clx-light, muted);
+$success: map-get($clx-light, ok);
+$info: map-get($clx-light, info);
+$warning: map-get($clx-light, warn);
+$danger: map-get($clx-light, bad);
 $dark: $navy-850;
 
 $font-family-sans-serif: "Geist", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -42,16 +44,16 @@ $h6-font-size: .9375rem;
 $font-size-base: .9375rem;
 $line-height-base: 1.55;
 
-$body-bg: #f2f6f8;
-$body-color: #14212b;
-$body-secondary-color: #566778;
-$border-color: #e2e9ee;
+$body-bg: map-get($clx-light, bg);
+$body-color: map-get($clx-light, ink);
+$body-secondary-color: map-get($clx-light, muted);
+$border-color: map-get($clx-light, line);
 $link-decoration: none;
 $link-hover-decoration: underline;
 
-$border-radius: .625rem;
+$border-radius: .5rem;
 $border-radius-sm: .5rem;
-$border-radius-lg: .875rem;
+$border-radius-lg: .75rem;
 $border-radius-xl: 1.125rem;
 
 $box-shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
@@ -66,8 +68,8 @@ $card-spacer-x: 1.25rem;
 $card-cap-padding-y: .875rem;
 
 $input-bg: #fff;
-$input-border-color: #d5dce7;
-$input-focus-border-color: $accent;
+$input-border-color: map-get($clx-light, line-strong);
+$input-focus-border-color: $brand;
 $input-btn-focus-color: rgba($brand, .25);
 $input-padding-y: .55rem;
 $input-padding-x: .85rem;
@@ -86,14 +88,14 @@ $toast-max-width: 380px;
 
 // Dark mode
 $body-bg-dark: $navy-900;
-$body-color-dark: #e6ebf3;
-$body-secondary-color-dark: #9ca8ba;
+$body-color-dark: map-get($clx-dark, ink);
+$body-secondary-color-dark: map-get($clx-dark, muted);
 $body-tertiary-bg-dark: $navy-800;
 $body-secondary-bg-dark: $navy-800;
 $border-color-dark: $navy-700;
-$primary-text-emphasis-dark: $accent;
-$link-color-dark: $accent;
-$link-hover-color-dark: #8fd9cf;
+$primary-text-emphasis-dark: map-get($clx-dark, brand-soft-ink);
+$link-color-dark: map-get($clx-dark, link);
+$link-hover-color-dark: map-get($clx-dark, link-hover);
 
 @import "bootstrap/scss/bootstrap";
 
@@ -403,8 +405,8 @@ dd {
 
   &:hover,
   &:focus-visible {
-    background: rgba(255, 255, 255, .06);
-    color: #fff;
+    background: var(--bf-sidebar-hover);
+    color: var(--bf-sidebar-strong);
   }
 }
 
@@ -428,8 +430,8 @@ dd {
 
   &:hover,
   &:focus-visible {
-    background: rgba(255, 255, 255, .06);
-    color: #fff;
+    background: var(--bf-sidebar-hover);
+    color: var(--bf-sidebar-strong);
   }
 }
 
@@ -527,7 +529,7 @@ dd {
 }
 
 .bf-logo-text-inverse {
-  color: #fff;
+  color: var(--bf-sidebar-strong);
 }
 
 .sidebar-brand {
@@ -582,21 +584,20 @@ dd {
 
     &:hover,
     &:focus-visible {
-      background: rgba(255, 255, 255, .06);
-      color: #fff;
+      background: var(--bf-sidebar-hover);
+      color: var(--bf-sidebar-strong);
 
       .icon {
-        color: #fff;
+        color: var(--bf-sidebar-strong);
       }
     }
 
     &.active {
-      background: linear-gradient(135deg, var(--pal-brand), var(--pal-brand-deep));
-      color: #fff;
-      box-shadow: 0 6px 18px rgba(var(--pal-brand-rgb), .35);
+      background: var(--bf-sidebar-active-bg);
+      color: var(--bf-sidebar-active-ink);
 
       .icon {
-        color: #fff;
+        color: var(--bf-sidebar-active-ink);
       }
     }
   }
@@ -607,7 +608,7 @@ dd {
   padding: .875rem 1rem;
   border: 1px solid var(--bf-sidebar-border);
   border-radius: $border-radius-lg;
-  background: rgba(255, 255, 255, .03);
+  background: var(--bf-sidebar-chip);
 
   span {
     display: block;
@@ -616,7 +617,7 @@ dd {
   }
 
   strong {
-    color: #fff;
+    color: var(--bf-sidebar-strong);
     font-size: 1.05rem;
   }
 }
@@ -635,7 +636,7 @@ dd {
   gap: .25rem;
   padding: .25rem .5rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .08);
+  background: var(--bf-sidebar-hover);
   color: var(--bf-sidebar-text);
   font-size: .75rem;
   font-weight: 600;
@@ -646,7 +647,7 @@ dd {
   &:hover,
   &:focus-visible {
     background: var(--pal-brand);
-    color: #fff;
+    color: var(--bf-sidebar-active-ink);
   }
 }
 
@@ -666,8 +667,8 @@ dd {
 
   &:hover,
   &:focus-visible {
-    background: rgba(255, 255, 255, .06);
-    color: #fff;
+    background: var(--bf-sidebar-hover);
+    color: var(--bf-sidebar-strong);
     text-decoration: none;
   }
 }
@@ -1318,7 +1319,7 @@ dd {
   strong {
     display: block;
     margin-bottom: .25rem;
-    color: #fff;
+    color: var(--bf-sidebar-strong);
   }
 
   p {
@@ -4414,191 +4415,75 @@ a.list-group-item {
   }
 }
 
-// ---- Modern look (CF-135): ambient glow behind the pages (in the brand and accent colours, so a brand
-// colour chosen in the admin carries through), glass top bar and surfaces, tints on the menu, tables and
-// components, and motion. Surfaces stay plain backgrounds where a modal or a fixed menu could sit inside
-// them: backdrop-filter makes an element the containing block of its fixed children.
-:root {
-  --pal-glass: rgba(255, 255, 255, .78);
-  --pal-ease: cubic-bezier(.2, .8, .2, 1);
-  --pal-glow-1: rgba(var(--pal-accent-rgb), .28);
-  --pal-glow-2: rgba(var(--pal-brand-rgb), .20);
-}
-[data-bs-theme="dark"] {
-  --pal-glass: rgba(16, 34, 47, .74);
-  --pal-glow-1: rgba(var(--pal-accent-rgb), .22);
-  --pal-glow-2: rgba(var(--pal-brand-rgb), .30);
-}
-body { isolation: isolate; }
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(640px 440px at 92% -4%, var(--pal-glow-1), transparent 70%),
-    radial-gradient(560px 420px at 18% 104%, var(--pal-glow-2), transparent 70%);
-}
-.app-sidebar, .sidebar-panel {
-  @include media-breakpoint-up(lg) {
-    // Glass, as in the admin area: only the panel paints it, so the collapsed rail opened over the page is one layer.
-    background: transparent;
-  }
-}
-.sidebar-panel {
-  @include media-breakpoint-up(lg) {
-    // The admin area's WiseCP rail (clientlix-admin.css .bf-sidebar): solid and deep in light mode, glass in dark
-    // mode (75%, 12px blur), one glow in the top corner. The oklch(from …) values are set only in @supports: with
-    // var() inside, an unsupported browser would drop the whole background.
-    --pal-rail-glow-at: 0 0;
-    --pal-rail-top: color-mix(in srgb, var(--pal-brand) 30%, #0b1220);
-    --pal-rail-bottom: color-mix(in srgb, var(--pal-brand) 22%, #070d16);
-    --pal-rail-glow-1: color-mix(in srgb, var(--pal-brand) 70%, transparent);
-    --pal-rail-glow-2: color-mix(in srgb, var(--pal-accent) 30%, transparent);
-    --pal-rail-blur: none;
-    [data-bs-theme="dark"] & {
-      --pal-rail-top: color-mix(in srgb, color-mix(in srgb, var(--pal-brand) 16%, #151d27) 75%, transparent);
-      --pal-rail-bottom: color-mix(in srgb, color-mix(in srgb, var(--pal-brand) 14%, #101720) 75%, transparent);
-      --pal-rail-blur: blur(12px);
-    }
-    [dir="rtl"] & { --pal-rail-glow-at: 100% 0; }
-    @supports (color: oklch(from red min(l, .5) min(c, .05) h)) {
-      --pal-rail-top: color-mix(in srgb, oklch(from var(--pal-brand) min(l, .45) c h) 30%, #0b1220);
-      --pal-rail-glow-1: color-mix(in srgb, oklch(from var(--pal-brand) max(.45, min(l, .55)) c h) 70%, transparent);
-      --pal-rail-glow-2: color-mix(in srgb, oklch(from var(--pal-accent) max(.45, min(l, .55)) c h) 30%, transparent);
-      [data-bs-theme="dark"] & {
-        --pal-rail-top: color-mix(in srgb, color-mix(in srgb, oklch(from var(--pal-brand) min(l, .42) min(c, .045) h) 16%, #151d27) 75%, transparent);
-        --pal-rail-bottom: color-mix(in srgb, color-mix(in srgb, oklch(from var(--pal-brand) min(l, .42) min(c, .045) h) 14%, #101720) 75%, transparent);
-      }
-    }
-    background:
-      radial-gradient(240px 150px at var(--pal-rail-glow-at), var(--pal-rail-glow-1), var(--pal-rail-glow-2) 55%, transparent 100%),
-      linear-gradient(180deg, var(--pal-rail-top) 0%, var(--pal-rail-bottom) 100%);
-    -webkit-backdrop-filter: var(--pal-rail-blur);
-    backdrop-filter: var(--pal-rail-blur);
-  }
-}
-.card, .stat-card { background-color: var(--pal-glass); transition: transform .35s var(--pal-ease), box-shadow .35s var(--pal-ease), border-color .35s; }
-.stat-card:hover, .stat-card:focus-visible {
-  transform: translateY(-2px);
-  border-color: rgba(var(--pal-accent-rgb), .45);
-  box-shadow: 0 14px 32px -14px rgba(var(--pal-brand-rgb), .45);
-}
-.table > thead > tr > th {
-  background: linear-gradient(90deg, rgba(var(--pal-accent-rgb), .09), rgba(var(--pal-brand-rgb), .06));
-  color: var(--bs-secondary-color); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
-}
-.table > tbody > tr > * { transition: background-color .25s; }
-// Row hover: one flat tint over the whole row (WiseCP's table hover).
-.table-hover > tbody > tr:hover > *, .table > tbody > tr:hover > * { --bs-table-bg-state: rgba(51, 79, 97, .07); }
-:where([data-bs-theme="dark"]) :is(.table-hover, .table) > tbody > tr:hover > * { --bs-table-bg-state: rgba(230, 238, 243, .06); }
-.btn { transition: transform .2s var(--pal-ease), box-shadow .25s, background-color .25s, border-color .25s; }
-.btn:hover { transform: translateY(-1px); }
-.btn:active { transform: translateY(0) scale(.98); }
-.btn-primary, .btn-primary:hover, .btn-primary:focus {
-  background-image: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand)));
-  border-color: transparent; box-shadow: 0 6px 18px -8px var(--pal-brand);
-}
-.btn-primary:hover { box-shadow: 0 10px 26px -8px var(--pal-accent); }
-.badge { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 999px; }
-.nav-tabs .nav-link.active { border-color: transparent; background: linear-gradient(90deg, var(--pal-brand), var(--pal-accent)) bottom / 100% 2px no-repeat; }
-.dropdown-menu { background-color: var(--pal-glass); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); box-shadow: 0 30px 60px -20px rgba(4, 20, 30, .30); }
-.dropdown-menu.show { animation: pal-pop .28s var(--pal-ease) backwards; }
-// A top bar menu opens over a blurred page, as in the admin area (.bf-shell::after): the menu's own blur cannot
-// reach the page from inside the blurred top bar, so without this layer the page showed through, unreadable.
-// Under the top bar (1020); the large-screen side menu stays above it, as in the admin area.
-.app-shell::after {
-  content: ""; position: fixed; inset: 0; z-index: 1015; pointer-events: none; opacity: 0;
-  background: color-mix(in srgb, var(--bs-body-bg) 30%, transparent);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  transition: opacity .3s var(--pal-ease);
-}
-.app-shell:has(.app-topbar .dropdown-menu.show)::after { opacity: 1; }
+// ---- Corporate look (Phase 9): flat surfaces in the design system's palette (frontend/styles/design-system,
+// loaded at the end of this file for the shared components). The glow, glass and gradients of CF-135 are gone.
+:root { --pal-ease: cubic-bezier(.2, .8, .2, 1); }
+.stat-card { background-color: var(--bf-surface); transition: border-color .2s, box-shadow .2s; }
+.stat-card:hover, .stat-card:focus-visible { border-color: var(--clx-line-strong); box-shadow: var(--clx-shadow); }
+.dropdown-menu.show { animation: pal-pop .18s var(--pal-ease) backwards; }
 .app-sidebar { @include media-breakpoint-up(lg) { z-index: 1016; } }
-// Solid status badges and alerts become soft chips and tinted panels in their colour.
-.badge:is(.text-bg-success, .bg-success) { background: rgba(var(--bs-success-rgb), .12) !important; color: var(--bs-success-text-emphasis) !important; }
-.badge:is(.text-bg-warning, .bg-warning) { background: rgba(var(--bs-warning-rgb), .14) !important; color: var(--bs-warning-text-emphasis) !important; }
-.badge:is(.text-bg-danger, .bg-danger) { background: rgba(var(--bs-danger-rgb), .12) !important; color: var(--bs-danger-text-emphasis) !important; }
-.badge:is(.text-bg-info, .bg-info, .text-bg-primary, .bg-primary) { background: rgba(var(--pal-brand-rgb), .10) !important; color: var(--bs-primary-text-emphasis) !important; }
-.badge:is(.text-bg-secondary, .bg-secondary) { background: var(--bs-secondary-bg) !important; color: var(--bs-secondary-color) !important; }
-.btn-success, .btn-success:hover, .btn-success:focus { background-image: linear-gradient(135deg, #14a39a, #1bb7a0); border-color: transparent; box-shadow: 0 6px 18px -8px #14a39a; }
-.alert { border-radius: $border-radius-lg; border-inline-start-width: 3px; }
-.alert-warning { background: linear-gradient(110deg, rgba(var(--bs-warning-rgb), .14), rgba(var(--bs-warning-rgb), .04) 70%); }
-.alert-danger { background: linear-gradient(110deg, rgba(var(--bs-danger-rgb), .12), rgba(var(--bs-danger-rgb), .03) 70%); }
-.alert-info, .alert-primary { background: linear-gradient(110deg, rgba(var(--pal-brand-rgb), .10), rgba(var(--pal-brand-rgb), .03) 70%); }
-.alert-success { background: linear-gradient(110deg, rgba(var(--bs-success-rgb), .12), rgba(var(--bs-success-rgb), .03) 70%); }
 // translate and scale, not transform: Popper positions the menu with an inline transform.
-@keyframes pal-pop { from { opacity: 0; translate: 0 -6px; scale: .98; } to { opacity: 1; translate: none; scale: none; } }
+@keyframes pal-pop { from { opacity: 0; translate: 0 -4px; } to { opacity: 1; translate: none; } }
 // Client dashboard: the unpaid invoice first, a tinted panel with its amount and Pay; red once overdue.
 .cf-due {
-  --cf-due-rgb: var(--bs-warning-rgb);
+  --cf-due-bg: var(--clx-warn-soft);
+  --cf-due-ink: var(--clx-warn);
   display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: 1.5rem; padding: 1rem 1.25rem;
-  border: 1px solid rgba(var(--cf-due-rgb), .35); border-radius: $border-radius-lg;
-  background: linear-gradient(110deg, rgba(var(--cf-due-rgb), .16), var(--pal-glass) 65%);
-  box-shadow: 0 14px 32px -18px rgba(var(--cf-due-rgb), .6);
-  animation: pal-rise .55s var(--pal-ease) backwards;
+  border: 1px solid var(--clx-line); border-inline-start: 3px solid var(--cf-due-ink); border-radius: $border-radius-lg;
+  background: var(--cf-due-bg);
 }
-.cf-due.is-late { --cf-due-rgb: var(--bs-danger-rgb); }
-.cf-due-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: $border-radius; background: rgba(var(--cf-due-rgb), .16); color: rgb(var(--cf-due-rgb)); }
+.cf-due.is-late { --cf-due-bg: var(--clx-bad-soft); --cf-due-ink: var(--clx-bad); }
+.cf-due-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: $border-radius; background: var(--clx-surface); color: var(--cf-due-ink); }
 .cf-due-text { flex: 1 1 12rem; min-width: 0; }
-.cf-due-amount { font-family: $headings-font-family; font-size: 1.6rem; font-weight: 800; }
-.cf-due.is-late .cf-due-amount { color: var(--bs-danger-text-emphasis); }
-.stat-card.is-alert { background-image: linear-gradient(110deg, rgba(var(--bs-warning-rgb), .12), transparent 65%); }
+.cf-due-amount { font-family: $headings-font-family; font-size: 1.6rem; font-weight: 800; color: var(--clx-ink-strong); }
+.cf-due.is-late .cf-due-amount { color: var(--clx-bad); }
+.stat-card.is-alert { border-inline-start: 3px solid var(--clx-warn); }
 // Store billing cycles: even items that wrap when they do not fit, the saving as a line under each label. On a phone two
 // columns (CF-180: a sideways-scrolling row hid the longest cycles, which save the most).
 .bf-store-bar .bf-seg-cycles {
   flex: 0 1 auto; max-width: 100%;
-  background: var(--pal-glass); border: 1px solid var(--bs-border-color);
+  background: var(--clx-surface); border: 1px solid var(--bs-border-color);
   @include media-breakpoint-down(sm) { flex: 1 1 100%; }
-  .bf-seg-item { flex: 0 0 auto; min-width: 104px; min-height: 54px; gap: 2px; padding: 8px 14px; white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s; }
+  .bf-seg-item { flex: 0 0 auto; min-width: 104px; min-height: 54px; gap: 2px; padding: 8px 14px; white-space: nowrap; transition: background-color .2s, color .2s; }
   @include media-breakpoint-down(sm) { .bf-seg-item { flex: 1 1 calc(50% - 3px); min-width: 0; padding-inline: 8px; white-space: normal; text-align: center; } }
-  .bf-seg-item.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); color: #fff; box-shadow: 0 6px 16px -8px var(--pal-brand); }
-  .bf-save { padding: 0; background: none; color: var(--bs-success-text-emphasis); font-size: .8rem; font-weight: 700; }
-  .bf-seg-item.is-on .bf-save { color: rgba(255, 255, 255, .85); }
+  .bf-seg-item.is-on { background: var(--clx-brand); color: var(--clx-brand-ink); }
+  .bf-save { padding: 0; background: none; color: var(--clx-ok); font-size: .8rem; font-weight: 700; }
+  .bf-seg-item.is-on .bf-save { color: var(--clx-brand-ink); }
 }
-.bf-tab.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); border-color: transparent; color: #fff; }
-// The checkout's billing cycles match the store's: the chosen one in the brand gradient.
-[data-bf-cycles] .bf-seg-item.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); color: #fff; box-shadow: 0 6px 16px -8px var(--pal-brand); }
-[data-bf-cycles] .bf-seg-item.is-on .bf-seg-sub { color: rgba(255, 255, 255, .85); }
-// Store hero (with a domain product on sale): a deep panel with glows, the domain search and TLD prices.
+.bf-tab.is-on { background: var(--clx-brand); border-color: var(--clx-brand); color: var(--clx-brand-ink); }
+// The checkout's billing cycles match the store's: the chosen one in navy.
+[data-bf-cycles] .bf-seg-item.is-on { background: var(--clx-brand); color: var(--clx-brand-ink); }
+[data-bf-cycles] .bf-seg-item.is-on .bf-seg-sub { color: var(--clx-brand-ink); }
+// Store hero (with a domain product on sale): a deep navy panel with the domain search and TLD prices.
 .bf-store-head.has-search {
   max-width: none; align-items: center; gap: .625rem; padding: 2.75rem 1.5rem 2.25rem; overflow: hidden;
-  border-radius: 1.25rem; color: #fff; text-align: center;
-  background:
-    radial-gradient(460px 280px at 88% -10%, rgba(var(--pal-accent-rgb), .5), transparent 70%),
-    radial-gradient(460px 320px at 8% 115%, rgba(var(--pal-brand-rgb), .75), transparent 70%),
-    linear-gradient(135deg, $navy-900, $navy-850);
-  box-shadow: 0 30px 60px -32px rgba(var(--pal-brand-rgb), .8);
-  animation: pal-rise .55s var(--pal-ease) backwards;
+  border-radius: $border-radius-lg; color: #fff; text-align: center;
+  background: #142449;
   h1 { color: #fff; font-size: 2.25rem; }
-  p { color: rgba(255, 255, 255, .72); }
+  p { color: rgba(255, 255, 255, .8); }
 }
 .bf-domain-search {
   display: flex; flex-wrap: wrap; gap: .375rem; width: 100%; max-width: 640px; margin-top: .875rem; padding: .375rem;
-  border: 1px solid rgba(255, 255, 255, .18); border-radius: 1rem; background: rgba(255, 255, 255, .09);
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: .75rem; background: rgba(255, 255, 255, .08);
   .form-control, .form-select { min-height: 46px; border: 0; background-color: transparent; color: #fff; box-shadow: none; }
   .form-control { flex: 1 1 12rem; }
-  .form-control::placeholder { color: rgba(255, 255, 255, .6); }
+  .form-control::placeholder { color: rgba(255, 255, 255, .72); }
   .form-select { flex: 0 0 auto; width: auto; --bs-form-select-bg-img: #{escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>"))}; }
   .form-select option { background-color: var(--bs-body-bg); color: var(--bs-body-color); }
-  .btn { display: inline-flex; align-items: center; gap: .375rem; min-height: 46px; padding-inline: 1.25rem; border-radius: .75rem; }
+  .btn { display: inline-flex; align-items: center; gap: .375rem; min-height: 46px; padding-inline: 1.25rem; border-radius: .5rem; background: #fff; border-color: #fff; color: #142449; }
+  .btn:hover { background: #e8edf7; border-color: #e8edf7; color: #0f1c3a; }
   @include media-breakpoint-down(sm) { .btn { flex-grow: 1; justify-content: center; } }
 }
 .bf-tlds {
   display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .375rem;
-  a { padding: .375rem .75rem; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; background: rgba(255, 255, 255, .06); color: #fff; font-weight: 600; font-size: .875rem; text-decoration: none; transition: background-color .25s, transform .25s var(--pal-ease); }
-  a:hover { background: rgba(255, 255, 255, .14); transform: translateY(-1px); }
-  em { margin-inline-start: .25rem; font-style: normal; font-weight: 500; color: $link-hover-color-dark; }
+  a { padding: .375rem .75rem; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px; background: rgba(255, 255, 255, .06); color: #fff; font-weight: 600; font-size: .875rem; text-decoration: none; transition: background-color .2s; }
+  a:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+  em { margin-inline-start: .25rem; font-style: normal; font-weight: 500; color: #c7d6f7; }
 }
-@keyframes pal-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-// Fill backwards only: a kept transform would trap modals in the card and cancel the hover lift.
-main .card, main .stat-card { animation: pal-rise .55s var(--pal-ease) backwards; }
-main .row > :nth-child(2) > :is(.card, .stat-card) { animation-delay: 50ms; }
-main .row > :nth-child(3) > :is(.card, .stat-card) { animation-delay: 100ms; }
-main .row > :nth-child(4) > :is(.card, .stat-card) { animation-delay: 150ms; }
-main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
+@keyframes pal-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  main .card, main .stat-card, .dropdown-menu.show, .cf-due, .bf-store-head { animation: none; }
-  .btn, .card, .stat-card { transition: none; }
-  .btn:hover, .stat-card:hover { transform: none; }
+  .dropdown-menu.show { animation: none; }
+  .stat-card { transition: none; }
 }
 
 // ---- CF-135 part 2: client invoice and checkout
@@ -5339,3 +5224,7 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
     td.empty-state { flex: 1 1 100%; text-align: center; }
   }
 }
+
+// ---- The shared design system (Phase 9, #62): tokens, the bridges to Bootstrap and this theme's variables, and the
+// components both areas share. Last, so it sets the look.
+@import "design-system/clientlix-ds";

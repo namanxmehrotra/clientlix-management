@@ -43,12 +43,12 @@
         <aside class="sidebar-panel offcanvas-lg offcanvas-start" id="appSidebar" tabindex="-1" aria-label="{{ 'Main menu'|trans }}">
             <div class="offcanvas-body">
                 <div class="sidebar-brand">
-                    {{ include('partial_company_logo.html.twig', { variant: 'inverse', show_logo: show_logo }) }}
+                    {{ include('partial_company_logo.html.twig', { show_logo: show_logo }) }}
                     {# Collapses the menu to its icons, as in the admin area (large screens; the bottom button expands it again). #}
                     <button type="button" class="sidebar-collapse-btn" data-cf-collapse aria-pressed="false" aria-label="{{ 'Collapse menu'|trans }}" title="{{ 'Collapse menu'|trans }}" data-label-collapse="{{ 'Collapse menu'|trans }}" data-label-expand="{{ 'Expand menu'|trans }}">
                         <svg class="icon sidebar-flip" aria-hidden="true"><use href="#layout-sidebar"/></svg>
                     </button>
-                    <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="{{ 'Close'|trans }}"></button>
+                    <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="{{ 'Close'|trans }}"></button>
                 </div>
                 <nav>
                     <p class="sidebar-label">{{ 'Menu'|trans }}</p>

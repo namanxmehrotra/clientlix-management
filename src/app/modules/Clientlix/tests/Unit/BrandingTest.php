@@ -54,6 +54,10 @@ test('the stylesheet sets the client and admin color variables for both color mo
         ->toContain('--bs-primary: #e85d04')
         ->toContain('--tblr-primary: #e85d04')
         ->toContain('--bf-brand: #e85d04')
+        // The design system's tokens (Phase 9), in both modes: the dark block outranks the tokens' own dark values.
+        ->toContain('--clx-brand: #e85d04')
+        ->toContain('--clx-brand-ink: ' . Branding::textOn('#e85d04'))
+        ->toContain(':root[data-bs-theme="dark"], [data-bs-theme="dark"] {')
         ->toContain('[data-bs-theme="dark"]')
         ->toContain('.btn-primary')
         // Outline buttons in dark mode use the lighter accent (the brand color is too dark on the navy page).
@@ -239,9 +243,10 @@ test('emails take the theme color by default and a custom one, with readable tex
 
     expect(Branding::email($di))->toBe($expected);
 })->with([
-    'no color set' => [null, ['color' => '#0e5a7a', 'text' => '#ffffff', 'link' => '#0e5a7a']],
-    'the default color' => ['#0e5a7a', ['color' => '#0e5a7a', 'text' => '#ffffff', 'link' => '#0e5a7a']],
-    'the default before 1.0.56, saved without a stylesheet' => ['#2672e3', ['color' => '#0e5a7a', 'text' => '#ffffff', 'link' => '#0e5a7a']],
+    'no color set' => [null, ['color' => '#1b2f5e', 'text' => '#ffffff', 'link' => '#1b2f5e']],
+    'the default color' => ['#1b2f5e', ['color' => '#1b2f5e', 'text' => '#ffffff', 'link' => '#1b2f5e']],
+    'the default before 1.0.56, saved without a stylesheet' => ['#2672e3', ['color' => '#1b2f5e', 'text' => '#ffffff', 'link' => '#1b2f5e']],
+    'the default before Phase 9, saved without a stylesheet' => ['#0e5a7a', ['color' => '#1b2f5e', 'text' => '#ffffff', 'link' => '#1b2f5e']],
     'a dark color' => ['#7c2d12', ['color' => '#7c2d12', 'text' => '#ffffff', 'link' => '#7c2d12']],
     'a light color' => ['#facc15', ['color' => '#facc15', 'text' => '#111827', 'link' => Branding::mix('#facc15', '#000000', 0.45)]],
 ]);

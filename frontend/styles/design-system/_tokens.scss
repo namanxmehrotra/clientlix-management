@@ -1,0 +1,113 @@
+// Clientlix design system: the tokens (Phase 9, #62).
+//
+// One palette for the admin panel (admin_default) and the client area (Palisade): a light grey side menu and
+// dark navy for actions, active items and links. Every colour pair used for text meets WCAG 2.1 AA (4.5:1;
+// 3:1 for control borders), checked by tools/check-contrast.py against this file.
+//
+// The SCSS values feed Palisade's Bootstrap build; clientlix-ds.scss turns them into CSS custom properties
+// (--clx-*) that both themes read, light under :root and dark under [data-bs-theme="dark"].
+
+$clx-light: (
+  // Brand: dark navy, for primary buttons, the active menu item and links.
+  brand: #1b2f5e,
+  brand-hover: #142449,
+  brand-active: #0f1c3a,
+  brand-ink: #ffffff,
+  brand-soft: #e8edf7,
+  brand-soft-ink: #1b2f5e,
+  link: #1e3a7b,
+  link-hover: #142449,
+  focus: rgba(27, 47, 94, .32),
+
+  // Page and surfaces.
+  bg: #f4f5f7,
+  surface: #ffffff,
+  surface-2: #f7f8fa,
+  surface-3: #eef0f3,
+  line: #e2e5ea,
+  line-strong: #8a93a1,
+  ink: #111827,
+  ink-strong: #0b1220,
+  muted: #5b6472,
+
+  // Side menu: light grey.
+  side-bg: #eceff3,
+  side-line: #dde1e7,
+  side-ink: #1f2937,
+  side-muted: #525b68,
+  side-hover: rgba(17, 24, 39, .06),
+  side-active-bg: #1b2f5e,
+  side-active-ink: #ffffff,
+  side-chip: #ffffff,
+
+  // Status.
+  ok: #166534,
+  ok-soft: #e7f5ec,
+  warn: #b45309,
+  warn-soft: #fdf3e4,
+  bad: #b91c1c,
+  bad-soft: #fdecec,
+  info: #1d4ed8,
+  info-soft: #e8effd,
+  "violet": #5b21b6,
+  violet-soft: #f1ecfd,
+
+  shadow-sm: 0 1px 2px rgba(17, 24, 39, .06),
+  shadow: (0 1px 2px rgba(17, 24, 39, .05), 0 4px 12px rgba(17, 24, 39, .05)),
+  shadow-lg: 0 16px 40px rgba(17, 24, 39, .14),
+);
+
+$clx-dark: (
+  brand: #3456a0,
+  brand-hover: #3f64b6,
+  brand-active: #2d4a8a,
+  brand-ink: #ffffff,
+  brand-soft: #1a2a4d,
+  brand-soft-ink: #c7d6f7,
+  link: #8fb0f0,
+  link-hover: #b3c9f5,
+  focus: rgba(143, 176, 240, .4),
+
+  bg: #0b1222,
+  surface: #111a2e,
+  surface-2: #16213a,
+  surface-3: #1c2944,
+  line: #24304a,
+  line-strong: #66708a,
+  ink: #e6e9ef,
+  ink-strong: #ffffff,
+  muted: #a3acbb,
+
+  // Side menu: dark grey beside the navy page.
+  side-bg: #1c1f24,
+  side-line: #2a2e35,
+  side-ink: #e5e7eb,
+  side-muted: #9aa1ac,
+  side-hover: rgba(255, 255, 255, .06),
+  side-active-bg: #2f4f93,
+  side-active-ink: #ffffff,
+  side-chip: #262a31,
+
+  ok: #4ade80,
+  ok-soft: #0f2a1c,
+  warn: #fbbf24,
+  warn-soft: #2b2110,
+  bad: #f87171,
+  bad-soft: #2d1416,
+  info: #93b4fb,
+  info-soft: #14223f,
+  "violet": #c4b5fd,
+  violet-soft: #231a3d,
+
+  shadow-sm: none,
+  shadow: none,
+  shadow-lg: 0 16px 40px rgba(0, 0, 0, .5),
+);
+
+// Shape and type, the same in both modes.
+$clx-radius-sm: 6px;
+$clx-radius: 8px;
+$clx-radius-lg: 12px;
+$clx-font: "Geist", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+$clx-font-heading: "Jakarta", "IBM Plex Sans Arabic", "Geist", system-ui, sans-serif;
+$clx-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;

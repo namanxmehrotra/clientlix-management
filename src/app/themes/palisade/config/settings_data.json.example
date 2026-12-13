@@ -1,7 +1,7 @@
 {
   "presets": {
     "Default": {
-      "theme": "light",
+      "theme": "auto",
       "show_company_logo": "1",
       "sidebar_balance_enabled": "1",
       "top_menu_dashboard": "0",

@@ -1,6 +1,6 @@
 {# Sets the colour mode before paint: the visitor's own choice (the light/dark toggle), else the
    theme setting "Colour Mode" (light, dark, or auto: the device's preference). #}
-{% set colour_mode = settings.theme|default('light') in ['light', 'dark', 'auto'] ? settings.theme|default('light') : 'light' %}
+{% set colour_mode = settings.theme|default('auto') in ['light', 'dark', 'auto'] ? settings.theme|default('auto') : 'auto' %}
 <script nonce="{{ csp_nonce }}">
     (() => {
         let theme = null;
