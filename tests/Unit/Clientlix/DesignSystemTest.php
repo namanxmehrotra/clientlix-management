@@ -62,7 +62,7 @@ test('every colour pair of the palette meets WCAG 2.1 AA', function (string $mod
     }
 })->with(['clx-light', 'clx-dark']);
 
-test('the side menu is grey and the actions dark navy', function () use ($root): void {
+test('the menus and buttons are neutral: warm greys, a charcoal primary button', function () use ($root): void {
     $light = clxPalette($root, 'clx-light');
     $dark = clxPalette($root, 'clx-dark');
     $grey = static function (string $hex): bool {
@@ -73,8 +73,10 @@ test('the side menu is grey and the actions dark navy', function () use ($root):
 
     expect($grey($light['side-bg']))->toBeTrue()
         ->and($grey($dark['side-bg']))->toBeTrue()
-        ->and($light['brand'])->toBe('#1b2f5e')
-        ->and($light['side-active-bg'])->toBe($light['brand'])
+        ->and($grey($light['bg']))->toBeTrue()
+        ->and($grey($dark['bg']))->toBeTrue()
+        ->and($grey($light['brand']))->toBeTrue()
+        ->and($grey($dark['brand']))->toBeTrue()
         ->and(\Clientlix\Mod\Clientlix\Branding::DEFAULT_COLOR)->toBe($light['brand']);
 });
 

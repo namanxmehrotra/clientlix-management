@@ -1,7 +1,7 @@
 # Clientlix design system
 
-One look for the admin panel (`admin_default`) and the client area (`palisade`): a light grey side menu and dark
-navy for actions. Added in Phase 9 (#60, #61, #62).
+One look for the admin panel (`admin_default`) and the client area (`palisade`): warm neutral greys, a charcoal dark
+mode and a matching warm light mode, with neutral buttons. Added in Phase 9 (#60, #61, #62).
 
 ## Files
 
@@ -19,16 +19,16 @@ Build both themes after a change: `npm run build-admin_default` and `npm run bui
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `brand` | `#1b2f5e` | `#3456a0` | Primary buttons, active menu item, selected tabs and pills |
-| `brand-ink` | `#ffffff` | `#ffffff` | Text on the brand colour |
-| `link` | `#1e3a7b` | `#8fb0f0` | Links and the text of outline buttons in dark mode |
-| `bg` | `#f4f5f7` | `#0b1222` | The page |
-| `surface` | `#ffffff` | `#111a2e` | Cards, menus, dialogs, fields |
-| `surface-2` / `surface-3` | `#f7f8fa` / `#eef0f3` | `#16213a` / `#1c2944` | Table headers, hovers, footers |
-| `line` / `line-strong` | `#e2e5ea` / `#8a93a1` | `#24304a` / `#66708a` | Hairlines / field and button edges (3:1) |
-| `ink` / `muted` | `#111827` / `#5b6472` | `#e6e9ef` / `#a3acbb` | Text / secondary text |
-| `side-bg` | `#eceff3` | `#1c1f24` | The side menu (grey) |
-| `side-active-bg` | `#1b2f5e` | `#2f4f93` | The active menu item |
+| `brand` | `#1f1e1d` | `#ecebe7` | Primary buttons (charcoal on light, near-white on dark) |
+| `brand-ink` | `#ffffff` | `#1f1e1d` | Text on the primary button |
+| `link` | `#1e3a7b` | `#9fbbf3` | Links |
+| `bg` | `#faf9f5` | `#262624` | The page |
+| `surface` | `#ffffff` | `#30302e` | Cards, menus, dialogs, fields |
+| `surface-2` / `surface-3` | `#f5f4ef` / `#ecebe5` | `#2b2b29` / `#3a3a37` | Table headers, hovers, secondary buttons |
+| `line` / `line-strong` | `#e5e3db` / `#8a877d` | `#3d3d3a` / `#807e77` | Hairlines / field and button edges (3:1) |
+| `ink` / `muted` | `#1f1e1d` / `#5e5d59` | `#ecebe7` / `#a6a39a` | Text / secondary text |
+| `side-bg` | `#f0eee6` | `#1f1e1d` | The side menu |
+| `side-active-bg` | `#e2e0d7` | `#3a3a37` | The active menu item (a grey pill) |
 | `ok`, `warn`, `bad`, `info`, `violet` | | | Status text, each with a `-soft` background for chips and alerts |
 
 Every text pair meets WCAG 2.1 AA (4.5:1) and control edges 3:1, in both modes; the test fails if a change breaks that.
@@ -39,11 +39,11 @@ Buttons, cards, tables, form fields, checkboxes and switches, badges, tabs and p
 dialogs, pagination, list groups, breadcrumbs and progress bars take the same look in both areas. The rules target
 Bootstrap's and Tabler's class names, so FOSSBilling's own pages and the modules' templates need no changes.
 
-- **Buttons:** filled navy primary; white secondary with a grey edge; no lift or gradient.
+- **Buttons:** a filled charcoal primary (near-white in dark mode); white or grey secondary with an edge; no lift or gradient.
 - **Cards:** white on the grey page, one hairline edge, a faint shadow (none in dark mode).
 - **Tables:** a grey header row with small capital labels, hairline rows, a light row hover.
 - **Badges:** soft chips in the status colour.
-- **Tabs:** a navy underline on the active tab.
+- **Tabs:** an underline on the active tab in the button colour.
 
 ## Colour mode
 
@@ -53,7 +53,7 @@ then wins. In the client area the theme setting **Colour Mode** can also force l
 ## Brand colour
 
 A brand colour chosen in the admin (**System → Settings → Quick setup → Branding**) writes a stylesheet that sets `--clx-brand` and its
-shades for both areas and both modes (`app/modules/Clientlix/Branding.php`). With the default navy no stylesheet is
+shades for both areas and both modes (`app/modules/Clientlix/Branding.php`). With the default charcoal no stylesheet is
 written.
 
 ## Right to left

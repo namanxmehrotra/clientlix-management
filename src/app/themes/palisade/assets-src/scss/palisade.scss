@@ -10,15 +10,15 @@
 @font-face { font-family: "Jakarta"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/jakarta-700.woff2") format("woff2"); }
 @font-face { font-family: "Jakarta"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/jakarta-800.woff2") format("woff2"); }
 
-// ---- Brand: the shared design system's palette (frontend/styles/design-system, Phase 9). The navy scale is the
-// dark mode's page, surfaces and edges; the brand is the dark navy of buttons, the active menu item and links.
+// ---- Brand: the shared design system's palette (frontend/styles/design-system, Phase 9). The "navy" scale (kept by
+// name) is the dark mode's charcoal page, surfaces and edges; the brand is the primary button colour.
 @import "design-system/tokens";
-$navy-950: #080e1b;
+$navy-950: #1a1918;
 $navy-900: map-get($clx-dark, bg);
 $navy-850: map-get($clx-dark, surface);
 $navy-800: map-get($clx-dark, surface-2);
 $navy-700: map-get($clx-dark, line);
-$navy-600: #3a4866;
+$navy-600: #4a4945;
 $brand: map-get($clx-light, brand);
 $brand-deep: map-get($clx-light, brand-hover);
 $accent: map-get($clx-light, link);
@@ -646,8 +646,8 @@ dd {
 
   &:hover,
   &:focus-visible {
-    background: var(--pal-brand);
-    color: var(--bf-sidebar-active-ink);
+    background: var(--clx-brand);
+    color: var(--clx-brand-ink);
   }
 }
 
@@ -1081,8 +1081,8 @@ dd {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--pal-brand), var(--pal-brand-deep));
-  color: #fff;
+  background: var(--clx-brand);
+  color: var(--clx-brand-ink);
   font-size: .8rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -2546,8 +2546,8 @@ a.list-group-item {
     color: var(--bf-ink);
 
     .bf-step-dot {
-      background: var(--pal-brand);
-      color: #fff;
+      background: var(--clx-brand);
+      color: var(--clx-brand-ink);
     }
   }
 
@@ -3209,10 +3209,11 @@ a.list-group-item {
   }
 
   &[aria-checked="true"] {
-    background: var(--pal-brand);
+    background: var(--clx-brand);
 
     span {
       inset-inline-start: 21px;
+      background: var(--clx-brand-ink);
     }
   }
 
@@ -4454,11 +4455,13 @@ a.list-group-item {
 // The checkout's billing cycles match the store's: the chosen one in navy.
 [data-bf-cycles] .bf-seg-item.is-on { background: var(--clx-brand); color: var(--clx-brand-ink); }
 [data-bf-cycles] .bf-seg-item.is-on .bf-seg-sub { color: var(--clx-brand-ink); }
-// Store hero (with a domain product on sale): a deep navy panel with the domain search and TLD prices.
+// Store hero (with a domain product on sale): a charcoal panel with the domain search and TLD prices (a step above the
+// page in dark mode, where the page is charcoal too).
 .bf-store-head.has-search {
   max-width: none; align-items: center; gap: .625rem; padding: 2.75rem 1.5rem 2.25rem; overflow: hidden;
   border-radius: $border-radius-lg; color: #fff; text-align: center;
-  background: #142449;
+  background: #262624;
+  [data-bs-theme="dark"] & { background: var(--clx-surface); border: 1px solid var(--clx-line); }
   h1 { color: #fff; font-size: 2.25rem; }
   p { color: rgba(255, 255, 255, .8); }
 }
@@ -4470,15 +4473,15 @@ a.list-group-item {
   .form-control::placeholder { color: rgba(255, 255, 255, .72); }
   .form-select { flex: 0 0 auto; width: auto; --bs-form-select-bg-img: #{escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>"))}; }
   .form-select option { background-color: var(--bs-body-bg); color: var(--bs-body-color); }
-  .btn { display: inline-flex; align-items: center; gap: .375rem; min-height: 46px; padding-inline: 1.25rem; border-radius: .5rem; background: #fff; border-color: #fff; color: #142449; }
-  .btn:hover { background: #e8edf7; border-color: #e8edf7; color: #0f1c3a; }
+  .btn { display: inline-flex; align-items: center; gap: .375rem; min-height: 46px; padding-inline: 1.25rem; border-radius: .5rem; background: #fff; border-color: #fff; color: #1f1e1d; }
+  .btn:hover { background: #ecebe7; border-color: #ecebe7; color: #141413; }
   @include media-breakpoint-down(sm) { .btn { flex-grow: 1; justify-content: center; } }
 }
 .bf-tlds {
   display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .375rem;
   a { padding: .375rem .75rem; border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px; background: rgba(255, 255, 255, .06); color: #fff; font-weight: 600; font-size: .875rem; text-decoration: none; transition: background-color .2s; }
   a:hover { background: rgba(255, 255, 255, .14); color: #fff; }
-  em { margin-inline-start: .25rem; font-style: normal; font-weight: 500; color: #c7d6f7; }
+  em { margin-inline-start: .25rem; font-style: normal; font-weight: 500; color: #d6d4cd; }
 }
 @keyframes pal-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -4964,7 +4967,7 @@ a.list-group-item {
 .support-feedback .feedback-score {
   min-width: 2.25rem; border-radius: 999px;
   &:focus-within { box-shadow: 0 0 0 .25rem rgba(var(--pal-accent-rgb), .25); }
-  &.active { background-image: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); border-color: transparent; color: #fff; }
+  &.active { background: var(--clx-brand); border-color: transparent; color: var(--clx-brand-ink); }
 }
 // Sign-in steps (two-factor code, email PIN): the code spaced out like the digits of a code.
 .auth-card [autocomplete="one-time-code"] { font-weight: 600; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
@@ -5147,7 +5150,7 @@ a.list-group-item {
 // name wrapping in the summary instead of pushing a phone sideways.
 .cf-dc-choice .bf-seg-item {
   transition: background-color .25s, color .25s, box-shadow .25s;
-  &.is-on { background: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); color: #fff; box-shadow: 0 6px 16px -8px var(--pal-brand); }
+  &.is-on { background: var(--clx-brand); color: var(--clx-brand-ink);  }
 }
 .cf-order-domain {
   .cf-dc-years { width: auto; max-width: 100%; }

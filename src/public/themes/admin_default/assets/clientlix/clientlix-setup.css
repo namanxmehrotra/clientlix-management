@@ -325,11 +325,11 @@
   border-radius: var(--cf-radius);
   background: var(--tblr-bg-surface-secondary, #f6f8fb);
   border: 1px solid var(--tblr-border-color, #e6e7e9);
-  --cfp-brand: #1b2f5e;
+  --cfp-brand: #1f1e1d;
   --cfp-text: #fff;
-  --cfp-deep: #142449;
-  --cfp-accent: #1e3a7b;
-  --cfp-subtle: #e8edf7;
+  --cfp-deep: #000000;
+  --cfp-accent: #3a3a37;
+  --cfp-subtle: #ecebe5;
 }
 
 .cf-preview-label { font-size: .6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--tblr-secondary, #667382); }

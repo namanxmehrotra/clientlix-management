@@ -53,6 +53,10 @@
   color-scheme: dark;
 }
 
+// The light mode's brand in both modes: for panels that stay dark (the sign-in brand panel), which a mode switch must not
+// turn near-white. Branding.php sets it to a chosen brand colour.
+:root { --clx-brand-fixed: #{map.get(t.$clx-light, brand)}; }
+
 // ---- 2. Bridges (the doubled :root selectors outrank Tabler's own :root[data-bs-theme] blocks)
 :root,
 :root[data-bs-theme],
@@ -310,6 +314,16 @@ a:hover { color: var(--clx-link-hover); }
 .form-check-input:checked { background-color: var(--clx-brand); border-color: var(--clx-brand); }
 .form-check-input:focus { box-shadow: 0 0 0 3px var(--clx-focus); border-color: var(--clx-brand); }
 .form-switch .form-check-input:not(:checked) { background-color: var(--clx-surface-3); }
+// Dark mode: the checked fill is near-white, so the tick and the switch knob turn charcoal.
+[data-bs-theme="dark"] .form-check-input:checked[type="checkbox"] {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231f1e1d' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+[data-bs-theme="dark"] .form-check-input:checked[type="radio"] {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%231f1e1d'/%3e%3c/svg%3e");
+}
+[data-bs-theme="dark"] .form-switch .form-check-input:checked {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%231f1e1d'/%3e%3c/svg%3e");
+}
 .is-invalid, .was-validated :invalid { border-color: var(--clx-bad) !important; }
 .invalid-feedback { color: var(--clx-bad); }
 
@@ -423,6 +437,14 @@ h1, .h1, .page-title { font-family: var(--clx-font-heading); color: var(--clx-in
 [data-bs-theme="light"] .hide-theme-light,
 :root:not([data-bs-theme="dark"]) .hide-theme-light,
 [data-bs-theme="dark"] .hide-theme-dark { display: none !important; }
+
+// Sign-in pages: the side panel is flat charcoal (or the brand colour with the "brand" style), without the drifting glows.
+:is(.auth-brand, .bf-auth-brand):not(.is-light) { background: #1f1e1d; color: #ecebe7; }
+.auth-brand.is-brand { background: var(--clx-brand-fixed); }
+:is(.auth-brand, .bf-auth-brand)::before,
+:is(.auth-brand, .bf-auth-brand)::after,
+.auth-body::before { display: none; }
+.auth-brand.is-light { background: var(--clx-surface-2); }
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .card, .dropdown-item, .nav-link { transition: none; }

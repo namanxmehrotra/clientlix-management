@@ -243,10 +243,11 @@ test('emails take the theme color by default and a custom one, with readable tex
 
     expect(Branding::email($di))->toBe($expected);
 })->with([
-    'no color set' => [null, ['color' => '#1b2f5e', 'text' => '#ffffff', 'link' => '#1b2f5e']],
-    'the default color' => ['#1b2f5e', ['color' => '#1b2f5e', 'text' => '#ffffff', 'link' => '#1b2f5e']],
-    'the default before 1.0.56, saved without a stylesheet' => ['#2672e3', ['color' => '#1b2f5e', 'text' => '#ffffff', 'link' => '#1b2f5e']],
-    'the default before Phase 9, saved without a stylesheet' => ['#0e5a7a', ['color' => '#1b2f5e', 'text' => '#ffffff', 'link' => '#1b2f5e']],
+    'no color set' => [null, ['color' => '#1f1e1d', 'text' => '#ffffff', 'link' => '#1f1e1d']],
+    'the default color' => ['#1f1e1d', ['color' => '#1f1e1d', 'text' => '#ffffff', 'link' => '#1f1e1d']],
+    'the default before 1.0.56, saved without a stylesheet' => ['#2672e3', ['color' => '#1f1e1d', 'text' => '#ffffff', 'link' => '#1f1e1d']],
+    'the default before Phase 9, saved without a stylesheet' => ['#0e5a7a', ['color' => '#1f1e1d', 'text' => '#ffffff', 'link' => '#1f1e1d']],
+    'the first Phase 9 navy, saved without a stylesheet' => ['#1b2f5e', ['color' => '#1f1e1d', 'text' => '#ffffff', 'link' => '#1f1e1d']],
     'a dark color' => ['#7c2d12', ['color' => '#7c2d12', 'text' => '#ffffff', 'link' => '#7c2d12']],
     'a light color' => ['#facc15', ['color' => '#facc15', 'text' => '#111827', 'link' => Branding::mix('#facc15', '#000000', 0.45)]],
 ]);

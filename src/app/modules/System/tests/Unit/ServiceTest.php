@@ -77,9 +77,9 @@ test('getCompany returns company information', function (): void {
         'vat_number' => null,
         'invoice_title' => '',
         'tax_label' => '',
-        'brand_color' => '#1b2f5e',
+        'brand_color' => '#1f1e1d',
         'brand_text' => '#ffffff',
-        'brand_link' => '#1b2f5e',
+        'brand_link' => '#1f1e1d',
     ];
 
     $multParamsResults = [

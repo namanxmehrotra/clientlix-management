@@ -24,10 +24,10 @@ final class Branding
     public const string COLOR = 'clientlix_brand_color';
     public const string LOGIN_STYLE = 'clientlix_login_style';
     public const string CSS = 'clientlix_brand_css';
-    /** The themes' own brand color (the design system's navy, frontend/styles/design-system): no stylesheet is written for it. */
-    public const string DEFAULT_COLOR = '#1b2f5e';
-    /** Earlier defaults: saved without a stylesheet, they mean the theme's own colour (#2672e3 before 1.0.56, #0e5a7a before Phase 9). */
-    public const array LEGACY_DEFAULTS = ['#2672e3', '#0e5a7a'];
+    /** The themes' own brand color (the design system's charcoal, frontend/styles/design-system): no stylesheet is written for it. */
+    public const string DEFAULT_COLOR = '#1f1e1d';
+    /** Earlier defaults: saved without a stylesheet, they mean the theme's own colour (#2672e3 before 1.0.56, #0e5a7a before Phase 9, #1b2f5e in its first draft). */
+    public const array LEGACY_DEFAULTS = ['#2672e3', '#0e5a7a', '#1b2f5e'];
     public const array LOGIN_STYLES = ['dark', 'brand', 'light'];
     /** Clientlix: relative to public/ (the web root) and to the site's address alike. */
     public const string DIR = 'uploads/brand';
@@ -229,6 +229,7 @@ final class Branding
             /* Clientlix brand color (Clientlix/Branding.php): written when the color is saved. */
             :root, :root[data-bs-theme="light"], [data-bs-theme="light"] {
               --clx-brand: {$p['brand']};
+              --clx-brand-fixed: {$p['brand']};
               --clx-brand-rgb: {$r};
               --clx-brand-hover: {$p['hover']};
               --clx-brand-active: {$p['active']};

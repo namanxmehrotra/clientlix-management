@@ -16,7 +16,7 @@ Issue numbers (#NNN) refer to the FOSSBilling issue tracker, which is where most
 | 6 | Security: install defaults, sign-in alerts, session protection, audit log | Done |
 | 7 | Store and visibility: savings, name your price, menu links, cart, SEO | Done |
 | 8 | Privacy, backups, custom fields, tickets, error codes, translations, speed | Done |
-| 9 | Admin and client redesign: grey side menu, dark navy, one design system | Done, awaiting sign-off |
+| 9 | Admin and client redesign: warm neutral greys, charcoal dark mode, one design system | Done, awaiting sign-off |
 
 ---
 
@@ -163,12 +163,12 @@ Done when every engine has its own status line, turning the switch off stops cro
 ---
 
 ## Phase 9: Redesign (done, awaiting sign-off)
-- One design system for the admin panel and the client area: a light grey side menu (dark grey in dark mode) and
-  dark navy for buttons, the active menu item and links. Same buttons, cards, tables, forms, badges, tabs, alerts,
+- One design system for the admin panel and the client area: warm neutral greys, a charcoal dark mode and a
+  matching warm light mode, neutral buttons (charcoal on light, near-white on dark) and blue links. Same buttons, cards, tables, forms, badges, tabs, alerts,
   menus and dialogs in both. Flat surfaces: the glow, glass and gradient effects are gone. See
   [docs/DESIGN.md](docs/DESIGN.md).
 - Light and dark modes. New visitors and staff see the mode of their device; the light/dark button still overrides it.
 - Right to left (Arabic, Persian, Hebrew): the shared rules use logical properties only.
 - WCAG 2.1 AA: every text colour pair 4.5:1, control edges 3:1, in both modes. A test checks the palette.
-- The default brand colour is the new navy (#1b2f5e). A brand colour chosen in the admin still recolours both areas.
+- The default brand colour is charcoal (#1f1e1d). A brand colour chosen in the admin still recolours both areas.
 - Also: new installs number invoices CLX instead of CF, and the error page and installer use the palette.

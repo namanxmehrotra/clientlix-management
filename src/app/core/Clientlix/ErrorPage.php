@@ -166,28 +166,29 @@ class ErrorPage
         /* The design system palette (frontend/styles/design-system/_tokens.scss): this page loads no theme. */
         :root {
             color-scheme: light dark;
-            --bg: #f4f5f7;
+            --bg: #faf9f5;
             --card: #ffffff;
-            --border: #e2e5ea;
-            --text: #111827;
-            --muted: #5b6472;
-            --chip: #eef0f3;
-            --code: #f7f8fa;
-            --accent: #1b2f5e;
+            --border: #e5e3db;
+            --text: #1f1e1d;
+            --muted: #5e5d59;
+            --chip: #ecebe5;
+            --code: #f5f4ef;
+            --accent: #1f1e1d;
             --accent-text: #ffffff;
             --danger: #b91c1c;
             --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 4px 12px rgba(17, 24, 39, .05);
         }
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg: #0b1222;
-                --card: #111a2e;
-                --border: #24304a;
-                --text: #e6e9ef;
-                --muted: #a3acbb;
-                --chip: #1c2944;
-                --code: #16213a;
-                --accent: #3456a0;
+                --bg: #262624;
+                --card: #30302e;
+                --border: #3d3d3a;
+                --text: #ecebe7;
+                --muted: #a6a39a;
+                --chip: #3a3a37;
+                --code: #2b2b29;
+                --accent: #ecebe7;
+                --accent-text: #1f1e1d;
                 --danger: #f87171;
                 --shadow: none;
             }
