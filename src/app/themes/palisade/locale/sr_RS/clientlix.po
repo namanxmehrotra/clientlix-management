@@ -35875,984 +35875,984 @@ msgstr "Nameserver 5"
 # To translate (tools/locales.py starter).
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "%staff% (%email%) said a sign-in to their account was not them. The account is signed out everywhere and its password and API key were replaced; they were emailed a link to choose a new password."
-msgstr ""
+msgstr "%staff% (%email%) je prijavio(la) da prijava na njegov (njen) nalog nije bila njegova (njena). Nalog je odjavljen svuda, a lozinka i API ključ su zamenjeni; e-poštom je poslat link za izbor nove lozinke."
 
 #: src/app/modules/Clientlix/Health.php
 msgid ":count entries checked: none changed or removed."
-msgstr ""
+msgstr "Provereno zapisa: :count, nijedan nije promenjen ni uklonjen."
 
 #: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count waiting for the client"
-msgstr ""
+msgstr "Čeka klijenta: :count"
 
 #: src/app/modules/Order/templates/admin/mod_order_manage.html.twig src/app/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid ":days day(s)"
-msgstr ""
+msgstr "Dana: :days"
 
 #: src/app/modules/Client/Privacy.php
 msgid ":field is needed for your account and cannot be removed."
-msgstr ""
+msgstr ":field je potrebno za vaš nalog i ne može se ukloniti."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "A SAC code has 4 to 8 digits, for example 998315."
-msgstr ""
+msgstr "SAC kod ima 4 do 8 cifara, na primer 998315."
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "A menu can have at most :max links."
-msgstr ""
+msgstr "Meni može imati najviše :max linkova."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "A session not used for this long is signed out. 0 is off. Every session also ends at the session lifespan in config.php."
-msgstr ""
+msgstr "Sesija koja se ne koristi ovoliko dugo biće odjavljena. 0 je isključeno. Svaka sesija se takođe završava po isteku trajanja sesije iz config.php."
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "A sign-in from a country or network the account has not used in 90 days emails its owner at once, with a \"This was not me\" button that signs the account out everywhere and replaces its password. At most 3 of these emails an hour per account."
-msgstr ""
+msgstr "Prijava iz zemlje ili mreže koju nalog nije koristio 90 dana odmah šalje vlasniku e-poruku sa dugmetom „To nisam bio ja” koje odjavljuje nalog svuda i menja lozinku. Najviše 3 takve poruke na sat po nalogu."
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "A staff account was locked"
-msgstr ""
+msgstr "Nalog zaposlenog je zaključan"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "A staff session that moves to another country or network is signed out, so a stolen session cookie does not work from another computer. Staff on mobile data that changes network may have to sign in again."
-msgstr ""
+msgstr "Sesija zaposlenog koja pređe u drugu zemlju ili mrežu biće odjavljena, kako ukradeni kolačić sesije ne bi radio sa drugog računara. Zaposleni na mobilnim podacima koji menjaju mrežu možda će morati ponovo da se prijave."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Accounts"
-msgstr ""
+msgstr "Nalozi"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Accounts with no sign-in, order, invoice or ticket for this long get an email; 30 days later, if still unused, they are anonymized. Accounts with live services or unpaid invoices are never touched."
-msgstr ""
+msgstr "Nalozi bez prijave, porudžbine, fakture ili tiketa ovoliko vremena dobijaju e-poruku; 30 dana kasnije, ako se i dalje ne koriste, anonimizuju se. Nalozi sa aktivnim uslugama ili neplaćenim fakturama nikada se ne diraju."
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Add link"
-msgstr ""
+msgstr "Dodaj link"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "All events"
-msgstr ""
+msgstr "Svi događaji"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "Amount in words"
-msgstr ""
+msgstr "Iznos slovima"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "An export of services is zero-rated when it is paid in foreign currency. Most businesses file a Letter of Undertaking (LUT) each year and charge no GST."
-msgstr ""
+msgstr "Izvoz usluga se oporezuje nultom stopom kada se plaća u stranoj valuti. Većina firmi svake godine podnosi Letter of Undertaking (LUT) i ne naplaćuje GST."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "An update or restore is running. Wait for it to finish and try again."
-msgstr ""
+msgstr "U toku je ažuriranje ili vraćanje. Sačekajte da se završi i pokušajte ponovo."
 
 #: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Answered tickets"
-msgstr ""
+msgstr "Odgovoreni tiketi"
 
 #: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
 msgid "At least :amount."
-msgstr ""
+msgstr "Najmanje :amount."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "At most 50 accounts are warned a day."
-msgstr ""
+msgstr "Dnevno se upozorava najviše 50 naloga."
 
 #: src/app/modules/Security/Controller/Admin.php src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Audit log"
-msgstr ""
+msgstr "Dnevnik revizije"
 
 #: src/app/modules/Clientlix/Health.php
 msgid "Audit log intact"
-msgstr ""
+msgstr "Dnevnik revizije je netaknut"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Audit log settings saved."
-msgstr ""
+msgstr "Podešavanja dnevnika revizije sačuvana."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Backing up the database and files"
-msgstr ""
+msgstr "Pravljenje rezervne kopije baze podataka i datoteka"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Backup file (.sql.gz)"
-msgstr ""
+msgstr "Datoteka rezervne kopije (.sql.gz)"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Backup of the update from :from to :to, made :when."
-msgstr ""
+msgstr "Rezervna kopija ažuriranja sa :from na :to, napravljena :when."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "By"
-msgstr ""
+msgstr "Autor"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Cart Suggestions"
-msgstr ""
+msgstr "Predlozi u korpi"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Carts nobody changed for this long are removed on the cron run. 0 keeps every cart."
-msgstr ""
+msgstr "Korpe koje niko nije menjao ovoliko dugo uklanjaju se pri pokretanju crona. 0 zadržava sve korpe."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Charge GST as CGST and SGST within your state and IGST to other states. Unpaid invoices are proforma invoices; a paid invoice becomes a tax invoice numbered in the financial year series."
-msgstr ""
+msgstr "Naplaćujte GST kao CGST i SGST unutar svoje savezne države i kao IGST prema drugim državama. Neplaćene fakture su predračuni; plaćena faktura postaje poreska faktura numerisana u nizu finansijske godine."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Charge IGST"
-msgstr ""
+msgstr "Naplati IGST"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Check the log"
-msgstr ""
+msgstr "Proveri dnevnik"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Check what the account did in the audit log, and its recent staff activity."
-msgstr ""
+msgstr "U dnevniku revizije proverite šta je nalog radio i njegovu nedavnu aktivnost."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Checking the release"
-msgstr ""
+msgstr "Provera izdanja"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "Choose a backup to restore."
-msgstr ""
+msgstr "Izaberite rezervnu kopiju za vraćanje."
 
 #: src/app/modules/Client/Privacy.php
 msgid "Choose the details to remove."
-msgstr ""
+msgstr "Izaberite podatke za uklanjanje."
 
 #: src/app/modules/Clientlix/SignInSecurity.php
 msgid "Choose who gets an email about a sign-in from a new place."
-msgstr ""
+msgstr "Izaberite ko dobija e-poruku o prijavi sa novog mesta."
 
 #: src/app/modules/Clientlix/Api/Admin.php
 msgid "Choose whose sessions to end."
-msgstr ""
+msgstr "Izaberite čije sesije da se završe."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Choose your state."
-msgstr ""
+msgstr "Izaberite svoju saveznu državu."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Client sessions ended."
-msgstr ""
+msgstr "Sesije klijenata završene."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Clients in this state pay CGST and SGST; clients in other states pay IGST."
-msgstr ""
+msgstr "Klijenti u ovoj saveznoj državi plaćaju CGST i SGST; klijenti iz drugih država plaćaju IGST."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Clients outside India"
-msgstr ""
+msgstr "Klijenti van Indije"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Clients, minutes"
-msgstr ""
+msgstr "Klijenti, minuti"
 
 #: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
 msgid "Configuration for the :name preset"
-msgstr ""
+msgstr "Konfiguracija predloška :name"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Credit notes"
-msgstr ""
+msgstr "Knjižna odobrenja"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Custom client fields"
-msgstr ""
+msgstr "Prilagođena polja klijenta"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Database restored. The database as it was is kept on this server. Sign in again if you are asked to."
-msgstr ""
+msgstr "Baza podataka je vraćena. Prethodna baza ostaje sačuvana na ovom serveru. Prijavite se ponovo ako se to zatraži."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Document"
-msgstr ""
+msgstr "Dokument"
 
 #: src/app/modules/Servicedownloadable/templates/client/mod_servicedownloadable_manage.html.twig
 msgid "Download :file"
-msgstr ""
+msgstr "Preuzmi :file"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Download a ZIP file of the personal data we keep about you: your profile, orders, invoices (with their PDFs), payments, tickets and the emails we sent you."
-msgstr ""
+msgstr "Preuzmite ZIP datoteku sa ličnim podacima koje čuvamo o vama: profil, porudžbine, fakture (sa PDF-ovima), plaćanja, tikete i e-poruke koje smo vam poslali."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Downloading"
-msgstr ""
+msgstr "Preuzimanje"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "Email about a sign-in from a new place"
-msgstr ""
+msgstr "E-poruka o prijavi sa novog mesta"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Ends sessions at once, for example after a password was leaked. They have to sign in again."
-msgstr ""
+msgstr "Odmah završava sesije, na primer posle curenja lozinke. Potrebno je ponovo se prijaviti."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Engine"
-msgstr ""
+msgstr "Pretraživač"
 
 #: src/app/modules/Clientlix/SessionGuard.php
 msgid "Enter 0 to :max minutes (0 is off)."
-msgstr ""
+msgstr "Unesite 0 do :max minuta (0 je isključeno)."
 
 #: src/app/modules/Client/CustomFields.php
 msgid "Enter a date (YYYY-MM-DD) for :field."
-msgstr ""
+msgstr "Unesite datum (GGGG-MM-DD) za :field."
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Enter a page of this site (starting with /) or an https:// address."
-msgstr ""
+msgstr "Unesite stranicu ovog sajta (počinje sa /) ili adresu https://."
 
 #: src/app/modules/Product/Service.php
 msgid "Enter the minimum and suggested prices as amounts of 0 or more."
-msgstr ""
+msgstr "Unesite minimalnu i predloženu cenu kao iznose od 0 ili više."
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "Enter the price you want to pay."
-msgstr ""
+msgstr "Unesite cenu koju želite da platite."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Entry #%id% was changed, or an entry before it was removed, outside Clientlix. Look at the database access of this server."
-msgstr ""
+msgstr "Zapis br. %id% je promenjen, ili je uklonjen prethodni zapis, van Clientlixa. Proverite pristup bazi podataka ovog servera."
 
 #: src/app/modules/Clientlix/Health.php
 msgid "Entry #:id of the audit log was changed, or an entry before it removed, outside Clientlix."
-msgstr ""
+msgstr "Zapis br. :id dnevnika revizije je promenjen, ili je uklonjen prethodni, van Clientlixa."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Erase after :months months unused"
-msgstr ""
+msgstr "Obriši posle :months meseci nekorišćenja"
 
 #: src/app/themes/admin_default/html/error.html.twig src/app/themes/palisade/html/error.html.twig
 msgid "Error %code%"
-msgstr ""
+msgstr "Greška %code%"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Event"
-msgstr ""
+msgstr "Događaj"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Events"
-msgstr ""
+msgstr "Događaji"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Every device signed in to it is signed out, this one too."
-msgstr ""
+msgstr "Svi prijavljeni uređaji biće odjavljeni, i ovaj."
 
 #: src/app/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Expired :time ago"
-msgstr ""
+msgstr "Isteklo pre :time"
 
 #: src/app/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/app/modules/Client/templates/client/mod_client_users_page.html.twig src/app/themes/palisade/html/mod_index_dashboard.html.twig …
 msgid "Expires :date"
-msgstr ""
+msgstr "Ističe :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Export CSV"
-msgstr ""
+msgstr "Izvezi CSV"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Export under LUT: no GST"
-msgstr ""
+msgstr "Izvoz uz LUT: bez GST-a"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Filter"
-msgstr ""
+msgstr "Filtriraj"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Finishing"
-msgstr ""
+msgstr "Završavanje"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST (India)"
-msgstr ""
+msgstr "GST (Indija)"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "GST Sales Register"
-msgstr ""
+msgstr "Registar prodaje GST"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST invoicing"
-msgstr ""
+msgstr "GST fakturisanje"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST rate"
-msgstr ""
+msgstr "Stopa GST-a"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "GSTIN"
-msgstr ""
+msgstr "GSTIN"
 
 #: src/app/modules/Clientlix/SessionGuard.php
 msgid "Give staff at least 5 minutes, or 0 to switch the time-out off."
-msgstr ""
+msgstr "Dajte zaposlenima najmanje 5 minuta, ili 0 za isključivanje isteka."
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Give the link a label of up to 60 characters."
-msgstr ""
+msgstr "Dajte linku oznaku do 60 znakova."
 
 #: src/app/modules/Order/templates/client/mod_order_manage.html.twig
 msgid "I would like to upgrade :service"
-msgstr ""
+msgstr "Želim da unapredim :service"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "IP Addresses"
-msgstr ""
+msgstr "IP adrese"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "If it was not, someone knows your password. Lock your account: every device is signed out and you choose a new password."
-msgstr ""
+msgstr "Ako niste, neko zna vašu lozinku. Zaključajte nalog: svi uređaji biće odjavljeni, a vi birate novu lozinku."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "If it was you, close this page: nothing changes."
-msgstr ""
+msgstr "Ako ste to bili vi, zatvorite ovu stranicu: ništa se ne menja."
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "If this was you, there is nothing to do."
-msgstr ""
+msgstr "Ako ste to bili vi, ne treba ništa da radite."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "In the default currency. Empty or 0: any amount above zero."
-msgstr ""
+msgstr "U podrazumevanoj valuti. Prazno ili 0: bilo koji iznos veći od nule."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "IndexNow engines share what they receive, so the IndexNow hub alone reaches them all. Google takes no pings: add the sitemap in Google Search Console instead."
-msgstr ""
+msgstr "Pretraživači IndexNow dele ono što prime, pa samo čvorište IndexNow stiže do svih. Google ne prima pingove: dodajte mapu sajta u Google Search Console."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Invoice and credit note prefixes have 1 to 3 letters or digits, so a number has 16 characters at most (GST rule 46)."
-msgstr ""
+msgstr "Prefiksi faktura i knjižnih odobrenja imaju 1 do 3 slova ili cifre, pa broj ima najviše 16 znakova (GST pravilo 46)."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Invoices and credit notes need different prefixes."
-msgstr ""
+msgstr "Fakture i knjižna odobrenja moraju imati različite prefikse."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "It cannot be rolled back now: the version running is not the one that update installed, or the backup is incomplete."
-msgstr ""
+msgstr "Sada se ne može vratiti: pokrenuta verzija nije ona koju je ažuriranje instaliralo ili je rezervna kopija nepotpuna."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "It was not me: lock my account"
-msgstr ""
+msgstr "To nisam bio ja: zaključaj moj nalog"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Its password stops working; we email you a link to choose a new one."
-msgstr ""
+msgstr "Lozinka prestaje da radi; poslaćemo vam link za izbor nove."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Keep the audit log for"
-msgstr ""
+msgstr "Čuvaj dnevnik revizije"
 
 #: src/app/modules/Clientlix/AuditLog.php
 msgid "Keep the audit log for 30 to :max days."
-msgstr ""
+msgstr "Čuvajte dnevnik revizije od 30 do :max dana."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Keep them"
-msgstr ""
+msgstr "Zadrži ih"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "LUT ARN (optional)"
-msgstr ""
+msgstr "LUT ARN (opciono)"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Let the client choose the price"
-msgstr ""
+msgstr "Neka klijent izabere cenu"
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Link :n: :reason"
-msgstr ""
+msgstr "Link :n: :reason"
 
 #: src/app/modules/Client/templates/client/mod_client_google_link.html.twig
 msgid "Linked on :date"
-msgstr ""
+msgstr "Povezano :date"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Links in the client area's side menu or top bar: a page of this site (/page/about) or an https:// address. They show in this order."
-msgstr ""
+msgstr "Linkovi u bočnom meniju ili gornjoj traci klijentske zone: stranica ovog sajta (/page/about) ili adresa https://. Prikazuju se ovim redosledom."
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Loads a database backup back: one listed above, or a .sql.gz made by Clientlix."
-msgstr ""
+msgstr "Ponovo učitava rezervnu kopiju baze podataka: jednu od gore navedenih ili .sql.gz koju je napravio Clientlix."
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Locked at %time% from %ip%."
-msgstr ""
+msgstr "Zaključano u %time% sa %ip%."
 
 #: src/app/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 msgid "Manage :domain"
-msgstr ""
+msgstr "Upravljaj :domain"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Menu links saved."
-msgstr ""
+msgstr "Linkovi menija sačuvani."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Minimum price"
-msgstr ""
+msgstr "Minimalna cena"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Name Your Price"
-msgstr ""
+msgstr "Odredite cenu"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "New sign-in email"
-msgstr ""
+msgstr "E-poruka o novoj prijavi"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "New sign-in to your account"
-msgstr ""
+msgstr "Nova prijava na vaš nalog"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "New tab"
-msgstr ""
+msgstr "Nova kartica"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "No events match."
-msgstr ""
+msgstr "Nema odgovarajućih događaja."
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "No menu links yet."
-msgstr ""
+msgstr "Još nema linkova u meniju."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "No pings since 2023: submit the sitemap in Google Search Console."
-msgstr ""
+msgstr "Nema pingova od 2023: pošaljite mapu sajta u Google Search Console."
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "No release key is set (update.release_key in config.php), so Clientlix cannot check that this release is genuine. Update canceled for security reasons."
-msgstr ""
+msgstr "Ključ izdanja nije podešen (update.release_key u config.php), pa Clientlix ne može da proveri da li je ovo izdanje izvorno. Ažuriranje je otkazano iz bezbednosnih razloga."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Not pinged yet"
-msgstr ""
+msgstr "Još nije pingovano"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Nothing"
-msgstr ""
+msgstr "Ništa"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Number series"
-msgstr ""
+msgstr "Nizovi brojeva"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Older entries are removed by cron. Export the log first if you need it for longer."
-msgstr ""
+msgstr "Stariji zapisi se uklanjaju cronom. Ako vam dnevnik treba duže, najpre ga izvezite."
 
 #: src/app/modules/Security/Controller/Admin.php
 msgid "Only Super Administrators can read the audit log."
-msgstr ""
+msgstr "Dnevnik revizije mogu da čitaju samo superadministratori."
 
 #: src/app/modules/Client/Api/Client.php
 msgid "Only the account owner can change this."
-msgstr ""
+msgstr "Ovo može da promeni samo vlasnik naloga."
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Open the audit log"
-msgstr ""
+msgstr "Otvori dnevnik revizije"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Opted in"
-msgstr ""
+msgstr "Pretplaćen"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Opted out"
-msgstr ""
+msgstr "Odjavljen sa pretplate"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Optional Details"
-msgstr ""
+msgstr "Opcioni podaci"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Ping"
-msgstr ""
+msgstr "Ping"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Ping :engine automatically"
-msgstr ""
+msgstr "Automatski pinguj :engine"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Place"
-msgstr ""
+msgstr "Mesto"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig …
 msgid "Place of supply"
-msgstr ""
+msgstr "Mesto isporuke"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Printed on each invoice line: 998315 is hosting and IT infrastructure, 998319 other IT services. A product may have its own."
-msgstr ""
+msgstr "Štampa se na svakoj stavci fakture: 998315 je hosting i IT infrastruktura, 998319 ostale IT usluge. Proizvod može imati sopstveni."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Printed on every invoice. It is also your company tax number in the company details."
-msgstr ""
+msgstr "Štampa se na svakoj fakturi. To je i poreski broj vaše firme u podacima o firmi."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Products the cart page suggests when this one is in the cart (up to 4 are shown)."
-msgstr ""
+msgstr "Proizvodi koje stranica korpe predlaže kada je ovaj u korpi (prikazuje se do 4)."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Puts back version :from: its files and the database as it was before the update. Everything saved since the update (orders, payments, tickets) is lost, and you will need to sign in again. The database as it is now is backed up first."
-msgstr ""
+msgstr "Vraća verziju :from: njene datoteke i bazu podataka kakva je bila pre ažuriranja. Sve sačuvano posle ažuriranja (porudžbine, plaćanja, tiketi) se gubi i moraćete ponovo da se prijavite. Najpre se pravi rezervna kopija trenutne baze."
 
 #: src/app/modules/Invoice/Reports.php
 msgid "Rate"
-msgstr ""
+msgstr "Stopa"
 
 #: src/app/modules/Support/templates/admin/mod_support_ticket_message_files.html.twig
 msgid "Remove :name"
-msgstr ""
+msgstr "Ukloni :name"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Remove selected"
-msgstr ""
+msgstr "Ukloni izabrano"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Remove these details?"
-msgstr ""
+msgstr "Ukloniti ove podatke?"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Remove unused carts after"
-msgstr ""
+msgstr "Ukloni nekorišćene korpe posle"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Removed"
-msgstr ""
+msgstr "Uklonjeno"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Replaces the tax rules with GST. Turning it on also turns tax on."
-msgstr ""
+msgstr "Zamenjuje poreska pravila GST-om. Uključivanje uključuje i poreze."
 
 #: src/app/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "Respond as :name"
-msgstr ""
+msgstr "Odgovori kao :name"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restore from a file…"
-msgstr ""
+msgstr "Vrati iz datoteke…"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restore the database"
-msgstr ""
+msgstr "Vrati bazu podataka"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restoring… keep this page open."
-msgstr ""
+msgstr "Vraćanje… ostavite ovu stranicu otvorenom."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Roll back the last update"
-msgstr ""
+msgstr "Poništi poslednje ažuriranje"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Roll back to :from"
-msgstr ""
+msgstr "Vrati na :from"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Rolled back. Sign in again."
-msgstr ""
+msgstr "Vraćeno. Prijavite se ponovo."
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "SAC"
-msgstr ""
+msgstr "SAC"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "SAC code for each product"
-msgstr ""
+msgstr "SAC kod za svaki proizvod"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "SAC codes"
-msgstr ""
+msgstr "SAC kodovi"
 
 #: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
 msgid "Save :percent%"
-msgstr ""
+msgstr "Uštedite :percent%"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Save GST settings"
-msgstr ""
+msgstr "Sačuvaj GST podešavanja"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Search engines"
-msgstr ""
+msgstr "Pretraživači"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Secure your account"
-msgstr ""
+msgstr "Zaštitite svoj nalog"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Sent :date"
-msgstr ""
+msgstr "Poslato :date"
 
 #: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
 msgid "Settings for :name"
-msgstr ""
+msgstr "Podešavanja za :name"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Show savings on longer billing cycles"
-msgstr ""
+msgstr "Prikaži uštedu za duža razdoblja naplate"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Shown to"
-msgstr ""
+msgstr "Prikazano za"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Side menu"
-msgstr ""
+msgstr "Bočni meni"
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Sign in before :date to keep your account. If you do nothing, your name, email, address and phone are erased on that date; invoices are kept as the law asks."
-msgstr ""
+msgstr "Prijavite se pre :date da biste zadržali nalog. Ako ništa ne uradite, tog dana će vaše ime, e-pošta, adresa i telefon biti obrisani; fakture se čuvaju kako zakon zahteva."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out all clients"
-msgstr ""
+msgstr "Odjavi sve klijente"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out all other staff sessions"
-msgstr ""
+msgstr "Odjavi sve ostale sesije zaposlenih"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out every client now?"
-msgstr ""
+msgstr "Odjaviti sada sve klijente?"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out every staff session but this one, now?"
-msgstr ""
+msgstr "Odjaviti sada sve sesije zaposlenih osim ove?"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out everyone"
-msgstr ""
+msgstr "Odjavi sve"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out when idle"
-msgstr ""
+msgstr "Odjavi posle neaktivnosti"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign staff out when their network changes"
-msgstr ""
+msgstr "Odjavi zaposlene kada im se promeni mreža"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Sign-ins, account and security changes, who made them and from where. Kept for %days% days; each entry is chained to the one before it, so a changed or removed entry shows up in the check."
-msgstr ""
+msgstr "Prijave, promene naloga i bezbednosti, ko ih je napravio i odakle. Čuvaju se %days% dana; svaki zapis je povezan sa prethodnim, pa se promenjen ili uklonjen zapis vidi pri proveri."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Someone signed in to %email% from a place we had not seen before. If it was not you, lock the account now:"
-msgstr ""
+msgstr "Neko se prijavio na %email% sa mesta koje do sada nismo videli. Ako to niste bili vi, odmah zaključajte nalog:"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff network lock"
-msgstr ""
+msgstr "Mrežno zaključavanje zaposlenih"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff sessions ended."
-msgstr ""
+msgstr "Sesije zaposlenih završene."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff, minutes"
-msgstr ""
+msgstr "Zaposleni, minuti"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Still need help? Reply to the ticket or open a new one at any time."
-msgstr ""
+msgstr "Još vam treba pomoć? Odgovorite na tiket ili otvorite novi bilo kada."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Suggested price"
-msgstr ""
+msgstr "Predložena cena"
 
 #: src/app/modules/Client/Privacy.php
 msgid "Tax ID (GSTIN or VAT)"
-msgstr ""
+msgstr "Poreski broj (GSTIN ili PDV)"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Tax invoices"
-msgstr ""
+msgstr "Poreske fakture"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "Tax invoices and credit notes paid in a period with their GSTIN, place of supply and CGST, SGST and IGST, for GSTR-1."
-msgstr ""
+msgstr "Poreske fakture i knjižna odobrenja plaćeni u periodu sa GSTIN-om, mestom isporuke i CGST, SGST i IGST, za GSTR-1."
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig …
 msgid "Taxable value"
-msgstr ""
+msgstr "Poreska osnovica"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Tell search engines when pages change (checked on every cron run)"
-msgstr ""
+msgstr "Obavesti pretraživače kada se stranice promene (proverava se pri svakom cronu)"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "That backup is not on this server."
-msgstr ""
+msgstr "Ta rezervna kopija nije na ovom serveru."
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "That price is too high."
-msgstr ""
+msgstr "Ta cena je previsoka."
 
 #: src/app/modules/Invoice/Gst.php
 msgid "The GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
-msgstr ""
+msgstr "GSTIN nije važeći. GSTIN ima 15 znakova, na primer 19ABCDE1234F1Z5."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "The LUT ARN may only have letters, digits, slashes and dashes (30 at most)."
-msgstr ""
+msgstr "LUT ARN sme da sadrži samo slova, cifre, kose crte i crtice (najviše 30)."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "The amount the order page starts with."
-msgstr ""
+msgstr "Iznos sa kojim počinje stranica porudžbine."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "The client types the price on the order page, at least the minimum. The order, its invoices and its renewals use that price; the price list above is then only shown in the store."
-msgstr ""
+msgstr "Klijent upisuje cenu na stranici porudžbine, najmanje minimalnu. Porudžbina, njene fakture i obnove koriste tu cenu; cenovnik iznad se tada prikazuje samo u prodavnici."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "The database backup of the last update is incomplete: nothing was changed."
-msgstr ""
+msgstr "Rezervna kopija baze poslednjeg ažuriranja je nepotpuna: ništa nije promenjeno."
 
 #: src/app/modules/Clientlix/Branding.php
 msgid "The folder :dir could not be created: check that the site can write to public/uploads."
-msgstr ""
+msgstr "Fascikla :dir nije mogla da se napravi: proverite da li sajt može da piše u public/uploads."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "The log is intact: %count% entries checked, none changed or removed."
-msgstr ""
+msgstr "Dnevnik je netaknut: provereno zapisa %count%, nijedan nije promenjen ni uklonjen."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The network only (203.0.113.0)"
-msgstr ""
+msgstr "Samo mreža (203.0.113.0)"
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "The price must be at least :amount."
-msgstr ""
+msgstr "Cena mora biti najmanje :amount."
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "The release is not signed with your release key. Update canceled for security reasons."
-msgstr ""
+msgstr "Izdanje nije potpisano vašim ključem izdanja. Ažuriranje je otkazano iz bezbednosnih razloga."
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "The store and the order page show \"Save 17%\" next to a cycle that costs less than paying monthly."
-msgstr ""
+msgstr "Prodavnica i stranica porudžbine prikazuju „Uštedite 17%” pored razdoblja koje košta manje od mesečnog plaćanja."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "The total rate. Within your state it is split in half between CGST and SGST."
-msgstr ""
+msgstr "Ukupna stopa. Unutar vaše savezne države deli se napola na CGST i SGST."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The whole address"
-msgstr ""
+msgstr "Cela adresa"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "The whole database is replaced by the backup: orders, payments, tickets and changes saved since it was made are lost. The site is closed while it runs. The database as it is now is backed up first and kept on this server."
-msgstr ""
+msgstr "Cela baza podataka se zamenjuje rezervnom kopijom: porudžbine, plaćanja, tiketi i promene sačuvani od njenog pravljenja se gube. Sajt je za to vreme zatvoren. Najpre se pravi i na ovom serveru čuva rezervna kopija trenutne baze."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "There is no update to roll back: the backup of the update to the version running now is missing."
-msgstr ""
+msgstr "Nema ažuriranja za poništavanje: nedostaje rezervna kopija ažuriranja na pokrenutu verziju."
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "They are erased from your profile. You can add them again at any time."
-msgstr ""
+msgstr "Biće obrisani iz vašeg profila. Možete ih ponovo dodati bilo kada."
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "This is a computer-generated invoice and needs no signature."
-msgstr ""
+msgstr "Ovo je računarski napravljena faktura i nije joj potreban potpis."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "This is not a complete Clientlix database backup (.sql.gz): nothing was changed."
-msgstr ""
+msgstr "Ovo nije potpuna rezervna kopija baze Clientlix (.sql.gz): ništa nije promenjeno."
 
 #: src/app/modules/Clientlix/SignInAlerts.php
 msgid "This link is not valid or has expired."
-msgstr ""
+msgstr "Ovaj link nije važeći ili je istekao."
 
 #: src/app/modules/Clientlix/SignInAlerts.php src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "This link is not valid or has expired. Sign in and change your password if you think someone else used your account."
-msgstr ""
+msgstr "Ovaj link nije važeći ili je istekao. Prijavite se i promenite lozinku ako mislite da je neko drugi koristio vaš nalog."
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "This was not me"
-msgstr ""
+msgstr "To nisam bio ja"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Ticket #%id% was closed after no reply."
-msgstr ""
+msgstr "Tiket br. %id% je zatvoren jer nije bilo odgovora."
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Top bar"
-msgstr ""
+msgstr "Gornja traka"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Type :word to confirm"
-msgstr ""
+msgstr "Upišite :word za potvrdu"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "Type :word to confirm."
-msgstr ""
+msgstr "Upišite :word za potvrdu."
 
 #: src/app/modules/Client/Privacy.php
 msgid "Unknown profile detail."
-msgstr ""
+msgstr "Nepoznat podatak profila."
 
 #: src/app/modules/Seo/Service.php
 msgid "Unknown search engine."
-msgstr ""
+msgstr "Nepoznat pretraživač."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Unpacking the new files"
-msgstr ""
+msgstr "Raspakivanje novih datoteka"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Unused Accounts"
-msgstr ""
+msgstr "Nekorišćeni nalozi"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Up to 3 letters or digits. Numbers start again at 0001 every 1 April, for example MLX/2026-27/0001."
-msgstr ""
+msgstr "Do 3 slova ili cifre. Brojevi ponovo počinju od 0001 svakog 1. aprila, na primer MLX/2026-27/0001."
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "Updates need the PHP sodium extension to check the release signature. Update canceled for security reasons."
-msgstr ""
+msgstr "Ažuriranja zahtevaju PHP proširenje sodium za proveru potpisa izdanja. Ažuriranje je otkazano iz bezbednosnih razloga."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Updating the database"
-msgstr ""
+msgstr "Ažuriranje baze podataka"
 
 #: src/app/modules/Clientlix/Api/Admin.php
 msgid "Upload a Clientlix database backup (.sql.gz)."
-msgstr ""
+msgstr "Otpremite rezervnu kopiju baze Clientlix (.sql.gz)."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Use GST"
-msgstr ""
+msgstr "Koristi GST"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Verifying the signature"
-msgstr ""
+msgstr "Provera potpisa"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Visitor"
-msgstr ""
+msgstr "Posetilac"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Visitors (signed out)"
-msgstr ""
+msgstr "Posetioci (odjavljeni)"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "We answered your ticket %subject% and did not hear back from you for %hours% hours, so it was closed."
-msgstr ""
+msgstr "Odgovorili smo na vaš tiket %subject% i %hours% sati nismo dobili vaš odgovor, pa je zatvoren."
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "We answered your ticket %subject% and did not hear back from you, so it was closed."
-msgstr ""
+msgstr "Odgovorili smo na vaš tiket %subject% i nismo dobili vaš odgovor, pa je zatvoren."
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "We do not need these for your account. Tick the ones you would rather not share and remove them."
-msgstr ""
+msgstr "Ovo nam ne treba za vaš nalog. Označite ono što ne želite da delite i uklonite."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "What is saved of a person's IP address in sign-ins, activity, API calls, ticket messages and the audit log. Rate limits and blocked addresses still work; server and payment gateway addresses are always kept."
-msgstr ""
+msgstr "Šta se od IP adrese osobe čuva u prijavama, aktivnosti, API pozivima, porukama tiketa i dnevniku revizije. Ograničenja i blokirane adrese i dalje rade; adrese servera i platnih provajdera se uvek čuvaju."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "When"
-msgstr ""
+msgstr "Kada"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Who, whom or IP address"
-msgstr ""
+msgstr "Ko, kome ili IP adresa"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "With nothing saved, the sign-in history and audit log show no address. Addresses saved before stay as they are."
-msgstr ""
+msgstr "Kada se ništa ne čuva, istorija prijava i dnevnik revizije ne prikazuju adresu. Ranije sačuvane adrese ostaju kakve jesu."
 
 #: src/app/themes/palisade/html/mod_cart_index.html.twig
 msgid "You may also need"
-msgstr ""
+msgstr "Možda vam treba i"
 
 #: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
 msgid "You were signed out after a time without activity. Sign in again."
-msgstr ""
+msgstr "Odjavljeni ste posle perioda neaktivnosti. Prijavite se ponovo."
 
 #: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
 msgid "You were signed out because your network changed. Sign in again."
-msgstr ""
+msgstr "Odjavljeni ste jer se promenila vaša mreža. Prijavite se ponovo."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Your API key is replaced and the Super Administrators are told."
-msgstr ""
+msgstr "Vaš API ključ biće zamenjen, a superadministratori obavešteni."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Your GSTIN"
-msgstr ""
+msgstr "Vaš GSTIN"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Your GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
-msgstr ""
+msgstr "Vaš GSTIN nije važeći. GSTIN ima 15 znakova, na primer 19ABCDE1234F1Z5."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Your GSTIN is registered in :state: choose that state."
-msgstr ""
+msgstr "Vaš GSTIN je registrovan u državi :state: izaberite tu državu."
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Your account has not been used for :months months. To protect your privacy we delete the personal details of unused accounts."
-msgstr ""
+msgstr "Vaš nalog nije korišćen :months meseci. Radi zaštite vaše privatnosti brišemo lične podatke nekorišćenih naloga."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Your account is locked. Check your email for the link to choose a new password."
-msgstr ""
+msgstr "Vaš nalog je zaključan. U e-pošti potražite link za izbor nove lozinke."
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig
 msgid "Your account was just signed in to from a place it has not been used from before."
-msgstr ""
+msgstr "Neko se upravo prijavio na vaš nalog sa mesta sa kog se do sada nije koristio."
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Your account will be deleted"
-msgstr ""
+msgstr "Vaš nalog će biti obrisan"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "Your staff account was just signed in to from a place it has not been used from before."
-msgstr ""
+msgstr "Neko se upravo prijavio na vaš nalog zaposlenog sa mesta sa kog se do sada nije koristio."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Your state"
-msgstr ""
+msgstr "Vaša savezna država"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Your ticket was closed"
-msgstr ""
+msgstr "Vaš tiket je zatvoren"
 
 #: src/app/modules/Clientlix/Health.php
 msgid "app/modules/Clientlix/pack-manifest.json is missing: install the Clientlix release again."
-msgstr ""
+msgstr "Nedostaje app/modules/Clientlix/pack-manifest.json: ponovo instalirajte izdanje Clientlixa."
 
 #: src/app/modules/News/templates/client/mod_news_post.html.twig
 msgid "by :name"
-msgstr ""
+msgstr "autor :name"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "done"
-msgstr ""
+msgstr "gotovo"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "failed"
-msgstr ""
+msgstr "neuspešno"
 
 #: src/app/modules/Order/templates/admin/mod_order_upgrades.html.twig
 msgid "new expiry :date"
-msgstr ""
+msgstr "novi istek :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "no"
-msgstr ""
+msgstr "ne"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "running"
-msgstr ""
+msgstr "u toku"
 
 #: src/app/modules/Order/templates/admin/mod_order_index.html.twig src/app/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "until :date"
-msgstr ""
+msgstr "do :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "yes"
-msgstr ""
+msgstr "da"
