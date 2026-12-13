@@ -39565,984 +39565,984 @@ msgstr "Nimeserver 5"
 # To translate (tools/locales.py starter).
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "%staff% (%email%) said a sign-in to their account was not them. The account is signed out everywhere and its password and API key were replaced; they were emailed a link to choose a new password."
-msgstr ""
+msgstr "%staff% (%email%) teatas, et sisselogimine tema kontole ei olnud tema oma. Konto logiti kõikjal välja ning parool ja API-võti vahetati; e-postiga saadeti link uue parooli valimiseks."
 
 #: src/app/modules/Clientlix/Health.php
 msgid ":count entries checked: none changed or removed."
-msgstr ""
+msgstr "Kontrollitud kirjeid: :count, ühtki ei muudetud ega eemaldatud."
 
 #: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count waiting for the client"
-msgstr ""
+msgstr "Klienti ootab: :count"
 
 #: src/app/modules/Order/templates/admin/mod_order_manage.html.twig src/app/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid ":days day(s)"
-msgstr ""
+msgstr "Päevi: :days"
 
 #: src/app/modules/Client/Privacy.php
 msgid ":field is needed for your account and cannot be removed."
-msgstr ""
+msgstr ":field on teie konto jaoks vajalik ja seda ei saa eemaldada."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "A SAC code has 4 to 8 digits, for example 998315."
-msgstr ""
+msgstr "SAC-koodil on 4 kuni 8 numbrit, näiteks 998315."
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "A menu can have at most :max links."
-msgstr ""
+msgstr "Menüüs võib olla kuni :max linki."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "A session not used for this long is signed out. 0 is off. Every session also ends at the session lifespan in config.php."
-msgstr ""
+msgstr "Nii kaua kasutamata seanss logitakse välja. 0 tähendab väljas. Iga seanss lõpeb ka config.php seansi eluea möödumisel."
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "A sign-in from a country or network the account has not used in 90 days emails its owner at once, with a \"This was not me\" button that signs the account out everywhere and replaces its password. At most 3 of these emails an hour per account."
-msgstr ""
+msgstr "Sisselogimine riigist või võrgust, mida konto pole 90 päeva kasutanud, saadab omanikule kohe e-kirja nupuga „See polnud mina”, mis logib konto kõikjal välja ja vahetab parooli. Kontole kuni 3 sellist kirja tunnis."
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "A staff account was locked"
-msgstr ""
+msgstr "Töötaja konto lukustati"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "A staff session that moves to another country or network is signed out, so a stolen session cookie does not work from another computer. Staff on mobile data that changes network may have to sign in again."
-msgstr ""
+msgstr "Töötaja seanss, mis liigub teise riiki või võrku, logitakse välja, et varastatud seansiküpsis ei töötaks teisest arvutist. Mobiilse andmesidega töötajad, kelle võrk vahetub, peavad võib-olla uuesti sisse logima."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Accounts"
-msgstr ""
+msgstr "Kontod"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Accounts with no sign-in, order, invoice or ticket for this long get an email; 30 days later, if still unused, they are anonymized. Accounts with live services or unpaid invoices are never touched."
-msgstr ""
+msgstr "Kontod, kus pole nii kaua olnud sisselogimist, tellimust, arvet ega pöördumist, saavad e-kirja; 30 päeva pärast, kui neid ikka ei kasutata, need anonüümitakse. Aktiivsete teenuste või tasumata arvetega kontosid ei puudutata kunagi."
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Add link"
-msgstr ""
+msgstr "Lisa link"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "All events"
-msgstr ""
+msgstr "Kõik sündmused"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "Amount in words"
-msgstr ""
+msgstr "Summa sõnadega"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "An export of services is zero-rated when it is paid in foreign currency. Most businesses file a Letter of Undertaking (LUT) each year and charge no GST."
-msgstr ""
+msgstr "Teenuste eksport on nullmääraga, kui see tasutakse välisvaluutas. Enamik ettevõtteid esitab igal aastal Letter of Undertaking'i (LUT) ega võta GST-d."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "An update or restore is running. Wait for it to finish and try again."
-msgstr ""
+msgstr "Käib uuendus või taastamine. Oodake, kuni see lõpeb, ja proovige uuesti."
 
 #: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Answered tickets"
-msgstr ""
+msgstr "Vastatud pöördumised"
 
 #: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
 msgid "At least :amount."
-msgstr ""
+msgstr "Vähemalt :amount."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "At most 50 accounts are warned a day."
-msgstr ""
+msgstr "Päevas hoiatatakse kuni 50 kontot."
 
 #: src/app/modules/Security/Controller/Admin.php src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Audit log"
-msgstr ""
+msgstr "Auditilogi"
 
 #: src/app/modules/Clientlix/Health.php
 msgid "Audit log intact"
-msgstr ""
+msgstr "Auditilogi on terviklik"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Audit log settings saved."
-msgstr ""
+msgstr "Auditilogi seaded salvestati."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Backing up the database and files"
-msgstr ""
+msgstr "Andmebaasi ja failide varundamine"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Backup file (.sql.gz)"
-msgstr ""
+msgstr "Varundusfail (.sql.gz)"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Backup of the update from :from to :to, made :when."
-msgstr ""
+msgstr "Uuenduse :from → :to varukoopia, tehtud :when."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "By"
-msgstr ""
+msgstr "Tegija"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Cart Suggestions"
-msgstr ""
+msgstr "Ostukorvi soovitused"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Carts nobody changed for this long are removed on the cron run. 0 keeps every cart."
-msgstr ""
+msgstr "Ostukorvid, mida keegi pole nii kaua muutnud, eemaldatakse croni käivitamisel. 0 hoiab kõik ostukorvid alles."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Charge GST as CGST and SGST within your state and IGST to other states. Unpaid invoices are proforma invoices; a paid invoice becomes a tax invoice numbered in the financial year series."
-msgstr ""
+msgstr "Võtke GST oma osariigis CGST ja SGST-na ning teistesse osariikidesse IGST-na. Tasumata arved on ettemaksuarved; tasutud arvest saab maksuarve, mis nummerdatakse majandusaasta seerias."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Charge IGST"
-msgstr ""
+msgstr "Võta IGST"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Check the log"
-msgstr ""
+msgstr "Kontrolli logi"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Check what the account did in the audit log, and its recent staff activity."
-msgstr ""
+msgstr "Vaadake auditilogist, mida konto tegi, ja selle hiljutist tegevust."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Checking the release"
-msgstr ""
+msgstr "Väljalaske kontrollimine"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "Choose a backup to restore."
-msgstr ""
+msgstr "Valige taastatav varukoopia."
 
 #: src/app/modules/Client/Privacy.php
 msgid "Choose the details to remove."
-msgstr ""
+msgstr "Valige eemaldatavad andmed."
 
 #: src/app/modules/Clientlix/SignInSecurity.php
 msgid "Choose who gets an email about a sign-in from a new place."
-msgstr ""
+msgstr "Valige, kes saab e-kirja uuest kohast sisselogimise kohta."
 
 #: src/app/modules/Clientlix/Api/Admin.php
 msgid "Choose whose sessions to end."
-msgstr ""
+msgstr "Valige, kelle seansid lõpetatakse."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Choose your state."
-msgstr ""
+msgstr "Valige oma osariik."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Client sessions ended."
-msgstr ""
+msgstr "Klientide seansid lõpetati."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Clients in this state pay CGST and SGST; clients in other states pay IGST."
-msgstr ""
+msgstr "Selle osariigi kliendid maksavad CGST-d ja SGST-d; teiste osariikide kliendid maksavad IGST-d."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Clients outside India"
-msgstr ""
+msgstr "Kliendid väljaspool Indiat"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Clients, minutes"
-msgstr ""
+msgstr "Kliendid, minutid"
 
 #: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
 msgid "Configuration for the :name preset"
-msgstr ""
+msgstr "Eelseadistuse :name seadistus"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Credit notes"
-msgstr ""
+msgstr "Kreeditarved"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Custom client fields"
-msgstr ""
+msgstr "Kliendi kohandatud väljad"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Database restored. The database as it was is kept on this server. Sign in again if you are asked to."
-msgstr ""
+msgstr "Andmebaas taastati. Eelmine andmebaas jääb sellesse serverisse alles. Logige uuesti sisse, kui seda palutakse."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Document"
-msgstr ""
+msgstr "Dokument"
 
 #: src/app/modules/Servicedownloadable/templates/client/mod_servicedownloadable_manage.html.twig
 msgid "Download :file"
-msgstr ""
+msgstr "Laadi alla :file"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Download a ZIP file of the personal data we keep about you: your profile, orders, invoices (with their PDFs), payments, tickets and the emails we sent you."
-msgstr ""
+msgstr "Laadige alla ZIP-fail isikuandmetega, mida me teie kohta hoiame: profiil, tellimused, arved (koos PDF-idega), maksed, pöördumised ja teile saadetud e-kirjad."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Downloading"
-msgstr ""
+msgstr "Allalaadimine"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "Email about a sign-in from a new place"
-msgstr ""
+msgstr "E-kiri uuest kohast sisselogimisel"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Ends sessions at once, for example after a password was leaked. They have to sign in again."
-msgstr ""
+msgstr "Lõpetab seansid kohe, näiteks pärast parooli lekkimist. Peate uuesti sisse logima."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Engine"
-msgstr ""
+msgstr "Otsingumootor"
 
 #: src/app/modules/Clientlix/SessionGuard.php
 msgid "Enter 0 to :max minutes (0 is off)."
-msgstr ""
+msgstr "Sisestage 0 kuni :max minutit (0 tähendab väljas)."
 
 #: src/app/modules/Client/CustomFields.php
 msgid "Enter a date (YYYY-MM-DD) for :field."
-msgstr ""
+msgstr "Sisestage väljale :field kuupäev (AAAA-KK-PP)."
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Enter a page of this site (starting with /) or an https:// address."
-msgstr ""
+msgstr "Sisestage selle saidi leht (algab /-ga) või https://-aadress."
 
 #: src/app/modules/Product/Service.php
 msgid "Enter the minimum and suggested prices as amounts of 0 or more."
-msgstr ""
+msgstr "Sisestage miinimum- ja soovitushind summadena 0 või rohkem."
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "Enter the price you want to pay."
-msgstr ""
+msgstr "Sisestage hind, mida soovite maksta."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Entry #%id% was changed, or an entry before it was removed, outside Clientlix. Look at the database access of this server."
-msgstr ""
+msgstr "Kirjet #%id% muudeti või eemaldati sellele eelnev kirje väljaspool Clientlixi. Kontrollige selle serveri andmebaasi juurdepääsu."
 
 #: src/app/modules/Clientlix/Health.php
 msgid "Entry #:id of the audit log was changed, or an entry before it removed, outside Clientlix."
-msgstr ""
+msgstr "Auditilogi kirjet #:id muudeti või eemaldati eelnev väljaspool Clientlixi."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Erase after :months months unused"
-msgstr ""
+msgstr "Kustuta pärast :months kuud kasutamatust"
 
 #: src/app/themes/admin_default/html/error.html.twig src/app/themes/palisade/html/error.html.twig
 msgid "Error %code%"
-msgstr ""
+msgstr "Viga %code%"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Event"
-msgstr ""
+msgstr "Sündmus"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Events"
-msgstr ""
+msgstr "Sündmused"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Every device signed in to it is signed out, this one too."
-msgstr ""
+msgstr "Kõik sisselogitud seadmed logitakse välja, ka see."
 
 #: src/app/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Expired :time ago"
-msgstr ""
+msgstr "Aegus :time tagasi"
 
 #: src/app/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/app/modules/Client/templates/client/mod_client_users_page.html.twig src/app/themes/palisade/html/mod_index_dashboard.html.twig …
 msgid "Expires :date"
-msgstr ""
+msgstr "Aegub :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Export CSV"
-msgstr ""
+msgstr "Ekspordi CSV"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Export under LUT: no GST"
-msgstr ""
+msgstr "Eksport LUT alusel: GST-d pole"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Filter"
-msgstr ""
+msgstr "Filtreeri"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Finishing"
-msgstr ""
+msgstr "Lõpetamine"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST (India)"
-msgstr ""
+msgstr "GST (India)"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "GST Sales Register"
-msgstr ""
+msgstr "GST müügiregister"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST invoicing"
-msgstr ""
+msgstr "GST arveldus"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST rate"
-msgstr ""
+msgstr "GST määr"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "GSTIN"
-msgstr ""
+msgstr "GSTIN"
 
 #: src/app/modules/Clientlix/SessionGuard.php
 msgid "Give staff at least 5 minutes, or 0 to switch the time-out off."
-msgstr ""
+msgstr "Andke töötajatele vähemalt 5 minutit või 0 ajapiirangu väljalülitamiseks."
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Give the link a label of up to 60 characters."
-msgstr ""
+msgstr "Andke lingile kuni 60 märgi pikkune silt."
 
 #: src/app/modules/Order/templates/client/mod_order_manage.html.twig
 msgid "I would like to upgrade :service"
-msgstr ""
+msgstr "Soovin uuendada teenust :service"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "IP Addresses"
-msgstr ""
+msgstr "IP-aadressid"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "If it was not, someone knows your password. Lock your account: every device is signed out and you choose a new password."
-msgstr ""
+msgstr "Kui ei, teab keegi teie parooli. Lukustage konto: kõik seadmed logitakse välja ja valite uue parooli."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "If it was you, close this page: nothing changes."
-msgstr ""
+msgstr "Kui see olite teie, sulgege see leht: midagi ei muutu."
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "If this was you, there is nothing to do."
-msgstr ""
+msgstr "Kui see olite teie, ei pea te midagi tegema."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "In the default currency. Empty or 0: any amount above zero."
-msgstr ""
+msgstr "Vaikevaluutas. Tühi või 0: mis tahes summa üle nulli."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "IndexNow engines share what they receive, so the IndexNow hub alone reaches them all. Google takes no pings: add the sitemap in Google Search Console instead."
-msgstr ""
+msgstr "IndexNow mootorid jagavad saadut omavahel, seega jõuab IndexNow keskus kõigini. Google ei võta pinge vastu: lisage saidikaart Google Search Console'i."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Invoice and credit note prefixes have 1 to 3 letters or digits, so a number has 16 characters at most (GST rule 46)."
-msgstr ""
+msgstr "Arvete ja kreeditarvete eesliidetes on 1–3 tähte või numbrit, nii et number on kuni 16 märki (GST reegel 46)."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Invoices and credit notes need different prefixes."
-msgstr ""
+msgstr "Arved ja kreeditarved vajavad erinevaid eesliiteid."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "It cannot be rolled back now: the version running is not the one that update installed, or the backup is incomplete."
-msgstr ""
+msgstr "Praegu ei saa tagasi minna: töötav versioon pole see, mille uuendus paigaldas, või varukoopia on puudulik."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "It was not me: lock my account"
-msgstr ""
+msgstr "See polnud mina: lukusta mu konto"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Its password stops working; we email you a link to choose a new one."
-msgstr ""
+msgstr "Teie parool lakkab töötamast; saadame lingi uue valimiseks."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Keep the audit log for"
-msgstr ""
+msgstr "Hoia auditilogi"
 
 #: src/app/modules/Clientlix/AuditLog.php
 msgid "Keep the audit log for 30 to :max days."
-msgstr ""
+msgstr "Hoidke auditilogi 30 kuni :max päeva."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Keep them"
-msgstr ""
+msgstr "Hoia alles"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "LUT ARN (optional)"
-msgstr ""
+msgstr "LUT ARN (valikuline)"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Let the client choose the price"
-msgstr ""
+msgstr "Lase kliendil hind valida"
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Link :n: :reason"
-msgstr ""
+msgstr "Link :n: :reason"
 
 #: src/app/modules/Client/templates/client/mod_client_google_link.html.twig
 msgid "Linked on :date"
-msgstr ""
+msgstr "Seotud :date"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Links in the client area's side menu or top bar: a page of this site (/page/about) or an https:// address. They show in this order."
-msgstr ""
+msgstr "Lingid klienditsooni külgmenüüs või ülaribal: selle saidi leht (/page/about) või https://-aadress. Neid näidatakse selles järjekorras."
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Loads a database backup back: one listed above, or a .sql.gz made by Clientlix."
-msgstr ""
+msgstr "Laadib tagasi andmebaasi varukoopia: ühe ülal loetletutest või Clientlixi loodud .sql.gz faili."
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Locked at %time% from %ip%."
-msgstr ""
+msgstr "Lukustatud %time% aadressilt %ip%."
 
 #: src/app/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 msgid "Manage :domain"
-msgstr ""
+msgstr "Halda: :domain"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Menu links saved."
-msgstr ""
+msgstr "Menüü lingid salvestati."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Minimum price"
-msgstr ""
+msgstr "Miinimumhind"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Name Your Price"
-msgstr ""
+msgstr "Pane ise hind"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "New sign-in email"
-msgstr ""
+msgstr "Uue sisselogimise e-kiri"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "New sign-in to your account"
-msgstr ""
+msgstr "Uus sisselogimine teie kontole"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "New tab"
-msgstr ""
+msgstr "Uus vaheleht"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "No events match."
-msgstr ""
+msgstr "Ühtki sündmust ei leitud."
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "No menu links yet."
-msgstr ""
+msgstr "Menüülinke veel pole."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "No pings since 2023: submit the sitemap in Google Search Console."
-msgstr ""
+msgstr "Pinge pole alates 2023. aastast: esitage saidikaart Google Search Console'is."
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "No release key is set (update.release_key in config.php), so Clientlix cannot check that this release is genuine. Update canceled for security reasons."
-msgstr ""
+msgstr "Väljalaskevõtit pole määratud (update.release_key failis config.php), seega ei saa Clientlix kontrollida, kas väljalase on ehtne. Uuendus tühistati turvalisuse huvides."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Not pinged yet"
-msgstr ""
+msgstr "Veel pingimata"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Nothing"
-msgstr ""
+msgstr "Mitte midagi"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Number series"
-msgstr ""
+msgstr "Numbriseeriad"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Older entries are removed by cron. Export the log first if you need it for longer."
-msgstr ""
+msgstr "Vanemad kirjed eemaldab cron. Kui vajate logi kauem, eksportige see enne."
 
 #: src/app/modules/Security/Controller/Admin.php
 msgid "Only Super Administrators can read the audit log."
-msgstr ""
+msgstr "Auditilogi saavad lugeda ainult superadministraatorid."
 
 #: src/app/modules/Client/Api/Client.php
 msgid "Only the account owner can change this."
-msgstr ""
+msgstr "Seda saab muuta ainult konto omanik."
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Open the audit log"
-msgstr ""
+msgstr "Ava auditilogi"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Opted in"
-msgstr ""
+msgstr "Tellinud"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Opted out"
-msgstr ""
+msgstr "Loobunud"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Optional Details"
-msgstr ""
+msgstr "Valikulised andmed"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Ping"
-msgstr ""
+msgstr "Ping"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Ping :engine automatically"
-msgstr ""
+msgstr "Pingi automaatselt: :engine"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Place"
-msgstr ""
+msgstr "Koht"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig …
 msgid "Place of supply"
-msgstr ""
+msgstr "Teenuse osutamise koht"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Printed on each invoice line: 998315 is hosting and IT infrastructure, 998319 other IT services. A product may have its own."
-msgstr ""
+msgstr "Trükitakse igale arvereale: 998315 on majutus ja IT-taristu, 998319 muud IT-teenused. Tootel võib olla oma kood."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Printed on every invoice. It is also your company tax number in the company details."
-msgstr ""
+msgstr "Trükitakse igale arvele. See on ka teie ettevõtte maksunumber ettevõtte andmetes."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Products the cart page suggests when this one is in the cart (up to 4 are shown)."
-msgstr ""
+msgstr "Tooted, mida ostukorvi leht soovitab, kui see on ostukorvis (näidatakse kuni 4)."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Puts back version :from: its files and the database as it was before the update. Everything saved since the update (orders, payments, tickets) is lost, and you will need to sign in again. The database as it is now is backed up first."
-msgstr ""
+msgstr "Toob tagasi versiooni :from: selle failid ja andmebaasi nagu enne uuendust. Kõik pärast uuendust salvestatu (tellimused, maksed, pöördumised) läheb kaotsi ja peate uuesti sisse logima. Esmalt varundatakse praegune andmebaas."
 
 #: src/app/modules/Invoice/Reports.php
 msgid "Rate"
-msgstr ""
+msgstr "Määr"
 
 #: src/app/modules/Support/templates/admin/mod_support_ticket_message_files.html.twig
 msgid "Remove :name"
-msgstr ""
+msgstr "Eemalda :name"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Remove selected"
-msgstr ""
+msgstr "Eemalda valitud"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Remove these details?"
-msgstr ""
+msgstr "Kas eemaldada need andmed?"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Remove unused carts after"
-msgstr ""
+msgstr "Eemalda kasutamata ostukorvid pärast"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Removed"
-msgstr ""
+msgstr "Eemaldatud"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Replaces the tax rules with GST. Turning it on also turns tax on."
-msgstr ""
+msgstr "Asendab maksureeglid GST-ga. Sisselülitamine lülitab sisse ka maksud."
 
 #: src/app/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "Respond as :name"
-msgstr ""
+msgstr "Vasta kui :name"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restore from a file…"
-msgstr ""
+msgstr "Taasta failist…"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restore the database"
-msgstr ""
+msgstr "Taasta andmebaas"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restoring… keep this page open."
-msgstr ""
+msgstr "Taastamine… hoidke see leht avatud."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Roll back the last update"
-msgstr ""
+msgstr "Võta viimane uuendus tagasi"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Roll back to :from"
-msgstr ""
+msgstr "Tagasi versioonile :from"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Rolled back. Sign in again."
-msgstr ""
+msgstr "Tagasi võetud. Logige uuesti sisse."
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "SAC"
-msgstr ""
+msgstr "SAC"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "SAC code for each product"
-msgstr ""
+msgstr "SAC-kood igale tootele"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "SAC codes"
-msgstr ""
+msgstr "SAC-koodid"
 
 #: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
 msgid "Save :percent%"
-msgstr ""
+msgstr "Säästa :percent%"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Save GST settings"
-msgstr ""
+msgstr "Salvesta GST seaded"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Search engines"
-msgstr ""
+msgstr "Otsingumootorid"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Secure your account"
-msgstr ""
+msgstr "Kaitske oma kontot"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Sent :date"
-msgstr ""
+msgstr "Saadetud :date"
 
 #: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
 msgid "Settings for :name"
-msgstr ""
+msgstr ":name seaded"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Show savings on longer billing cycles"
-msgstr ""
+msgstr "Näita säästu pikemate arveldusperioodide juures"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Shown to"
-msgstr ""
+msgstr "Näidatakse"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Side menu"
-msgstr ""
+msgstr "Külgmenüü"
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Sign in before :date to keep your account. If you do nothing, your name, email, address and phone are erased on that date; invoices are kept as the law asks."
-msgstr ""
+msgstr "Logige sisse enne :date, et oma konto säilitada. Kui te midagi ei tee, kustutatakse sel kuupäeval teie nimi, e-post, aadress ja telefon; arved säilitatakse seaduse järgi."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out all clients"
-msgstr ""
+msgstr "Logi välja kõik kliendid"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out all other staff sessions"
-msgstr ""
+msgstr "Logi välja kõik teised töötajate seansid"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out every client now?"
-msgstr ""
+msgstr "Kas logida kõik kliendid kohe välja?"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out every staff session but this one, now?"
-msgstr ""
+msgstr "Kas logida kohe välja kõik töötajate seansid peale selle?"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out everyone"
-msgstr ""
+msgstr "Logi kõik välja"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out when idle"
-msgstr ""
+msgstr "Logi passiivsusel välja"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign staff out when their network changes"
-msgstr ""
+msgstr "Logi töötajad välja, kui nende võrk muutub"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Sign-ins, account and security changes, who made them and from where. Kept for %days% days; each entry is chained to the one before it, so a changed or removed entry shows up in the check."
-msgstr ""
+msgstr "Sisselogimised, konto- ja turvamuudatused, kes need tegi ja kust. Säilitatakse %days% päeva; iga kirje on seotud eelmisega, nii et muudetud või eemaldatud kirje tuleb kontrollimisel välja."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Someone signed in to %email% from a place we had not seen before. If it was not you, lock the account now:"
-msgstr ""
+msgstr "Keegi logis kontole %email% sisse kohast, mida me pole varem näinud. Kui see polnud teie, lukustage konto kohe:"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff network lock"
-msgstr ""
+msgstr "Töötajate võrgulukk"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff sessions ended."
-msgstr ""
+msgstr "Töötajate seansid lõpetati."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff, minutes"
-msgstr ""
+msgstr "Töötajad, minutid"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Still need help? Reply to the ticket or open a new one at any time."
-msgstr ""
+msgstr "Vajate veel abi? Vastake pöördumisele või avage igal ajal uus."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Suggested price"
-msgstr ""
+msgstr "Soovitushind"
 
 #: src/app/modules/Client/Privacy.php
 msgid "Tax ID (GSTIN or VAT)"
-msgstr ""
+msgstr "Maksunumber (GSTIN või KMKR)"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Tax invoices"
-msgstr ""
+msgstr "Maksuarved"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "Tax invoices and credit notes paid in a period with their GSTIN, place of supply and CGST, SGST and IGST, for GSTR-1."
-msgstr ""
+msgstr "Perioodil tasutud maksuarved ja kreeditarved koos GSTIN-i, osutamiskoha ning CGST, SGST ja IGST-ga, GSTR-1 jaoks."
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig …
 msgid "Taxable value"
-msgstr ""
+msgstr "Maksustatav väärtus"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Tell search engines when pages change (checked on every cron run)"
-msgstr ""
+msgstr "Teavita otsingumootoreid lehtede muutumisel (kontrollitakse igal croni käivitamisel)"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "That backup is not on this server."
-msgstr ""
+msgstr "Seda varukoopiat pole selles serveris."
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "That price is too high."
-msgstr ""
+msgstr "See hind on liiga kõrge."
 
 #: src/app/modules/Invoice/Gst.php
 msgid "The GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
-msgstr ""
+msgstr "GSTIN ei kehti. GSTIN-is on 15 märki, näiteks 19ABCDE1234F1Z5."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "The LUT ARN may only have letters, digits, slashes and dashes (30 at most)."
-msgstr ""
+msgstr "LUT ARN võib sisaldada ainult tähti, numbreid, kaldkriipse ja sidekriipse (kuni 30)."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "The amount the order page starts with."
-msgstr ""
+msgstr "Summa, millega tellimisleht algab."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "The client types the price on the order page, at least the minimum. The order, its invoices and its renewals use that price; the price list above is then only shown in the store."
-msgstr ""
+msgstr "Klient kirjutab hinna tellimislehele, vähemalt miinimumi. Tellimus, selle arved ja pikendused kasutavad seda hinda; ülalolevat hinnakirja näidatakse siis ainult poes."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "The database backup of the last update is incomplete: nothing was changed."
-msgstr ""
+msgstr "Viimase uuenduse andmebaasi varukoopia on puudulik: midagi ei muudetud."
 
 #: src/app/modules/Clientlix/Branding.php
 msgid "The folder :dir could not be created: check that the site can write to public/uploads."
-msgstr ""
+msgstr "Kausta :dir ei saanud luua: kontrollige, kas sait saab kirjutada kausta public/uploads."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "The log is intact: %count% entries checked, none changed or removed."
-msgstr ""
+msgstr "Logi on terviklik: kontrollitud kirjeid %count%, ühtki ei muudetud ega eemaldatud."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The network only (203.0.113.0)"
-msgstr ""
+msgstr "Ainult võrk (203.0.113.0)"
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "The price must be at least :amount."
-msgstr ""
+msgstr "Hind peab olema vähemalt :amount."
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "The release is not signed with your release key. Update canceled for security reasons."
-msgstr ""
+msgstr "Väljalase pole allkirjastatud teie väljalaskevõtmega. Uuendus tühistati turvalisuse huvides."
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "The store and the order page show \"Save 17%\" next to a cycle that costs less than paying monthly."
-msgstr ""
+msgstr "Pood ja tellimisleht näitavad „Säästa 17%” perioodi kõrval, mis maksab vähem kui igakuine tasumine."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "The total rate. Within your state it is split in half between CGST and SGST."
-msgstr ""
+msgstr "Kogumäär. Teie osariigis jagatakse see võrdselt CGST ja SGST vahel."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The whole address"
-msgstr ""
+msgstr "Kogu aadress"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "The whole database is replaced by the backup: orders, payments, tickets and changes saved since it was made are lost. The site is closed while it runs. The database as it is now is backed up first and kept on this server."
-msgstr ""
+msgstr "Kogu andmebaas asendatakse varukoopiaga: pärast seda salvestatud tellimused, maksed, pöördumised ja muudatused lähevad kaotsi. Sait on selle ajal suletud. Esmalt varundatakse praegune andmebaas ja hoitakse selles serveris."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "There is no update to roll back: the backup of the update to the version running now is missing."
-msgstr ""
+msgstr "Pole uuendust, mida tagasi võtta: töötava versiooni uuenduse varukoopia puudub."
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "They are erased from your profile. You can add them again at any time."
-msgstr ""
+msgstr "Need kustutatakse teie profiilist. Saate need igal ajal uuesti lisada."
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "This is a computer-generated invoice and needs no signature."
-msgstr ""
+msgstr "See on arvuti loodud arve ja ei vaja allkirja."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "This is not a complete Clientlix database backup (.sql.gz): nothing was changed."
-msgstr ""
+msgstr "See pole täielik Clientlixi andmebaasi varukoopia (.sql.gz): midagi ei muudetud."
 
 #: src/app/modules/Clientlix/SignInAlerts.php
 msgid "This link is not valid or has expired."
-msgstr ""
+msgstr "See link ei kehti või on aegunud."
 
 #: src/app/modules/Clientlix/SignInAlerts.php src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "This link is not valid or has expired. Sign in and change your password if you think someone else used your account."
-msgstr ""
+msgstr "See link ei kehti või on aegunud. Logige sisse ja muutke parooli, kui arvate, et keegi teine kasutas teie kontot."
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "This was not me"
-msgstr ""
+msgstr "See polnud mina"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Ticket #%id% was closed after no reply."
-msgstr ""
+msgstr "Pöördumine #%id% suleti vastuse puudumise tõttu."
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Top bar"
-msgstr ""
+msgstr "Ülariba"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Type :word to confirm"
-msgstr ""
+msgstr "Kinnitamiseks sisestage :word"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "Type :word to confirm."
-msgstr ""
+msgstr "Kinnitamiseks sisestage :word."
 
 #: src/app/modules/Client/Privacy.php
 msgid "Unknown profile detail."
-msgstr ""
+msgstr "Tundmatu profiiliandmed."
 
 #: src/app/modules/Seo/Service.php
 msgid "Unknown search engine."
-msgstr ""
+msgstr "Tundmatu otsingumootor."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Unpacking the new files"
-msgstr ""
+msgstr "Uute failide lahtipakkimine"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Unused Accounts"
-msgstr ""
+msgstr "Kasutamata kontod"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Up to 3 letters or digits. Numbers start again at 0001 every 1 April, for example MLX/2026-27/0001."
-msgstr ""
+msgstr "Kuni 3 tähte või numbrit. Numbrid algavad igal 1. aprillil uuesti 0001-st, näiteks MLX/2026-27/0001."
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "Updates need the PHP sodium extension to check the release signature. Update canceled for security reasons."
-msgstr ""
+msgstr "Uuendused vajavad väljalaske allkirja kontrollimiseks PHP laiendust sodium. Uuendus tühistati turvalisuse huvides."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Updating the database"
-msgstr ""
+msgstr "Andmebaasi uuendamine"
 
 #: src/app/modules/Clientlix/Api/Admin.php
 msgid "Upload a Clientlix database backup (.sql.gz)."
-msgstr ""
+msgstr "Laadige üles Clientlixi andmebaasi varukoopia (.sql.gz)."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Use GST"
-msgstr ""
+msgstr "Kasuta GST-d"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Verifying the signature"
-msgstr ""
+msgstr "Allkirja kontrollimine"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Visitor"
-msgstr ""
+msgstr "Külastaja"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Visitors (signed out)"
-msgstr ""
+msgstr "Külastajad (välja logitud)"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "We answered your ticket %subject% and did not hear back from you for %hours% hours, so it was closed."
-msgstr ""
+msgstr "Vastasime teie pöördumisele %subject% ega kuulnud teist %hours% tundi, seega see suleti."
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "We answered your ticket %subject% and did not hear back from you, so it was closed."
-msgstr ""
+msgstr "Vastasime teie pöördumisele %subject% ega kuulnud teist, seega see suleti."
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "We do not need these for your account. Tick the ones you would rather not share and remove them."
-msgstr ""
+msgstr "Me ei vaja neid teie konto jaoks. Märkige need, mida eelistate mitte jagada, ja eemaldage need."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "What is saved of a person's IP address in sign-ins, activity, API calls, ticket messages and the audit log. Rate limits and blocked addresses still work; server and payment gateway addresses are always kept."
-msgstr ""
+msgstr "Mida inimese IP-aadressist salvestatakse sisselogimistes, tegevustes, API-kutsetes, pöördumiste sõnumites ja auditilogis. Piirangud ja blokeeritud aadressid töötavad edasi; serverite ja makseteenuse pakkujate aadressid säilitatakse alati."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "When"
-msgstr ""
+msgstr "Millal"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Who, whom or IP address"
-msgstr ""
+msgstr "Kes, keda või IP-aadress"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "With nothing saved, the sign-in history and audit log show no address. Addresses saved before stay as they are."
-msgstr ""
+msgstr "Kui midagi ei salvestata, ei näita sisselogimiste ajalugu ega auditilogi aadressi. Varem salvestatud aadressid jäävad, nagu on."
 
 #: src/app/themes/palisade/html/mod_cart_index.html.twig
 msgid "You may also need"
-msgstr ""
+msgstr "Võib-olla vajate ka"
 
 #: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
 msgid "You were signed out after a time without activity. Sign in again."
-msgstr ""
+msgstr "Teid logiti välja pärast passiivsust. Logige uuesti sisse."
 
 #: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
 msgid "You were signed out because your network changed. Sign in again."
-msgstr ""
+msgstr "Teid logiti välja, sest teie võrk muutus. Logige uuesti sisse."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Your API key is replaced and the Super Administrators are told."
-msgstr ""
+msgstr "Teie API-võti vahetatakse ja superadministraatoreid teavitatakse."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Your GSTIN"
-msgstr ""
+msgstr "Teie GSTIN"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Your GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
-msgstr ""
+msgstr "Teie GSTIN ei kehti. GSTIN-is on 15 märki, näiteks 19ABCDE1234F1Z5."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Your GSTIN is registered in :state: choose that state."
-msgstr ""
+msgstr "Teie GSTIN on registreeritud osariigis :state: valige see osariik."
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Your account has not been used for :months months. To protect your privacy we delete the personal details of unused accounts."
-msgstr ""
+msgstr "Teie kontot pole :months kuud kasutatud. Teie privaatsuse kaitseks kustutame kasutamata kontode isikuandmed."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Your account is locked. Check your email for the link to choose a new password."
-msgstr ""
+msgstr "Teie konto on lukus. Otsige e-postist linki uue parooli valimiseks."
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig
 msgid "Your account was just signed in to from a place it has not been used from before."
-msgstr ""
+msgstr "Teie kontole logiti just sisse kohast, kust seda pole kunagi kasutatud."
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Your account will be deleted"
-msgstr ""
+msgstr "Teie konto kustutatakse"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "Your staff account was just signed in to from a place it has not been used from before."
-msgstr ""
+msgstr "Teie töötajakontole logiti just sisse kohast, kust seda pole kunagi kasutatud."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Your state"
-msgstr ""
+msgstr "Teie osariik"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Your ticket was closed"
-msgstr ""
+msgstr "Teie pöördumine suleti"
 
 #: src/app/modules/Clientlix/Health.php
 msgid "app/modules/Clientlix/pack-manifest.json is missing: install the Clientlix release again."
-msgstr ""
+msgstr "app/modules/Clientlix/pack-manifest.json puudub: paigaldage Clientlixi väljalase uuesti."
 
 #: src/app/modules/News/templates/client/mod_news_post.html.twig
 msgid "by :name"
-msgstr ""
+msgstr "tegija :name"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "done"
-msgstr ""
+msgstr "valmis"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "failed"
-msgstr ""
+msgstr "ebaõnnestus"
 
 #: src/app/modules/Order/templates/admin/mod_order_upgrades.html.twig
 msgid "new expiry :date"
-msgstr ""
+msgstr "uus aegumine :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "no"
-msgstr ""
+msgstr "ei"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "running"
-msgstr ""
+msgstr "käimas"
 
 #: src/app/modules/Order/templates/admin/mod_order_index.html.twig src/app/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "until :date"
-msgstr ""
+msgstr "kuni :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "yes"
-msgstr ""
+msgstr "jah"

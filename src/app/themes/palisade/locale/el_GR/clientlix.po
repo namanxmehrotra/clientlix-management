@@ -35995,984 +35995,984 @@ msgstr "Nameserver 5"
 # To translate (tools/locales.py starter).
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "%staff% (%email%) said a sign-in to their account was not them. The account is signed out everywhere and its password and API key were replaced; they were emailed a link to choose a new password."
-msgstr ""
+msgstr "Ο/Η %staff% (%email%) δήλωσε ότι μια σύνδεση στον λογαριασμό του/της δεν ήταν δική του/της. Ο λογαριασμός αποσυνδέθηκε παντού και ο κωδικός πρόσβασης και το κλειδί API αντικαταστάθηκαν· στάλθηκε email με σύνδεσμο για νέο κωδικό."
 
 #: src/app/modules/Clientlix/Health.php
 msgid ":count entries checked: none changed or removed."
-msgstr ""
+msgstr "Ελέγχθηκαν :count εγγραφές: καμία δεν άλλαξε ούτε αφαιρέθηκε."
 
 #: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count waiting for the client"
-msgstr ""
+msgstr ":count περιμένουν τον πελάτη"
 
 #: src/app/modules/Order/templates/admin/mod_order_manage.html.twig src/app/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid ":days day(s)"
-msgstr ""
+msgstr ":days ημέρα(ες)"
 
 #: src/app/modules/Client/Privacy.php
 msgid ":field is needed for your account and cannot be removed."
-msgstr ""
+msgstr "Το :field χρειάζεται για τον λογαριασμό σας και δεν μπορεί να αφαιρεθεί."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "A SAC code has 4 to 8 digits, for example 998315."
-msgstr ""
+msgstr "Ένας κωδικός SAC έχει 4 έως 8 ψηφία, για παράδειγμα 998315."
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "A menu can have at most :max links."
-msgstr ""
+msgstr "Ένα μενού μπορεί να έχει έως :max συνδέσμους."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "A session not used for this long is signed out. 0 is off. Every session also ends at the session lifespan in config.php."
-msgstr ""
+msgstr "Μια περίοδος σύνδεσης που δεν χρησιμοποιείται τόσο καιρό αποσυνδέεται. 0 σημαίνει ανενεργό. Κάθε περίοδος λήγει επίσης στη διάρκεια ζωής περιόδου του config.php."
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "A sign-in from a country or network the account has not used in 90 days emails its owner at once, with a \"This was not me\" button that signs the account out everywhere and replaces its password. At most 3 of these emails an hour per account."
-msgstr ""
+msgstr "Μια σύνδεση από χώρα ή δίκτυο που ο λογαριασμός δεν έχει χρησιμοποιήσει για 90 ημέρες στέλνει αμέσως email στον κάτοχο, με κουμπί «Δεν ήμουν εγώ» που αποσυνδέει τον λογαριασμό παντού και αντικαθιστά τον κωδικό. Έως 3 τέτοια email την ώρα ανά λογαριασμό."
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "A staff account was locked"
-msgstr ""
+msgstr "Ένας λογαριασμός προσωπικού κλειδώθηκε"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "A staff session that moves to another country or network is signed out, so a stolen session cookie does not work from another computer. Staff on mobile data that changes network may have to sign in again."
-msgstr ""
+msgstr "Μια περίοδος σύνδεσης προσωπικού που μεταφέρεται σε άλλη χώρα ή δίκτυο αποσυνδέεται, ώστε ένα κλεμμένο cookie να μη λειτουργεί από άλλον υπολογιστή. Όσοι χρησιμοποιούν δεδομένα κινητής που αλλάζουν δίκτυο ίσως χρειαστεί να συνδεθούν ξανά."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Accounts"
-msgstr ""
+msgstr "Λογαριασμοί"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Accounts with no sign-in, order, invoice or ticket for this long get an email; 30 days later, if still unused, they are anonymized. Accounts with live services or unpaid invoices are never touched."
-msgstr ""
+msgstr "Οι λογαριασμοί χωρίς σύνδεση, παραγγελία, τιμολόγιο ή αίτημα για αυτό το διάστημα λαμβάνουν email· 30 ημέρες αργότερα, αν παραμένουν αχρησιμοποίητοι, ανωνυμοποιούνται. Λογαριασμοί με ενεργές υπηρεσίες ή απλήρωτα τιμολόγια δεν αγγίζονται ποτέ."
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Add link"
-msgstr ""
+msgstr "Προσθήκη συνδέσμου"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "All events"
-msgstr ""
+msgstr "Όλα τα συμβάντα"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "Amount in words"
-msgstr ""
+msgstr "Ποσό ολογράφως"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "An export of services is zero-rated when it is paid in foreign currency. Most businesses file a Letter of Undertaking (LUT) each year and charge no GST."
-msgstr ""
+msgstr "Η εξαγωγή υπηρεσιών έχει μηδενικό συντελεστή όταν πληρώνεται σε ξένο νόμισμα. Οι περισσότερες επιχειρήσεις υποβάλλουν κάθε χρόνο Letter of Undertaking (LUT) και δεν χρεώνουν GST."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "An update or restore is running. Wait for it to finish and try again."
-msgstr ""
+msgstr "Εκτελείται ενημέρωση ή επαναφορά. Περιμένετε να ολοκληρωθεί και δοκιμάστε ξανά."
 
 #: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Answered tickets"
-msgstr ""
+msgstr "Απαντημένα αιτήματα"
 
 #: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
 msgid "At least :amount."
-msgstr ""
+msgstr "Τουλάχιστον :amount."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "At most 50 accounts are warned a day."
-msgstr ""
+msgstr "Ειδοποιούνται έως 50 λογαριασμοί την ημέρα."
 
 #: src/app/modules/Security/Controller/Admin.php src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Audit log"
-msgstr ""
+msgstr "Αρχείο ελέγχου"
 
 #: src/app/modules/Clientlix/Health.php
 msgid "Audit log intact"
-msgstr ""
+msgstr "Το αρχείο ελέγχου είναι ακέραιο"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Audit log settings saved."
-msgstr ""
+msgstr "Οι ρυθμίσεις του αρχείου ελέγχου αποθηκεύτηκαν."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Backing up the database and files"
-msgstr ""
+msgstr "Αντίγραφο ασφαλείας βάσης δεδομένων και αρχείων"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Backup file (.sql.gz)"
-msgstr ""
+msgstr "Αρχείο αντιγράφου (.sql.gz)"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Backup of the update from :from to :to, made :when."
-msgstr ""
+msgstr "Αντίγραφο της ενημέρωσης από :from σε :to, δημιουργήθηκε :when."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "By"
-msgstr ""
+msgstr "Από"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Cart Suggestions"
-msgstr ""
+msgstr "Προτάσεις καλαθιού"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Carts nobody changed for this long are removed on the cron run. 0 keeps every cart."
-msgstr ""
+msgstr "Καλάθια που κανείς δεν άλλαξε τόσο καιρό αφαιρούνται στην εκτέλεση του cron. 0 κρατά όλα τα καλάθια."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Charge GST as CGST and SGST within your state and IGST to other states. Unpaid invoices are proforma invoices; a paid invoice becomes a tax invoice numbered in the financial year series."
-msgstr ""
+msgstr "Χρεώστε GST ως CGST και SGST μέσα στην πολιτεία σας και ως IGST σε άλλες πολιτείες. Τα απλήρωτα τιμολόγια είναι προτιμολόγια· ένα πληρωμένο τιμολόγιο γίνεται φορολογικό τιμολόγιο αριθμημένο στη σειρά του οικονομικού έτους."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Charge IGST"
-msgstr ""
+msgstr "Χρέωση IGST"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Check the log"
-msgstr ""
+msgstr "Έλεγχος αρχείου"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Check what the account did in the audit log, and its recent staff activity."
-msgstr ""
+msgstr "Δείτε στο αρχείο ελέγχου τι έκανε ο λογαριασμός και την πρόσφατη δραστηριότητά του."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Checking the release"
-msgstr ""
+msgstr "Έλεγχος έκδοσης"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "Choose a backup to restore."
-msgstr ""
+msgstr "Επιλέξτε αντίγραφο για επαναφορά."
 
 #: src/app/modules/Client/Privacy.php
 msgid "Choose the details to remove."
-msgstr ""
+msgstr "Επιλέξτε τα στοιχεία προς αφαίρεση."
 
 #: src/app/modules/Clientlix/SignInSecurity.php
 msgid "Choose who gets an email about a sign-in from a new place."
-msgstr ""
+msgstr "Επιλέξτε ποιος λαμβάνει email για σύνδεση από νέο μέρος."
 
 #: src/app/modules/Clientlix/Api/Admin.php
 msgid "Choose whose sessions to end."
-msgstr ""
+msgstr "Επιλέξτε ποιων οι περίοδοι σύνδεσης θα τερματιστούν."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Choose your state."
-msgstr ""
+msgstr "Επιλέξτε την πολιτεία σας."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Client sessions ended."
-msgstr ""
+msgstr "Οι περίοδοι σύνδεσης πελατών τερματίστηκαν."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Clients in this state pay CGST and SGST; clients in other states pay IGST."
-msgstr ""
+msgstr "Οι πελάτες αυτής της πολιτείας πληρώνουν CGST και SGST· οι πελάτες άλλων πολιτειών πληρώνουν IGST."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Clients outside India"
-msgstr ""
+msgstr "Πελάτες εκτός Ινδίας"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Clients, minutes"
-msgstr ""
+msgstr "Πελάτες, λεπτά"
 
 #: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
 msgid "Configuration for the :name preset"
-msgstr ""
+msgstr "Ρύθμιση της προεπιλογής :name"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Credit notes"
-msgstr ""
+msgstr "Πιστωτικά σημειώματα"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Custom client fields"
-msgstr ""
+msgstr "Προσαρμοσμένα πεδία πελάτη"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Database restored. The database as it was is kept on this server. Sign in again if you are asked to."
-msgstr ""
+msgstr "Η βάση δεδομένων επαναφέρθηκε. Η προηγούμενη βάση φυλάσσεται σε αυτόν τον διακομιστή. Συνδεθείτε ξανά αν σας ζητηθεί."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Document"
-msgstr ""
+msgstr "Έγγραφο"
 
 #: src/app/modules/Servicedownloadable/templates/client/mod_servicedownloadable_manage.html.twig
 msgid "Download :file"
-msgstr ""
+msgstr "Λήψη :file"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Download a ZIP file of the personal data we keep about you: your profile, orders, invoices (with their PDFs), payments, tickets and the emails we sent you."
-msgstr ""
+msgstr "Κατεβάστε ένα αρχείο ZIP με τα προσωπικά δεδομένα που κρατάμε για εσάς: προφίλ, παραγγελίες, τιμολόγια (με τα PDF τους), πληρωμές, αιτήματα και τα email που σας στείλαμε."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Downloading"
-msgstr ""
+msgstr "Λήψη σε εξέλιξη"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "Email about a sign-in from a new place"
-msgstr ""
+msgstr "Email για σύνδεση από νέο μέρος"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Ends sessions at once, for example after a password was leaked. They have to sign in again."
-msgstr ""
+msgstr "Τερματίζει αμέσως τις περιόδους σύνδεσης, για παράδειγμα μετά από διαρροή κωδικού. Πρέπει να συνδεθείτε ξανά."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Engine"
-msgstr ""
+msgstr "Μηχανή αναζήτησης"
 
 #: src/app/modules/Clientlix/SessionGuard.php
 msgid "Enter 0 to :max minutes (0 is off)."
-msgstr ""
+msgstr "Εισαγάγετε 0 έως :max λεπτά (0 σημαίνει ανενεργό)."
 
 #: src/app/modules/Client/CustomFields.php
 msgid "Enter a date (YYYY-MM-DD) for :field."
-msgstr ""
+msgstr "Εισαγάγετε ημερομηνία (ΕΕΕΕ-ΜΜ-ΗΗ) για :field."
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Enter a page of this site (starting with /) or an https:// address."
-msgstr ""
+msgstr "Εισαγάγετε σελίδα αυτού του ιστότοπου (που αρχίζει με /) ή διεύθυνση https://."
 
 #: src/app/modules/Product/Service.php
 msgid "Enter the minimum and suggested prices as amounts of 0 or more."
-msgstr ""
+msgstr "Εισαγάγετε την ελάχιστη και την προτεινόμενη τιμή ως ποσά 0 ή μεγαλύτερα."
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "Enter the price you want to pay."
-msgstr ""
+msgstr "Εισαγάγετε την τιμή που θέλετε να πληρώσετε."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Entry #%id% was changed, or an entry before it was removed, outside Clientlix. Look at the database access of this server."
-msgstr ""
+msgstr "Η εγγραφή #%id% άλλαξε, ή αφαιρέθηκε προηγούμενη εγγραφή, εκτός Clientlix. Ελέγξτε την πρόσβαση στη βάση δεδομένων αυτού του διακομιστή."
 
 #: src/app/modules/Clientlix/Health.php
 msgid "Entry #:id of the audit log was changed, or an entry before it removed, outside Clientlix."
-msgstr ""
+msgstr "Η εγγραφή #:id του αρχείου ελέγχου άλλαξε, ή αφαιρέθηκε προηγούμενη, εκτός Clientlix."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Erase after :months months unused"
-msgstr ""
+msgstr "Διαγραφή μετά από :months μήνες αχρησιμοποίητο"
 
 #: src/app/themes/admin_default/html/error.html.twig src/app/themes/palisade/html/error.html.twig
 msgid "Error %code%"
-msgstr ""
+msgstr "Σφάλμα %code%"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Event"
-msgstr ""
+msgstr "Συμβάν"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Events"
-msgstr ""
+msgstr "Συμβάντα"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Every device signed in to it is signed out, this one too."
-msgstr ""
+msgstr "Όλες οι συνδεδεμένες συσκευές αποσυνδέονται, και αυτή."
 
 #: src/app/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Expired :time ago"
-msgstr ""
+msgstr "Έληξε πριν από :time"
 
 #: src/app/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/app/modules/Client/templates/client/mod_client_users_page.html.twig src/app/themes/palisade/html/mod_index_dashboard.html.twig …
 msgid "Expires :date"
-msgstr ""
+msgstr "Λήγει :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Export CSV"
-msgstr ""
+msgstr "Εξαγωγή CSV"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Export under LUT: no GST"
-msgstr ""
+msgstr "Εξαγωγή με LUT: χωρίς GST"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Filter"
-msgstr ""
+msgstr "Φίλτρο"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Finishing"
-msgstr ""
+msgstr "Ολοκλήρωση"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST (India)"
-msgstr ""
+msgstr "GST (Ινδία)"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "GST Sales Register"
-msgstr ""
+msgstr "Μητρώο πωλήσεων GST"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST invoicing"
-msgstr ""
+msgstr "Τιμολόγηση GST"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST rate"
-msgstr ""
+msgstr "Συντελεστής GST"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "GSTIN"
-msgstr ""
+msgstr "GSTIN"
 
 #: src/app/modules/Clientlix/SessionGuard.php
 msgid "Give staff at least 5 minutes, or 0 to switch the time-out off."
-msgstr ""
+msgstr "Δώστε στο προσωπικό τουλάχιστον 5 λεπτά, ή 0 για να απενεργοποιήσετε το χρονικό όριο."
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Give the link a label of up to 60 characters."
-msgstr ""
+msgstr "Δώστε στον σύνδεσμο ετικέτα έως 60 χαρακτήρες."
 
 #: src/app/modules/Order/templates/client/mod_order_manage.html.twig
 msgid "I would like to upgrade :service"
-msgstr ""
+msgstr "Θέλω να αναβαθμίσω το :service"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "IP Addresses"
-msgstr ""
+msgstr "Διευθύνσεις IP"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "If it was not, someone knows your password. Lock your account: every device is signed out and you choose a new password."
-msgstr ""
+msgstr "Αν όχι, κάποιος γνωρίζει τον κωδικό σας. Κλειδώστε τον λογαριασμό: όλες οι συσκευές αποσυνδέονται και επιλέγετε νέο κωδικό."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "If it was you, close this page: nothing changes."
-msgstr ""
+msgstr "Αν ήσασταν εσείς, κλείστε αυτή τη σελίδα: τίποτα δεν αλλάζει."
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "If this was you, there is nothing to do."
-msgstr ""
+msgstr "Αν ήσασταν εσείς, δεν χρειάζεται να κάνετε κάτι."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "In the default currency. Empty or 0: any amount above zero."
-msgstr ""
+msgstr "Στο προεπιλεγμένο νόμισμα. Κενό ή 0: οποιοδήποτε ποσό πάνω από μηδέν."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "IndexNow engines share what they receive, so the IndexNow hub alone reaches them all. Google takes no pings: add the sitemap in Google Search Console instead."
-msgstr ""
+msgstr "Οι μηχανές IndexNow μοιράζονται ό,τι λαμβάνουν, οπότε αρκεί ο κόμβος IndexNow για να φτάσει σε όλες. Η Google δεν δέχεται pings: προσθέστε τον χάρτη ιστότοπου στο Google Search Console."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Invoice and credit note prefixes have 1 to 3 letters or digits, so a number has 16 characters at most (GST rule 46)."
-msgstr ""
+msgstr "Τα προθέματα τιμολογίων και πιστωτικών σημειωμάτων έχουν 1 έως 3 γράμματα ή ψηφία, ώστε ένας αριθμός να έχει έως 16 χαρακτήρες (κανόνας GST 46)."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Invoices and credit notes need different prefixes."
-msgstr ""
+msgstr "Τα τιμολόγια και τα πιστωτικά σημειώματα χρειάζονται διαφορετικά προθέματα."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "It cannot be rolled back now: the version running is not the one that update installed, or the backup is incomplete."
-msgstr ""
+msgstr "Δεν είναι δυνατή η επαναφορά τώρα: η τρέχουσα έκδοση δεν είναι αυτή που εγκατέστησε η ενημέρωση ή το αντίγραφο είναι ελλιπές."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "It was not me: lock my account"
-msgstr ""
+msgstr "Δεν ήμουν εγώ: κλείδωμα του λογαριασμού μου"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Its password stops working; we email you a link to choose a new one."
-msgstr ""
+msgstr "Ο κωδικός παύει να λειτουργεί· σας στέλνουμε σύνδεσμο για να επιλέξετε νέο."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Keep the audit log for"
-msgstr ""
+msgstr "Διατήρηση αρχείου ελέγχου για"
 
 #: src/app/modules/Clientlix/AuditLog.php
 msgid "Keep the audit log for 30 to :max days."
-msgstr ""
+msgstr "Διατηρήστε το αρχείο ελέγχου 30 έως :max ημέρες."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Keep them"
-msgstr ""
+msgstr "Διατήρηση"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "LUT ARN (optional)"
-msgstr ""
+msgstr "LUT ARN (προαιρετικό)"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Let the client choose the price"
-msgstr ""
+msgstr "Ο πελάτης επιλέγει την τιμή"
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Link :n: :reason"
-msgstr ""
+msgstr "Σύνδεσμος :n: :reason"
 
 #: src/app/modules/Client/templates/client/mod_client_google_link.html.twig
 msgid "Linked on :date"
-msgstr ""
+msgstr "Συνδέθηκε :date"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Links in the client area's side menu or top bar: a page of this site (/page/about) or an https:// address. They show in this order."
-msgstr ""
+msgstr "Σύνδεσμοι στο πλευρικό μενού ή την επάνω γραμμή της περιοχής πελατών: σελίδα αυτού του ιστότοπου (/page/about) ή διεύθυνση https://. Εμφανίζονται με αυτή τη σειρά."
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Loads a database backup back: one listed above, or a .sql.gz made by Clientlix."
-msgstr ""
+msgstr "Φορτώνει ξανά ένα αντίγραφο της βάσης δεδομένων: ένα από τα παραπάνω ή ένα .sql.gz που δημιούργησε το Clientlix."
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Locked at %time% from %ip%."
-msgstr ""
+msgstr "Κλειδώθηκε στις %time% από %ip%."
 
 #: src/app/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 msgid "Manage :domain"
-msgstr ""
+msgstr "Διαχείριση :domain"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Menu links saved."
-msgstr ""
+msgstr "Οι σύνδεσμοι μενού αποθηκεύτηκαν."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Minimum price"
-msgstr ""
+msgstr "Ελάχιστη τιμή"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Name Your Price"
-msgstr ""
+msgstr "Ορίστε την τιμή σας"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "New sign-in email"
-msgstr ""
+msgstr "Email νέας σύνδεσης"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "New sign-in to your account"
-msgstr ""
+msgstr "Νέα σύνδεση στον λογαριασμό σας"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "New tab"
-msgstr ""
+msgstr "Νέα καρτέλα"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "No events match."
-msgstr ""
+msgstr "Κανένα συμβάν δεν ταιριάζει."
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "No menu links yet."
-msgstr ""
+msgstr "Δεν υπάρχουν ακόμη σύνδεσμοι μενού."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "No pings since 2023: submit the sitemap in Google Search Console."
-msgstr ""
+msgstr "Χωρίς pings από το 2023: υποβάλετε τον χάρτη ιστότοπου στο Google Search Console."
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "No release key is set (update.release_key in config.php), so Clientlix cannot check that this release is genuine. Update canceled for security reasons."
-msgstr ""
+msgstr "Δεν έχει οριστεί κλειδί έκδοσης (update.release_key στο config.php), οπότε το Clientlix δεν μπορεί να ελέγξει αν η έκδοση είναι γνήσια. Η ενημέρωση ακυρώθηκε για λόγους ασφαλείας."
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Not pinged yet"
-msgstr ""
+msgstr "Δεν έχει σταλεί ping ακόμη"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Nothing"
-msgstr ""
+msgstr "Τίποτα"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Number series"
-msgstr ""
+msgstr "Σειρές αρίθμησης"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Older entries are removed by cron. Export the log first if you need it for longer."
-msgstr ""
+msgstr "Οι παλαιότερες εγγραφές αφαιρούνται από το cron. Εξαγάγετε πρώτα το αρχείο αν το χρειάζεστε περισσότερο."
 
 #: src/app/modules/Security/Controller/Admin.php
 msgid "Only Super Administrators can read the audit log."
-msgstr ""
+msgstr "Μόνο οι Υπερδιαχειριστές μπορούν να διαβάσουν το αρχείο ελέγχου."
 
 #: src/app/modules/Client/Api/Client.php
 msgid "Only the account owner can change this."
-msgstr ""
+msgstr "Μόνο ο κάτοχος του λογαριασμού μπορεί να το αλλάξει."
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Open the audit log"
-msgstr ""
+msgstr "Άνοιγμα αρχείου ελέγχου"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Opted in"
-msgstr ""
+msgstr "Εγγεγραμμένος"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Opted out"
-msgstr ""
+msgstr "Διαγραμμένος από τη λίστα"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Optional Details"
-msgstr ""
+msgstr "Προαιρετικά στοιχεία"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Ping"
-msgstr ""
+msgstr "Ping"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Ping :engine automatically"
-msgstr ""
+msgstr "Αυτόματο ping στο :engine"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Place"
-msgstr ""
+msgstr "Τοποθεσία"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig …
 msgid "Place of supply"
-msgstr ""
+msgstr "Τόπος παροχής"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Printed on each invoice line: 998315 is hosting and IT infrastructure, 998319 other IT services. A product may have its own."
-msgstr ""
+msgstr "Τυπώνεται σε κάθε γραμμή τιμολογίου: 998315 είναι φιλοξενία και υποδομή IT, 998319 άλλες υπηρεσίες IT. Ένα προϊόν μπορεί να έχει δικό του."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Printed on every invoice. It is also your company tax number in the company details."
-msgstr ""
+msgstr "Τυπώνεται σε κάθε τιμολόγιο. Είναι επίσης ο αριθμός φορολογικού μητρώου της εταιρείας σας στα στοιχεία της."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Products the cart page suggests when this one is in the cart (up to 4 are shown)."
-msgstr ""
+msgstr "Προϊόντα που προτείνει η σελίδα καλαθιού όταν αυτό είναι στο καλάθι (εμφανίζονται έως 4)."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Puts back version :from: its files and the database as it was before the update. Everything saved since the update (orders, payments, tickets) is lost, and you will need to sign in again. The database as it is now is backed up first."
-msgstr ""
+msgstr "Επαναφέρει την έκδοση :from: τα αρχεία της και τη βάση δεδομένων όπως ήταν πριν την ενημέρωση. Ό,τι αποθηκεύτηκε από τότε (παραγγελίες, πληρωμές, αιτήματα) χάνεται και θα χρειαστεί να συνδεθείτε ξανά. Πρώτα δημιουργείται αντίγραφο της τρέχουσας βάσης."
 
 #: src/app/modules/Invoice/Reports.php
 msgid "Rate"
-msgstr ""
+msgstr "Συντελεστής"
 
 #: src/app/modules/Support/templates/admin/mod_support_ticket_message_files.html.twig
 msgid "Remove :name"
-msgstr ""
+msgstr "Αφαίρεση :name"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Remove selected"
-msgstr ""
+msgstr "Αφαίρεση επιλεγμένων"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Remove these details?"
-msgstr ""
+msgstr "Αφαίρεση αυτών των στοιχείων;"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Remove unused carts after"
-msgstr ""
+msgstr "Αφαίρεση αχρησιμοποίητων καλαθιών μετά από"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Removed"
-msgstr ""
+msgstr "Αφαιρέθηκε"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Replaces the tax rules with GST. Turning it on also turns tax on."
-msgstr ""
+msgstr "Αντικαθιστά τους φορολογικούς κανόνες με GST. Η ενεργοποίηση ενεργοποιεί και τους φόρους."
 
 #: src/app/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "Respond as :name"
-msgstr ""
+msgstr "Απάντηση ως :name"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restore from a file…"
-msgstr ""
+msgstr "Επαναφορά από αρχείο…"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restore the database"
-msgstr ""
+msgstr "Επαναφορά βάσης δεδομένων"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restoring… keep this page open."
-msgstr ""
+msgstr "Επαναφορά… κρατήστε αυτή τη σελίδα ανοιχτή."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Roll back the last update"
-msgstr ""
+msgstr "Αναίρεση της τελευταίας ενημέρωσης"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Roll back to :from"
-msgstr ""
+msgstr "Επιστροφή στην :from"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Rolled back. Sign in again."
-msgstr ""
+msgstr "Έγινε αναίρεση. Συνδεθείτε ξανά."
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "SAC"
-msgstr ""
+msgstr "SAC"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "SAC code for each product"
-msgstr ""
+msgstr "Κωδικός SAC για κάθε προϊόν"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "SAC codes"
-msgstr ""
+msgstr "Κωδικοί SAC"
 
 #: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
 msgid "Save :percent%"
-msgstr ""
+msgstr "Εξοικονομήστε :percent%"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Save GST settings"
-msgstr ""
+msgstr "Αποθήκευση ρυθμίσεων GST"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Search engines"
-msgstr ""
+msgstr "Μηχανές αναζήτησης"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Secure your account"
-msgstr ""
+msgstr "Προστατέψτε τον λογαριασμό σας"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Sent :date"
-msgstr ""
+msgstr "Στάλθηκε :date"
 
 #: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
 msgid "Settings for :name"
-msgstr ""
+msgstr "Ρυθμίσεις για :name"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Show savings on longer billing cycles"
-msgstr ""
+msgstr "Εμφάνιση εξοικονόμησης σε μεγαλύτερους κύκλους χρέωσης"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Shown to"
-msgstr ""
+msgstr "Εμφανίζεται σε"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Side menu"
-msgstr ""
+msgstr "Πλευρικό μενού"
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Sign in before :date to keep your account. If you do nothing, your name, email, address and phone are erased on that date; invoices are kept as the law asks."
-msgstr ""
+msgstr "Συνδεθείτε πριν από :date για να κρατήσετε τον λογαριασμό σας. Αν δεν κάνετε τίποτα, εκείνη την ημέρα θα διαγραφούν το όνομα, το email, η διεύθυνση και το τηλέφωνό σας· τα τιμολόγια διατηρούνται όπως ορίζει ο νόμος."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out all clients"
-msgstr ""
+msgstr "Αποσύνδεση όλων των πελατών"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out all other staff sessions"
-msgstr ""
+msgstr "Αποσύνδεση όλων των άλλων περιόδων προσωπικού"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out every client now?"
-msgstr ""
+msgstr "Αποσύνδεση όλων των πελατών τώρα;"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out every staff session but this one, now?"
-msgstr ""
+msgstr "Αποσύνδεση τώρα όλων των περιόδων προσωπικού εκτός από αυτή;"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out everyone"
-msgstr ""
+msgstr "Αποσύνδεση όλων"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out when idle"
-msgstr ""
+msgstr "Αποσύνδεση λόγω αδράνειας"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign staff out when their network changes"
-msgstr ""
+msgstr "Αποσύνδεση προσωπικού όταν αλλάζει το δίκτυό του"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Sign-ins, account and security changes, who made them and from where. Kept for %days% days; each entry is chained to the one before it, so a changed or removed entry shows up in the check."
-msgstr ""
+msgstr "Συνδέσεις, αλλαγές λογαριασμών και ασφάλειας, ποιος τις έκανε και από πού. Διατηρούνται %days% ημέρες· κάθε εγγραφή συνδέεται με την προηγούμενη, οπότε μια αλλαγμένη ή αφαιρεμένη εγγραφή φαίνεται στον έλεγχο."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Someone signed in to %email% from a place we had not seen before. If it was not you, lock the account now:"
-msgstr ""
+msgstr "Κάποιος συνδέθηκε στο %email% από μέρος που δεν έχουμε ξαναδεί. Αν δεν ήσασταν εσείς, κλειδώστε τώρα τον λογαριασμό:"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff network lock"
-msgstr ""
+msgstr "Κλείδωμα δικτύου προσωπικού"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff sessions ended."
-msgstr ""
+msgstr "Οι περίοδοι σύνδεσης προσωπικού τερματίστηκαν."
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff, minutes"
-msgstr ""
+msgstr "Προσωπικό, λεπτά"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Still need help? Reply to the ticket or open a new one at any time."
-msgstr ""
+msgstr "Χρειάζεστε ακόμη βοήθεια; Απαντήστε στο αίτημα ή ανοίξτε νέο οποιαδήποτε στιγμή."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Suggested price"
-msgstr ""
+msgstr "Προτεινόμενη τιμή"
 
 #: src/app/modules/Client/Privacy.php
 msgid "Tax ID (GSTIN or VAT)"
-msgstr ""
+msgstr "ΑΦΜ (GSTIN ή ΦΠΑ)"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Tax invoices"
-msgstr ""
+msgstr "Φορολογικά τιμολόγια"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "Tax invoices and credit notes paid in a period with their GSTIN, place of supply and CGST, SGST and IGST, for GSTR-1."
-msgstr ""
+msgstr "Φορολογικά τιμολόγια και πιστωτικά σημειώματα που πληρώθηκαν σε μια περίοδο, με GSTIN, τόπο παροχής και CGST, SGST και IGST, για το GSTR-1."
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig …
 msgid "Taxable value"
-msgstr ""
+msgstr "Φορολογητέα αξία"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Tell search engines when pages change (checked on every cron run)"
-msgstr ""
+msgstr "Ενημέρωση μηχανών αναζήτησης όταν αλλάζουν σελίδες (ελέγχεται σε κάθε εκτέλεση cron)"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "That backup is not on this server."
-msgstr ""
+msgstr "Αυτό το αντίγραφο δεν βρίσκεται σε αυτόν τον διακομιστή."
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "That price is too high."
-msgstr ""
+msgstr "Αυτή η τιμή είναι πολύ υψηλή."
 
 #: src/app/modules/Invoice/Gst.php
 msgid "The GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
-msgstr ""
+msgstr "Το GSTIN δεν είναι έγκυρο. Ένα GSTIN έχει 15 χαρακτήρες, για παράδειγμα 19ABCDE1234F1Z5."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "The LUT ARN may only have letters, digits, slashes and dashes (30 at most)."
-msgstr ""
+msgstr "Το LUT ARN επιτρέπεται να περιέχει μόνο γράμματα, ψηφία, κάθετους και παύλες (έως 30)."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "The amount the order page starts with."
-msgstr ""
+msgstr "Το ποσό με το οποίο ξεκινά η σελίδα παραγγελίας."
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "The client types the price on the order page, at least the minimum. The order, its invoices and its renewals use that price; the price list above is then only shown in the store."
-msgstr ""
+msgstr "Ο πελάτης πληκτρολογεί την τιμή στη σελίδα παραγγελίας, τουλάχιστον την ελάχιστη. Η παραγγελία, τα τιμολόγια και οι ανανεώσεις της χρησιμοποιούν αυτή την τιμή· ο τιμοκατάλογος παραπάνω εμφανίζεται τότε μόνο στο κατάστημα."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "The database backup of the last update is incomplete: nothing was changed."
-msgstr ""
+msgstr "Το αντίγραφο της βάσης δεδομένων της τελευταίας ενημέρωσης είναι ελλιπές: δεν άλλαξε τίποτα."
 
 #: src/app/modules/Clientlix/Branding.php
 msgid "The folder :dir could not be created: check that the site can write to public/uploads."
-msgstr ""
+msgstr "Ο φάκελος :dir δεν μπόρεσε να δημιουργηθεί: ελέγξτε ότι ο ιστότοπος μπορεί να γράψει στο public/uploads."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "The log is intact: %count% entries checked, none changed or removed."
-msgstr ""
+msgstr "Το αρχείο είναι ακέραιο: ελέγχθηκαν %count% εγγραφές, καμία δεν άλλαξε ούτε αφαιρέθηκε."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The network only (203.0.113.0)"
-msgstr ""
+msgstr "Μόνο το δίκτυο (203.0.113.0)"
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "The price must be at least :amount."
-msgstr ""
+msgstr "Η τιμή πρέπει να είναι τουλάχιστον :amount."
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "The release is not signed with your release key. Update canceled for security reasons."
-msgstr ""
+msgstr "Η έκδοση δεν είναι υπογεγραμμένη με το κλειδί έκδοσής σας. Η ενημέρωση ακυρώθηκε για λόγους ασφαλείας."
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "The store and the order page show \"Save 17%\" next to a cycle that costs less than paying monthly."
-msgstr ""
+msgstr "Το κατάστημα και η σελίδα παραγγελίας εμφανίζουν «Εξοικονομήστε 17%» δίπλα σε κύκλο που κοστίζει λιγότερο από τη μηνιαία πληρωμή."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "The total rate. Within your state it is split in half between CGST and SGST."
-msgstr ""
+msgstr "Ο συνολικός συντελεστής. Μέσα στην πολιτεία σας μοιράζεται εξίσου σε CGST και SGST."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The whole address"
-msgstr ""
+msgstr "Ολόκληρη η διεύθυνση"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "The whole database is replaced by the backup: orders, payments, tickets and changes saved since it was made are lost. The site is closed while it runs. The database as it is now is backed up first and kept on this server."
-msgstr ""
+msgstr "Όλη η βάση δεδομένων αντικαθίσταται από το αντίγραφο: παραγγελίες, πληρωμές, αιτήματα και αλλαγές που αποθηκεύτηκαν από τότε χάνονται. Ο ιστότοπος είναι κλειστός όσο διαρκεί. Πρώτα δημιουργείται αντίγραφο της τρέχουσας βάσης και φυλάσσεται σε αυτόν τον διακομιστή."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "There is no update to roll back: the backup of the update to the version running now is missing."
-msgstr ""
+msgstr "Δεν υπάρχει ενημέρωση για αναίρεση: λείπει το αντίγραφο της ενημέρωσης στην τρέχουσα έκδοση."
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "They are erased from your profile. You can add them again at any time."
-msgstr ""
+msgstr "Διαγράφονται από το προφίλ σας. Μπορείτε να τα προσθέσετε ξανά οποιαδήποτε στιγμή."
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "This is a computer-generated invoice and needs no signature."
-msgstr ""
+msgstr "Αυτό είναι τιμολόγιο που δημιουργήθηκε από υπολογιστή και δεν χρειάζεται υπογραφή."
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "This is not a complete Clientlix database backup (.sql.gz): nothing was changed."
-msgstr ""
+msgstr "Αυτό δεν είναι πλήρες αντίγραφο βάσης δεδομένων Clientlix (.sql.gz): δεν άλλαξε τίποτα."
 
 #: src/app/modules/Clientlix/SignInAlerts.php
 msgid "This link is not valid or has expired."
-msgstr ""
+msgstr "Ο σύνδεσμος δεν είναι έγκυρος ή έχει λήξει."
 
 #: src/app/modules/Clientlix/SignInAlerts.php src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "This link is not valid or has expired. Sign in and change your password if you think someone else used your account."
-msgstr ""
+msgstr "Ο σύνδεσμος δεν είναι έγκυρος ή έχει λήξει. Συνδεθείτε και αλλάξτε τον κωδικό σας αν πιστεύετε ότι κάποιος άλλος χρησιμοποίησε τον λογαριασμό σας."
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "This was not me"
-msgstr ""
+msgstr "Δεν ήμουν εγώ"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Ticket #%id% was closed after no reply."
-msgstr ""
+msgstr "Το αίτημα #%id% έκλεισε λόγω έλλειψης απάντησης."
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Top bar"
-msgstr ""
+msgstr "Επάνω γραμμή"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Type :word to confirm"
-msgstr ""
+msgstr "Πληκτρολογήστε :word για επιβεβαίωση"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "Type :word to confirm."
-msgstr ""
+msgstr "Πληκτρολογήστε :word για επιβεβαίωση."
 
 #: src/app/modules/Client/Privacy.php
 msgid "Unknown profile detail."
-msgstr ""
+msgstr "Άγνωστο στοιχείο προφίλ."
 
 #: src/app/modules/Seo/Service.php
 msgid "Unknown search engine."
-msgstr ""
+msgstr "Άγνωστη μηχανή αναζήτησης."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Unpacking the new files"
-msgstr ""
+msgstr "Αποσυμπίεση των νέων αρχείων"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Unused Accounts"
-msgstr ""
+msgstr "Αχρησιμοποίητοι λογαριασμοί"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Up to 3 letters or digits. Numbers start again at 0001 every 1 April, for example MLX/2026-27/0001."
-msgstr ""
+msgstr "Έως 3 γράμματα ή ψηφία. Οι αριθμοί ξεκινούν ξανά από 0001 κάθε 1η Απριλίου, για παράδειγμα MLX/2026-27/0001."
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "Updates need the PHP sodium extension to check the release signature. Update canceled for security reasons."
-msgstr ""
+msgstr "Οι ενημερώσεις χρειάζονται την επέκταση PHP sodium για τον έλεγχο της υπογραφής της έκδοσης. Η ενημέρωση ακυρώθηκε για λόγους ασφαλείας."
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Updating the database"
-msgstr ""
+msgstr "Ενημέρωση βάσης δεδομένων"
 
 #: src/app/modules/Clientlix/Api/Admin.php
 msgid "Upload a Clientlix database backup (.sql.gz)."
-msgstr ""
+msgstr "Ανεβάστε αντίγραφο βάσης δεδομένων Clientlix (.sql.gz)."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Use GST"
-msgstr ""
+msgstr "Χρήση GST"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Verifying the signature"
-msgstr ""
+msgstr "Έλεγχος υπογραφής"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Visitor"
-msgstr ""
+msgstr "Επισκέπτης"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Visitors (signed out)"
-msgstr ""
+msgstr "Επισκέπτες (αποσυνδεδεμένοι)"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "We answered your ticket %subject% and did not hear back from you for %hours% hours, so it was closed."
-msgstr ""
+msgstr "Απαντήσαμε στο αίτημά σας %subject% και δεν λάβαμε νέα σας για %hours% ώρες, οπότε έκλεισε."
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "We answered your ticket %subject% and did not hear back from you, so it was closed."
-msgstr ""
+msgstr "Απαντήσαμε στο αίτημά σας %subject% και δεν λάβαμε νέα σας, οπότε έκλεισε."
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "We do not need these for your account. Tick the ones you would rather not share and remove them."
-msgstr ""
+msgstr "Δεν τα χρειαζόμαστε για τον λογαριασμό σας. Επιλέξτε όσα προτιμάτε να μη μοιράζεστε και αφαιρέστε τα."
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "What is saved of a person's IP address in sign-ins, activity, API calls, ticket messages and the audit log. Rate limits and blocked addresses still work; server and payment gateway addresses are always kept."
-msgstr ""
+msgstr "Τι αποθηκεύεται από τη διεύθυνση IP ενός ατόμου σε συνδέσεις, δραστηριότητα, κλήσεις API, μηνύματα αιτημάτων και στο αρχείο ελέγχου. Τα όρια και οι αποκλεισμένες διευθύνσεις εξακολουθούν να λειτουργούν· οι διευθύνσεις διακομιστών και παρόχων πληρωμών διατηρούνται πάντα."
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "When"
-msgstr ""
+msgstr "Πότε"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Who, whom or IP address"
-msgstr ""
+msgstr "Ποιος, ποιον ή διεύθυνση IP"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "With nothing saved, the sign-in history and audit log show no address. Addresses saved before stay as they are."
-msgstr ""
+msgstr "Όταν δεν αποθηκεύεται τίποτα, το ιστορικό συνδέσεων και το αρχείο ελέγχου δεν δείχνουν διεύθυνση. Οι διευθύνσεις που αποθηκεύτηκαν πριν μένουν ως έχουν."
 
 #: src/app/themes/palisade/html/mod_cart_index.html.twig
 msgid "You may also need"
-msgstr ""
+msgstr "Μπορεί να χρειαστείτε και"
 
 #: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
 msgid "You were signed out after a time without activity. Sign in again."
-msgstr ""
+msgstr "Αποσυνδεθήκατε μετά από διάστημα αδράνειας. Συνδεθείτε ξανά."
 
 #: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
 msgid "You were signed out because your network changed. Sign in again."
-msgstr ""
+msgstr "Αποσυνδεθήκατε επειδή άλλαξε το δίκτυό σας. Συνδεθείτε ξανά."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Your API key is replaced and the Super Administrators are told."
-msgstr ""
+msgstr "Το κλειδί API σας αντικαθίσταται και ενημερώνονται οι Υπερδιαχειριστές."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Your GSTIN"
-msgstr ""
+msgstr "Το GSTIN σας"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Your GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
-msgstr ""
+msgstr "Το GSTIN σας δεν είναι έγκυρο. Ένα GSTIN έχει 15 χαρακτήρες, για παράδειγμα 19ABCDE1234F1Z5."
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Your GSTIN is registered in :state: choose that state."
-msgstr ""
+msgstr "Το GSTIN σας είναι καταχωρισμένο στην πολιτεία :state: επιλέξτε αυτή την πολιτεία."
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Your account has not been used for :months months. To protect your privacy we delete the personal details of unused accounts."
-msgstr ""
+msgstr "Ο λογαριασμός σας δεν έχει χρησιμοποιηθεί για :months μήνες. Για την προστασία της ιδιωτικότητάς σας, διαγράφουμε τα προσωπικά στοιχεία αχρησιμοποίητων λογαριασμών."
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Your account is locked. Check your email for the link to choose a new password."
-msgstr ""
+msgstr "Ο λογαριασμός σας είναι κλειδωμένος. Δείτε στο email σας τον σύνδεσμο για επιλογή νέου κωδικού."
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig
 msgid "Your account was just signed in to from a place it has not been used from before."
-msgstr ""
+msgstr "Μόλις έγινε σύνδεση στον λογαριασμό σας από μέρος από το οποίο δεν είχε χρησιμοποιηθεί ποτέ."
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Your account will be deleted"
-msgstr ""
+msgstr "Ο λογαριασμός σας θα διαγραφεί"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "Your staff account was just signed in to from a place it has not been used from before."
-msgstr ""
+msgstr "Μόλις έγινε σύνδεση στον λογαριασμό προσωπικού σας από μέρος από το οποίο δεν είχε χρησιμοποιηθεί ποτέ."
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Your state"
-msgstr ""
+msgstr "Η πολιτεία σας"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Your ticket was closed"
-msgstr ""
+msgstr "Το αίτημά σας έκλεισε"
 
 #: src/app/modules/Clientlix/Health.php
 msgid "app/modules/Clientlix/pack-manifest.json is missing: install the Clientlix release again."
-msgstr ""
+msgstr "Λείπει το app/modules/Clientlix/pack-manifest.json: εγκαταστήστε ξανά την έκδοση του Clientlix."
 
 #: src/app/modules/News/templates/client/mod_news_post.html.twig
 msgid "by :name"
-msgstr ""
+msgstr "από :name"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "done"
-msgstr ""
+msgstr "ολοκληρώθηκε"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "failed"
-msgstr ""
+msgstr "απέτυχε"
 
 #: src/app/modules/Order/templates/admin/mod_order_upgrades.html.twig
 msgid "new expiry :date"
-msgstr ""
+msgstr "νέα λήξη :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "no"
-msgstr ""
+msgstr "όχι"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "running"
-msgstr ""
+msgstr "σε εξέλιξη"
 
 #: src/app/modules/Order/templates/admin/mod_order_index.html.twig src/app/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "until :date"
-msgstr ""
+msgstr "έως :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "yes"
-msgstr ""
+msgstr "ναι"
