@@ -34931,3 +34931,988 @@ msgstr "Scrittura dei moduli in corso. Il sito si ferma per un momento."
 #: src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig …
 msgid "Nameserver 5"
 msgstr "Nameserver 5"
+
+# To translate (tools/locales.py starter).
+#: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
+msgid "%staff% (%email%) said a sign-in to their account was not them. The account is signed out everywhere and its password and API key were replaced; they were emailed a link to choose a new password."
+msgstr "%staff% (%email%) ha segnalato che un accesso al proprio account non era suo. L’account è stato disconnesso ovunque, la password e la chiave API sono state sostituite; è stato inviato via email un link per scegliere una nuova password."
+
+#: src/app/modules/Clientlix/Health.php
+msgid ":count entries checked: none changed or removed."
+msgstr ":count voci controllate: nessuna modificata o rimossa."
+
+#: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid ":count waiting for the client"
+msgstr ":count in attesa del cliente"
+
+#: src/app/modules/Order/templates/admin/mod_order_manage.html.twig src/app/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid ":days day(s)"
+msgstr ":days giorno/i"
+
+#: src/app/modules/Client/Privacy.php
+msgid ":field is needed for your account and cannot be removed."
+msgstr ":field è necessario per il tuo account e non può essere rimosso."
+
+#: src/app/modules/Invoice/Api/Admin.php
+msgid "A SAC code has 4 to 8 digits, for example 998315."
+msgstr "Un codice SAC ha da 4 a 8 cifre, ad esempio 998315."
+
+#: src/app/modules/Custompages/MenuLinks.php
+msgid "A menu can have at most :max links."
+msgstr "Un menu può avere al massimo :max link."
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "A session not used for this long is signed out. 0 is off. Every session also ends at the session lifespan in config.php."
+msgstr "Una sessione non usata per questo tempo viene disconnessa. 0 la disattiva. Ogni sessione termina anche alla durata di sessione di config.php."
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "A sign-in from a country or network the account has not used in 90 days emails its owner at once, with a \"This was not me\" button that signs the account out everywhere and replaces its password. At most 3 of these emails an hour per account."
+msgstr "Un accesso da un paese o una rete che l’account non usa da 90 giorni invia subito un’email al titolare, con un pulsante «Non ero io» che disconnette l’account ovunque e ne sostituisce la password. Al massimo 3 di queste email all’ora per account."
+
+#: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
+msgid "A staff account was locked"
+msgstr "Un account del personale è stato bloccato"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "A staff session that moves to another country or network is signed out, so a stolen session cookie does not work from another computer. Staff on mobile data that changes network may have to sign in again."
+msgstr "Una sessione del personale che passa a un altro paese o rete viene disconnessa, così un cookie di sessione rubato non funziona da un altro computer. Il personale su rete mobile che cambia rete potrebbe dover accedere di nuovo."
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Accounts"
+msgstr "Account"
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Accounts with no sign-in, order, invoice or ticket for this long get an email; 30 days later, if still unused, they are anonymized. Accounts with live services or unpaid invoices are never touched."
+msgstr "Gli account senza accessi, ordini, fatture o ticket per questo periodo ricevono un’email; 30 giorni dopo, se ancora inutilizzati, vengono anonimizzati. Gli account con servizi attivi o fatture non pagate non vengono mai toccati."
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "Add link"
+msgstr "Aggiungi link"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "All events"
+msgstr "Tutti gli eventi"
+
+#: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
+msgid "Amount in words"
+msgstr "Importo in lettere"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "An export of services is zero-rated when it is paid in foreign currency. Most businesses file a Letter of Undertaking (LUT) each year and charge no GST."
+msgstr "Un’esportazione di servizi è a aliquota zero se pagata in valuta estera. La maggior parte delle aziende presenta ogni anno una Letter of Undertaking (LUT) e non applica la GST."
+
+#: src/app/modules/Clientlix/Restore.php
+msgid "An update or restore is running. Wait for it to finish and try again."
+msgstr "È in corso un aggiornamento o un ripristino. Attendi che finisca e riprova."
+
+#: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Answered tickets"
+msgstr "Ticket con risposta"
+
+#: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
+msgid "At least :amount."
+msgstr "Almeno :amount."
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "At most 50 accounts are warned a day."
+msgstr "Vengono avvisati al massimo 50 account al giorno."
+
+#: src/app/modules/Security/Controller/Admin.php src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Audit log"
+msgstr "Registro di audit"
+
+#: src/app/modules/Clientlix/Health.php
+msgid "Audit log intact"
+msgstr "Registro di audit integro"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Audit log settings saved."
+msgstr "Impostazioni del registro di audit salvate."
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Backing up the database and files"
+msgstr "Backup del database e dei file"
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
+msgid "Backup file (.sql.gz)"
+msgstr "File di backup (.sql.gz)"
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Backup of the update from :from to :to, made :when."
+msgstr "Backup dell’aggiornamento da :from a :to, creato il :when."
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "By"
+msgstr "Di"
+
+#: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Cart Suggestions"
+msgstr "Suggerimenti del carrello"
+
+#: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
+msgid "Carts nobody changed for this long are removed on the cron run. 0 keeps every cart."
+msgstr "I carrelli che nessuno ha modificato per questo tempo vengono rimossi all’esecuzione del cron. 0 conserva tutti i carrelli."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Charge GST as CGST and SGST within your state and IGST to other states. Unpaid invoices are proforma invoices; a paid invoice becomes a tax invoice numbered in the financial year series."
+msgstr "Applica la GST come CGST e SGST nel tuo stato e come IGST verso altri stati. Le fatture non pagate sono proforma; una fattura pagata diventa fattura fiscale numerata nella serie dell’anno finanziario."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Charge IGST"
+msgstr "Applica IGST"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Check the log"
+msgstr "Controlla il registro"
+
+#: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
+msgid "Check what the account did in the audit log, and its recent staff activity."
+msgstr "Controlla nel registro di audit cosa ha fatto l’account e la sua attività recente."
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Checking the release"
+msgstr "Verifica della versione"
+
+#: src/app/modules/Clientlix/Restore.php
+msgid "Choose a backup to restore."
+msgstr "Scegli un backup da ripristinare."
+
+#: src/app/modules/Client/Privacy.php
+msgid "Choose the details to remove."
+msgstr "Scegli i dati da rimuovere."
+
+#: src/app/modules/Clientlix/SignInSecurity.php
+msgid "Choose who gets an email about a sign-in from a new place."
+msgstr "Scegli chi riceve un’email per un accesso da un nuovo luogo."
+
+#: src/app/modules/Clientlix/Api/Admin.php
+msgid "Choose whose sessions to end."
+msgstr "Scegli di chi terminare le sessioni."
+
+#: src/app/modules/Invoice/Api/Admin.php
+msgid "Choose your state."
+msgstr "Scegli il tuo stato."
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Client sessions ended."
+msgstr "Sessioni dei clienti terminate."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Clients in this state pay CGST and SGST; clients in other states pay IGST."
+msgstr "I clienti di questo stato pagano CGST e SGST; quelli di altri stati pagano IGST."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Clients outside India"
+msgstr "Clienti fuori dall’India"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Clients, minutes"
+msgstr "Clienti, minuti"
+
+#: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
+msgid "Configuration for the :name preset"
+msgstr "Configurazione del preset :name"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Credit notes"
+msgstr "Note di credito"
+
+#: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
+msgid "Custom client fields"
+msgstr "Campi cliente personalizzati"
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
+msgid "Database restored. The database as it was is kept on this server. Sign in again if you are asked to."
+msgstr "Database ripristinato. Il database com’era viene conservato su questo server. Accedi di nuovo se richiesto."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Document"
+msgstr "Documento"
+
+#: src/app/modules/Servicedownloadable/templates/client/mod_servicedownloadable_manage.html.twig
+msgid "Download :file"
+msgstr "Scarica :file"
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "Download a ZIP file of the personal data we keep about you: your profile, orders, invoices (with their PDFs), payments, tickets and the emails we sent you."
+msgstr "Scarica un file ZIP dei dati personali che conserviamo su di te: profilo, ordini, fatture (con i PDF), pagamenti, ticket e le email che ti abbiamo inviato."
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Downloading"
+msgstr "Download in corso"
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "Email about a sign-in from a new place"
+msgstr "Email per accesso da un nuovo luogo"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Ends sessions at once, for example after a password was leaked. They have to sign in again."
+msgstr "Termina subito le sessioni, ad esempio dopo la fuga di una password. Bisogna accedere di nuovo."
+
+#: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
+msgid "Engine"
+msgstr "Motore"
+
+#: src/app/modules/Clientlix/SessionGuard.php
+msgid "Enter 0 to :max minutes (0 is off)."
+msgstr "Inserisci da 0 a :max minuti (0 disattiva)."
+
+#: src/app/modules/Client/CustomFields.php
+msgid "Enter a date (YYYY-MM-DD) for :field."
+msgstr "Inserisci una data (AAAA-MM-GG) per :field."
+
+#: src/app/modules/Custompages/MenuLinks.php
+msgid "Enter a page of this site (starting with /) or an https:// address."
+msgstr "Inserisci una pagina di questo sito (che inizia con /) o un indirizzo https://."
+
+#: src/app/modules/Product/Service.php
+msgid "Enter the minimum and suggested prices as amounts of 0 or more."
+msgstr "Inserisci il prezzo minimo e quello suggerito come importi pari o superiori a 0."
+
+#: src/app/modules/Product/NameYourPrice.php
+msgid "Enter the price you want to pay."
+msgstr "Inserisci il prezzo che vuoi pagare."
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Entry #%id% was changed, or an entry before it was removed, outside Clientlix. Look at the database access of this server."
+msgstr "La voce n. %id% è stata modificata, o una voce precedente rimossa, al di fuori di Clientlix. Controlla gli accessi al database di questo server."
+
+#: src/app/modules/Clientlix/Health.php
+msgid "Entry #:id of the audit log was changed, or an entry before it removed, outside Clientlix."
+msgstr "La voce n. :id del registro di audit è stata modificata, o una precedente rimossa, al di fuori di Clientlix."
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Erase after :months months unused"
+msgstr "Cancella dopo :months mesi di inutilizzo"
+
+#: src/app/themes/admin_default/html/error.html.twig src/app/themes/palisade/html/error.html.twig
+msgid "Error %code%"
+msgstr "Errore %code%"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Event"
+msgstr "Evento"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Events"
+msgstr "Eventi"
+
+#: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
+msgid "Every device signed in to it is signed out, this one too."
+msgstr "Tutti i dispositivi collegati vengono disconnessi, anche questo."
+
+#: src/app/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Expired :time ago"
+msgstr "Scaduto :time fa"
+
+#: src/app/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/app/modules/Client/templates/client/mod_client_users_page.html.twig src/app/themes/palisade/html/mod_index_dashboard.html.twig …
+msgid "Expires :date"
+msgstr "Scade il :date"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Export CSV"
+msgstr "Esporta CSV"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Export under LUT: no GST"
+msgstr "Esportazione con LUT: senza GST"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Filter"
+msgstr "Filtra"
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Finishing"
+msgstr "Completamento"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "GST (India)"
+msgstr "GST (India)"
+
+#: src/app/modules/Invoice/Reports.php
+msgid "GST Sales Register"
+msgstr "Registro vendite GST"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "GST invoicing"
+msgstr "Fatturazione GST"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "GST rate"
+msgstr "Aliquota GST"
+
+#: src/app/modules/Invoice/Reports.php
+msgid "GSTIN"
+msgstr "GSTIN"
+
+#: src/app/modules/Clientlix/SessionGuard.php
+msgid "Give staff at least 5 minutes, or 0 to switch the time-out off."
+msgstr "Dai al personale almeno 5 minuti, oppure 0 per disattivare il timeout."
+
+#: src/app/modules/Custompages/MenuLinks.php
+msgid "Give the link a label of up to 60 characters."
+msgstr "Dai al link un’etichetta di massimo 60 caratteri."
+
+#: src/app/modules/Order/templates/client/mod_order_manage.html.twig
+msgid "I would like to upgrade :service"
+msgstr "Vorrei aggiornare :service"
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "IP Addresses"
+msgstr "Indirizzi IP"
+
+#: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
+msgid "If it was not, someone knows your password. Lock your account: every device is signed out and you choose a new password."
+msgstr "Altrimenti qualcuno conosce la tua password. Blocca l’account: tutti i dispositivi vengono disconnessi e scegli una nuova password."
+
+#: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
+msgid "If it was you, close this page: nothing changes."
+msgstr "Se eri tu, chiudi questa pagina: non cambia nulla."
+
+#: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
+msgid "If this was you, there is nothing to do."
+msgstr "Se eri tu, non devi fare nulla."
+
+#: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "In the default currency. Empty or 0: any amount above zero."
+msgstr "Nella valuta predefinita. Vuoto o 0: qualsiasi importo maggiore di zero."
+
+#: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
+msgid "IndexNow engines share what they receive, so the IndexNow hub alone reaches them all. Google takes no pings: add the sitemap in Google Search Console instead."
+msgstr "I motori IndexNow condividono ciò che ricevono, quindi basta l’hub IndexNow per raggiungerli tutti. Google non accetta ping: aggiungi la sitemap in Google Search Console."
+
+#: src/app/modules/Invoice/Api/Admin.php
+msgid "Invoice and credit note prefixes have 1 to 3 letters or digits, so a number has 16 characters at most (GST rule 46)."
+msgstr "I prefissi di fatture e note di credito hanno da 1 a 3 lettere o cifre, così un numero ha al massimo 16 caratteri (regola GST 46)."
+
+#: src/app/modules/Invoice/Api/Admin.php
+msgid "Invoices and credit notes need different prefixes."
+msgstr "Fatture e note di credito richiedono prefissi diversi."
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "It cannot be rolled back now: the version running is not the one that update installed, or the backup is incomplete."
+msgstr "Ora non si può tornare indietro: la versione in uso non è quella installata da quell’aggiornamento, oppure il backup è incompleto."
+
+#: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
+msgid "It was not me: lock my account"
+msgstr "Non ero io: blocca il mio account"
+
+#: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
+msgid "Its password stops working; we email you a link to choose a new one."
+msgstr "La sua password smette di funzionare; ti inviamo un link per sceglierne una nuova."
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Keep the audit log for"
+msgstr "Conserva il registro di audit per"
+
+#: src/app/modules/Clientlix/AuditLog.php
+msgid "Keep the audit log for 30 to :max days."
+msgstr "Conserva il registro di audit da 30 a :max giorni."
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Keep them"
+msgstr "Conservali"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "LUT ARN (optional)"
+msgstr "ARN della LUT (facoltativo)"
+
+#: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Let the client choose the price"
+msgstr "Lascia scegliere il prezzo al cliente"
+
+#: src/app/modules/Custompages/MenuLinks.php
+msgid "Link :n: :reason"
+msgstr "Link :n: :reason"
+
+#: src/app/modules/Client/templates/client/mod_client_google_link.html.twig
+msgid "Linked on :date"
+msgstr "Collegato il :date"
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "Links in the client area's side menu or top bar: a page of this site (/page/about) or an https:// address. They show in this order."
+msgstr "Link nel menu laterale o nella barra superiore dell’area clienti: una pagina di questo sito (/page/about) o un indirizzo https://. Vengono mostrati in questo ordine."
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
+msgid "Loads a database backup back: one listed above, or a .sql.gz made by Clientlix."
+msgstr "Ricarica un backup del database: uno di quelli elencati sopra o un .sql.gz creato da Clientlix."
+
+#: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
+msgid "Locked at %time% from %ip%."
+msgstr "Bloccato alle %time% da %ip%."
+
+#: src/app/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
+msgid "Manage :domain"
+msgstr "Gestisci :domain"
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "Menu links saved."
+msgstr "Link del menu salvati."
+
+#: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Minimum price"
+msgstr "Prezzo minimo"
+
+#: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Name Your Price"
+msgstr "Prezzo libero"
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "New sign-in email"
+msgstr "Email per nuovo accesso"
+
+#: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
+msgid "New sign-in to your account"
+msgstr "Nuovo accesso al tuo account"
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "New tab"
+msgstr "Nuova scheda"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "No events match."
+msgstr "Nessun evento corrispondente."
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "No menu links yet."
+msgstr "Ancora nessun link nel menu."
+
+#: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
+msgid "No pings since 2023: submit the sitemap in Google Search Console."
+msgstr "Nessun ping dal 2023: invia la sitemap in Google Search Console."
+
+#: src/app/modules/Clientlix/Updates.php
+msgid "No release key is set (update.release_key in config.php), so Clientlix cannot check that this release is genuine. Update canceled for security reasons."
+msgstr "Nessuna chiave di rilascio impostata (update.release_key in config.php), quindi Clientlix non può verificare che questa versione sia autentica. Aggiornamento annullato per motivi di sicurezza."
+
+#: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
+msgid "Not pinged yet"
+msgstr "Nessun ping ancora"
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Nothing"
+msgstr "Niente"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Number series"
+msgstr "Serie di numerazione"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Older entries are removed by cron. Export the log first if you need it for longer."
+msgstr "Le voci più vecchie vengono rimosse dal cron. Esporta prima il registro se ti serve più a lungo."
+
+#: src/app/modules/Security/Controller/Admin.php
+msgid "Only Super Administrators can read the audit log."
+msgstr "Solo i Super Amministratori possono leggere il registro di audit."
+
+#: src/app/modules/Client/Api/Client.php
+msgid "Only the account owner can change this."
+msgstr "Solo il titolare dell’account può modificarlo."
+
+#: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
+msgid "Open the audit log"
+msgstr "Apri il registro di audit"
+
+#: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
+msgid "Opted in"
+msgstr "Iscritto"
+
+#: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
+msgid "Opted out"
+msgstr "Disiscritto"
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "Optional Details"
+msgstr "Dati facoltativi"
+
+#: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
+msgid "Ping"
+msgstr "Ping"
+
+#: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
+msgid "Ping :engine automatically"
+msgstr "Invia ping a :engine automaticamente"
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "Place"
+msgstr "Luogo"
+
+#: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig …
+msgid "Place of supply"
+msgstr "Luogo di fornitura"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Printed on each invoice line: 998315 is hosting and IT infrastructure, 998319 other IT services. A product may have its own."
+msgstr "Stampato su ogni riga di fattura: 998315 è hosting e infrastruttura IT, 998319 altri servizi IT. Un prodotto può avere il suo."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Printed on every invoice. It is also your company tax number in the company details."
+msgstr "Stampato su ogni fattura. È anche il codice fiscale della tua azienda nei dati aziendali."
+
+#: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Products the cart page suggests when this one is in the cart (up to 4 are shown)."
+msgstr "Prodotti che la pagina del carrello suggerisce quando questo è nel carrello (ne vengono mostrati fino a 4)."
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Puts back version :from: its files and the database as it was before the update. Everything saved since the update (orders, payments, tickets) is lost, and you will need to sign in again. The database as it is now is backed up first."
+msgstr "Ripristina la versione :from: i suoi file e il database com’era prima dell’aggiornamento. Tutto ciò che è stato salvato da allora (ordini, pagamenti, ticket) va perso e dovrai accedere di nuovo. Prima viene fatto un backup del database attuale."
+
+#: src/app/modules/Invoice/Reports.php
+msgid "Rate"
+msgstr "Aliquota"
+
+#: src/app/modules/Support/templates/admin/mod_support_ticket_message_files.html.twig
+msgid "Remove :name"
+msgstr "Rimuovi :name"
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "Remove selected"
+msgstr "Rimuovi selezionati"
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "Remove these details?"
+msgstr "Rimuovere questi dati?"
+
+#: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
+msgid "Remove unused carts after"
+msgstr "Rimuovi i carrelli inutilizzati dopo"
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "Removed"
+msgstr "Rimosso"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Replaces the tax rules with GST. Turning it on also turns tax on."
+msgstr "Sostituisce le regole fiscali con la GST. Attivarla attiva anche le imposte."
+
+#: src/app/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Respond as :name"
+msgstr "Rispondi come :name"
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
+msgid "Restore from a file…"
+msgstr "Ripristina da un file…"
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
+msgid "Restore the database"
+msgstr "Ripristina il database"
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
+msgid "Restoring… keep this page open."
+msgstr "Ripristino in corso… tieni aperta questa pagina."
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Roll back the last update"
+msgstr "Annulla l’ultimo aggiornamento"
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Roll back to :from"
+msgstr "Torna a :from"
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Rolled back. Sign in again."
+msgstr "Ripristinato. Accedi di nuovo."
+
+#: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
+msgid "SAC"
+msgstr "SAC"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "SAC code for each product"
+msgstr "Codice SAC per ogni prodotto"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "SAC codes"
+msgstr "Codici SAC"
+
+#: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
+msgid "Save :percent%"
+msgstr "Risparmia il :percent%"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Save GST settings"
+msgstr "Salva le impostazioni GST"
+
+#: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
+msgid "Search engines"
+msgstr "Motori di ricerca"
+
+#: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
+msgid "Secure your account"
+msgstr "Proteggi il tuo account"
+
+#: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
+msgid "Sent :date"
+msgstr "Inviato il :date"
+
+#: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
+msgid "Settings for :name"
+msgstr "Impostazioni di :name"
+
+#: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
+msgid "Show savings on longer billing cycles"
+msgstr "Mostra il risparmio sui cicli di fatturazione più lunghi"
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "Shown to"
+msgstr "Visibile a"
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "Side menu"
+msgstr "Menu laterale"
+
+#: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
+msgid "Sign in before :date to keep your account. If you do nothing, your name, email, address and phone are erased on that date; invoices are kept as the law asks."
+msgstr "Accedi prima del :date per mantenere il tuo account. Se non fai nulla, quel giorno nome, email, indirizzo e telefono verranno cancellati; le fatture restano come richiede la legge."
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Sign out all clients"
+msgstr "Disconnetti tutti i clienti"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Sign out all other staff sessions"
+msgstr "Disconnetti tutte le altre sessioni del personale"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Sign out every client now?"
+msgstr "Disconnettere ora tutti i clienti?"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Sign out every staff session but this one, now?"
+msgstr "Disconnettere ora tutte le sessioni del personale tranne questa?"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Sign out everyone"
+msgstr "Disconnetti tutti"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Sign out when idle"
+msgstr "Disconnetti per inattività"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Sign staff out when their network changes"
+msgstr "Disconnetti il personale quando cambia la sua rete"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Sign-ins, account and security changes, who made them and from where. Kept for %days% days; each entry is chained to the one before it, so a changed or removed entry shows up in the check."
+msgstr "Accessi, modifiche all’account e alla sicurezza, chi le ha fatte e da dove. Conservati %days% giorni; ogni voce è concatenata alla precedente, quindi una voce modificata o rimossa emerge nel controllo."
+
+#: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
+msgid "Someone signed in to %email% from a place we had not seen before. If it was not you, lock the account now:"
+msgstr "Qualcuno ha effettuato l’accesso a %email% da un luogo mai visto prima. Se non eri tu, blocca l’account ora:"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Staff network lock"
+msgstr "Blocco di rete del personale"
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Staff sessions ended."
+msgstr "Sessioni del personale terminate."
+
+#: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
+msgid "Staff, minutes"
+msgstr "Personale, minuti"
+
+#: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
+msgid "Still need help? Reply to the ticket or open a new one at any time."
+msgstr "Ti serve ancora aiuto? Rispondi al ticket o aprine uno nuovo quando vuoi."
+
+#: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Suggested price"
+msgstr "Prezzo suggerito"
+
+#: src/app/modules/Client/Privacy.php
+msgid "Tax ID (GSTIN or VAT)"
+msgstr "Codice fiscale (GSTIN o P.IVA)"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Tax invoices"
+msgstr "Fatture fiscali"
+
+#: src/app/modules/Invoice/Reports.php
+msgid "Tax invoices and credit notes paid in a period with their GSTIN, place of supply and CGST, SGST and IGST, for GSTR-1."
+msgstr "Fatture fiscali e note di credito pagate in un periodo con GSTIN, luogo di fornitura e CGST, SGST e IGST, per il GSTR-1."
+
+#: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig …
+msgid "Taxable value"
+msgstr "Imponibile"
+
+#: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
+msgid "Tell search engines when pages change (checked on every cron run)"
+msgstr "Avvisa i motori di ricerca quando le pagine cambiano (controllato a ogni cron)"
+
+#: src/app/modules/Clientlix/Restore.php
+msgid "That backup is not on this server."
+msgstr "Quel backup non è su questo server."
+
+#: src/app/modules/Product/NameYourPrice.php
+msgid "That price is too high."
+msgstr "Il prezzo è troppo alto."
+
+#: src/app/modules/Invoice/Gst.php
+msgid "The GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
+msgstr "Il GSTIN non è valido. Un GSTIN ha 15 caratteri, ad esempio 19ABCDE1234F1Z5."
+
+#: src/app/modules/Invoice/Api/Admin.php
+msgid "The LUT ARN may only have letters, digits, slashes and dashes (30 at most)."
+msgstr "L’ARN della LUT può contenere solo lettere, cifre, barre e trattini (al massimo 30)."
+
+#: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "The amount the order page starts with."
+msgstr "L’importo con cui parte la pagina d’ordine."
+
+#: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "The client types the price on the order page, at least the minimum. The order, its invoices and its renewals use that price; the price list above is then only shown in the store."
+msgstr "Il cliente scrive il prezzo nella pagina d’ordine, almeno il minimo. L’ordine, le sue fatture e i rinnovi usano quel prezzo; il listino qui sopra viene allora mostrato solo nel negozio."
+
+#: src/app/modules/Clientlix/Restore.php
+msgid "The database backup of the last update is incomplete: nothing was changed."
+msgstr "Il backup del database dell’ultimo aggiornamento è incompleto: non è stato modificato nulla."
+
+#: src/app/modules/Clientlix/Branding.php
+msgid "The folder :dir could not be created: check that the site can write to public/uploads."
+msgstr "Impossibile creare la cartella :dir: verifica che il sito possa scrivere in public/uploads."
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "The log is intact: %count% entries checked, none changed or removed."
+msgstr "Il registro è integro: %count% voci controllate, nessuna modificata o rimossa."
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "The network only (203.0.113.0)"
+msgstr "Solo la rete (203.0.113.0)"
+
+#: src/app/modules/Product/NameYourPrice.php
+msgid "The price must be at least :amount."
+msgstr "Il prezzo deve essere almeno :amount."
+
+#: src/app/modules/Clientlix/Updates.php
+msgid "The release is not signed with your release key. Update canceled for security reasons."
+msgstr "La versione non è firmata con la tua chiave di rilascio. Aggiornamento annullato per motivi di sicurezza."
+
+#: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
+msgid "The store and the order page show \"Save 17%\" next to a cycle that costs less than paying monthly."
+msgstr "Il negozio e la pagina d’ordine mostrano «Risparmia il 17%» accanto a un ciclo che costa meno del pagamento mensile."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "The total rate. Within your state it is split in half between CGST and SGST."
+msgstr "L’aliquota totale. Nel tuo stato è divisa a metà tra CGST e SGST."
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "The whole address"
+msgstr "L’indirizzo completo"
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
+msgid "The whole database is replaced by the backup: orders, payments, tickets and changes saved since it was made are lost. The site is closed while it runs. The database as it is now is backed up first and kept on this server."
+msgstr "L’intero database viene sostituito dal backup: ordini, pagamenti, ticket e modifiche salvati da allora vanno persi. Il sito resta chiuso durante l’operazione. Prima viene fatto un backup del database attuale, conservato su questo server."
+
+#: src/app/modules/Clientlix/Restore.php
+msgid "There is no update to roll back: the backup of the update to the version running now is missing."
+msgstr "Non c’è nessun aggiornamento da annullare: manca il backup dell’aggiornamento alla versione in uso."
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "They are erased from your profile. You can add them again at any time."
+msgstr "Vengono cancellati dal tuo profilo. Puoi aggiungerli di nuovo quando vuoi."
+
+#: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_print.html.twig
+msgid "This is a computer-generated invoice and needs no signature."
+msgstr "Questa è una fattura generata elettronicamente e non richiede firma."
+
+#: src/app/modules/Clientlix/Restore.php
+msgid "This is not a complete Clientlix database backup (.sql.gz): nothing was changed."
+msgstr "Non è un backup completo del database di Clientlix (.sql.gz): non è stato modificato nulla."
+
+#: src/app/modules/Clientlix/SignInAlerts.php
+msgid "This link is not valid or has expired."
+msgstr "Questo link non è valido o è scaduto."
+
+#: src/app/modules/Clientlix/SignInAlerts.php src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
+msgid "This link is not valid or has expired. Sign in and change your password if you think someone else used your account."
+msgstr "Questo link non è valido o è scaduto. Accedi e cambia la password se pensi che qualcun altro abbia usato il tuo account."
+
+#: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
+msgid "This was not me"
+msgstr "Non ero io"
+
+#: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
+msgid "Ticket #%id% was closed after no reply."
+msgstr "Il ticket n. %id% è stato chiuso per mancata risposta."
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "Top bar"
+msgstr "Barra superiore"
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Type :word to confirm"
+msgstr "Scrivi :word per confermare"
+
+#: src/app/modules/Clientlix/Restore.php
+msgid "Type :word to confirm."
+msgstr "Scrivi :word per confermare."
+
+#: src/app/modules/Client/Privacy.php
+msgid "Unknown profile detail."
+msgstr "Dato del profilo sconosciuto."
+
+#: src/app/modules/Seo/Service.php
+msgid "Unknown search engine."
+msgstr "Motore di ricerca sconosciuto."
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Unpacking the new files"
+msgstr "Estrazione dei nuovi file"
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Unused Accounts"
+msgstr "Account inutilizzati"
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Up to 3 letters or digits. Numbers start again at 0001 every 1 April, for example MLX/2026-27/0001."
+msgstr "Fino a 3 lettere o cifre. I numeri ripartono da 0001 ogni 1° aprile, ad esempio MLX/2026-27/0001."
+
+#: src/app/modules/Clientlix/Updates.php
+msgid "Updates need the PHP sodium extension to check the release signature. Update canceled for security reasons."
+msgstr "Gli aggiornamenti richiedono l’estensione PHP sodium per verificare la firma della versione. Aggiornamento annullato per motivi di sicurezza."
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Updating the database"
+msgstr "Aggiornamento del database"
+
+#: src/app/modules/Clientlix/Api/Admin.php
+msgid "Upload a Clientlix database backup (.sql.gz)."
+msgstr "Carica un backup del database di Clientlix (.sql.gz)."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Use GST"
+msgstr "Usa la GST"
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "Verifying the signature"
+msgstr "Verifica della firma"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Visitor"
+msgstr "Visitatore"
+
+#: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
+msgid "Visitors (signed out)"
+msgstr "Visitatori (non connessi)"
+
+#: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
+msgid "We answered your ticket %subject% and did not hear back from you for %hours% hours, so it was closed."
+msgstr "Abbiamo risposto al tuo ticket %subject% e non abbiamo avuto tue notizie per %hours% ore, quindi è stato chiuso."
+
+#: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
+msgid "We answered your ticket %subject% and did not hear back from you, so it was closed."
+msgstr "Abbiamo risposto al tuo ticket %subject% e non abbiamo avuto tue notizie, quindi è stato chiuso."
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "We do not need these for your account. Tick the ones you would rather not share and remove them."
+msgstr "Non ci servono per il tuo account. Seleziona quelli che preferisci non condividere e rimuovili."
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "What is saved of a person's IP address in sign-ins, activity, API calls, ticket messages and the audit log. Rate limits and blocked addresses still work; server and payment gateway addresses are always kept."
+msgstr "Cosa viene salvato dell’indirizzo IP di una persona in accessi, attività, chiamate API, messaggi dei ticket e registro di audit. I limiti di frequenza e gli indirizzi bloccati funzionano comunque; gli indirizzi di server e gateway di pagamento vengono sempre conservati."
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "When"
+msgstr "Quando"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "Who, whom or IP address"
+msgstr "Chi, a chi o indirizzo IP"
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "With nothing saved, the sign-in history and audit log show no address. Addresses saved before stay as they are."
+msgstr "Se non si salva nulla, la cronologia degli accessi e il registro di audit non mostrano indirizzi. Gli indirizzi salvati in precedenza restano invariati."
+
+#: src/app/themes/palisade/html/mod_cart_index.html.twig
+msgid "You may also need"
+msgstr "Potrebbe servirti anche"
+
+#: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
+msgid "You were signed out after a time without activity. Sign in again."
+msgstr "Sei stato disconnesso dopo un periodo di inattività. Accedi di nuovo."
+
+#: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
+msgid "You were signed out because your network changed. Sign in again."
+msgstr "Sei stato disconnesso perché la tua rete è cambiata. Accedi di nuovo."
+
+#: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
+msgid "Your API key is replaced and the Super Administrators are told."
+msgstr "La tua chiave API viene sostituita e i Super Amministratori vengono avvisati."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Your GSTIN"
+msgstr "Il tuo GSTIN"
+
+#: src/app/modules/Invoice/Api/Admin.php
+msgid "Your GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
+msgstr "Il tuo GSTIN non è valido. Un GSTIN ha 15 caratteri, ad esempio 19ABCDE1234F1Z5."
+
+#: src/app/modules/Invoice/Api/Admin.php
+msgid "Your GSTIN is registered in :state: choose that state."
+msgstr "Il tuo GSTIN è registrato in :state: scegli quello stato."
+
+#: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
+msgid "Your account has not been used for :months months. To protect your privacy we delete the personal details of unused accounts."
+msgstr "Il tuo account non viene usato da :months mesi. Per proteggere la tua privacy cancelliamo i dati personali degli account inutilizzati."
+
+#: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
+msgid "Your account is locked. Check your email for the link to choose a new password."
+msgstr "Il tuo account è bloccato. Controlla l’email per il link con cui scegliere una nuova password."
+
+#: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig
+msgid "Your account was just signed in to from a place it has not been used from before."
+msgstr "È appena stato effettuato un accesso al tuo account da un luogo da cui non era mai stato usato."
+
+#: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
+msgid "Your account will be deleted"
+msgstr "Il tuo account verrà eliminato"
+
+#: src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
+msgid "Your staff account was just signed in to from a place it has not been used from before."
+msgstr "È appena stato effettuato un accesso al tuo account del personale da un luogo da cui non era mai stato usato."
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
+msgid "Your state"
+msgstr "Il tuo stato"
+
+#: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
+msgid "Your ticket was closed"
+msgstr "Il tuo ticket è stato chiuso"
+
+#: src/app/modules/Clientlix/Health.php
+msgid "app/modules/Clientlix/pack-manifest.json is missing: install the Clientlix release again."
+msgstr "Manca app/modules/Clientlix/pack-manifest.json: reinstalla la versione di Clientlix."
+
+#: src/app/modules/News/templates/client/mod_news_post.html.twig
+msgid "by :name"
+msgstr "di :name"
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "done"
+msgstr "fatto"
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "failed"
+msgstr "non riuscito"
+
+#: src/app/modules/Order/templates/admin/mod_order_upgrades.html.twig
+msgid "new expiry :date"
+msgstr "nuova scadenza :date"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "no"
+msgstr "no"
+
+#: src/app/modules/System/templates/admin/mod_system_update.html.twig
+msgid "running"
+msgstr "in corso"
+
+#: src/app/modules/Order/templates/admin/mod_order_index.html.twig src/app/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "until :date"
+msgstr "fino al :date"
+
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "yes"
+msgstr "sì"
