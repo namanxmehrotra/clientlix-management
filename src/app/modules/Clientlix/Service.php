@@ -695,6 +695,12 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             $di['logger']->error('Clientlix: the audit log could not be pruned: %s', $e->getMessage());
         }
         try {
+            // Clientlix (Phase 8, #254): unused accounts are warned, then erased (Client/InactivePurge.php).
+            \Clientlix\Mod\Client\InactivePurge::run($di);
+        } catch (\Throwable $e) {
+            $di['logger']->error('Clientlix: the inactive account clean-up failed: %s', $e->getMessage());
+        }
+        try {
             self::remindDomainRenewals($di);
         } catch (\Throwable $e) {
             // A reminder problem must never break the cron run.

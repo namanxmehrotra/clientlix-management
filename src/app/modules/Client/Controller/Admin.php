@@ -134,7 +134,7 @@ class Admin implements \Clientlix\InjectionAwareInterface
     }
 
     /**
-     * Clientlix: a client's data as a JSON file (Privacy::export): the privacy tools on, the
+     * Clientlix: a client's data as a ZIP (Privacy::exportZip): the privacy tools on, the
      * "export" permission, and the page's CSRF token in the link (no download from another site).
      */
     public function get_privacy_export(\Clientlix\App $app, $id): Response
@@ -153,12 +153,13 @@ class Admin implements \Clientlix\InjectionAwareInterface
         if (\Clientlix\Site::staffSites($this->di, 'view') !== null) {
             throw new \Clientlix\InformationException('You cannot work on this site.', [], 403);
         }
-        $json = json_encode(\Clientlix\Mod\Client\Privacy::export($this->di, (int) $id, true), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        // Clientlix (Phase 8, #254): a ZIP with the data and the invoice PDFs.
+        $zip = \Clientlix\Mod\Client\Privacy::exportZip($this->di, (int) $id, true);
         $this->di['logger']->setChannel('privacy')->info(sprintf('Data of client #%d exported by staff', (int) $id));
 
-        return new Response((string) $json, 200, [
-            'Content-Type' => 'application/json; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="client-' . (int) $id . '-data-' . date('Y-m-d') . '.json"',
+        return new Response($zip, 200, [
+            'Content-Type' => 'application/zip',
+            'Content-Disposition' => 'attachment; filename="client-' . (int) $id . '-data-' . date('Y-m-d') . '.zip"',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);

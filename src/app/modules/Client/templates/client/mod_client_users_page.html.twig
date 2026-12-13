@@ -136,7 +136,7 @@
                         <span class="cf-acct-icon" aria-hidden="true"><svg class="icon"><use href="#mail"/></svg></span>
                         <div class="min-w-0">
                             <div class="fw-semibold text-truncate" dir="ltr">{{ invite.email }}</div>
-                            <div class="small text-body-secondary">{{ 'Expires'|trans }} {{ invite.expires_at|format_date }}</div>
+                            <div class="small text-body-secondary">{{ 'Expires :date'|trans({ ':date': invite.expires_at|format_date }) }}</div>
                         </div>
                     </div>
                     <div class="d-flex gap-2">

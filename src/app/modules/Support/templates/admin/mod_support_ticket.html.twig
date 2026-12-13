@@ -339,7 +339,7 @@
                         <div class="card-body">
                             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
                                 <div class="d-flex flex-column gap-1 me-auto">
-                                    <h5 class="card-title mb-0">{{ 'Respond as'|trans }} {{ profile.name }}</h5>
+                                    <h5 class="card-title mb-0">{{ 'Respond as :name'|trans({ ':name': profile.name }) }}</h5>
                                     <p class="text-secondary mb-0">{{ 'Compose a reply, insert a canned response, and close the ticket when appropriate.'|trans }}</p>
                                 </div>
                                 {# Clientlix: the canned responses fit the reply card on phones. #}

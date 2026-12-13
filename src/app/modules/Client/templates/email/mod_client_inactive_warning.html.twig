@@ -1,0 +1,16 @@
+{# Clientlix (Phase 8, #254): the warning before an inactive account is erased (Client/InactivePurge.php). The message only;
+   the email layout adds the page, header and footer. Gets `months` (of no activity) and `erase_on` (the date). #}
+{% block subject %}[{{ guest.system_company.name }}] {{ 'Your account will be deleted'|trans }}{% endblock %}
+{% block content %}
+{% set email_title %}{{ 'Your account will be deleted'|trans }}{% endset %}
+		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ 'Your account will be deleted'|trans }}</h1>
+		<p style="margin:0 0 16px;">{{ 'Hello :name,'|trans({':name': c.first_name|default('')}) }}</p>
+		<p style="margin:0 0 16px;">{{ 'Your account has not been used for :months months. To protect your privacy we delete the personal details of unused accounts.'|trans({':months': months|default(0)}) }}</p>
+		<p style="margin:0 0 16px;">{{ 'Sign in before :date to keep your account. If you do nothing, your name, email, address and phone are erased on that date; invoices are kept as the law asks.'|trans({':date': erase_on|default('')|format_date}) }}</p>
+		<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+			<tr><td bgcolor="{{ guest.system_company.brand_color|default('#2563eb') }}" style="border-radius:999px; background-color:{{ guest.system_company.brand_color|default('#2563eb') }}; mso-padding-alt:13px 30px;">
+				<a href="{{ 'login'|url(area: 'client') }}" target="_blank" style="display:inline-block; padding:13px 30px; border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:{{ guest.system_company.brand_text|default('#ffffff') }}; text-decoration:none;">{{ 'Sign in'|trans }}</a>
+			</td></tr>
+		</table>
+		<p style="margin:0 0 0;">{{ guest.system_email.signature }}</p>
+{% endblock %}

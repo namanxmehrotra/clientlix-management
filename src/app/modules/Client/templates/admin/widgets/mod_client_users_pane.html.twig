@@ -203,7 +203,7 @@
                                     <td>
                                         {% for permission in invite.permissions %}<span class="badge bg-secondary-lt me-1 mb-1">{{ users_page.labels[permission]|trans }}</span>{% else %}<span class="text-secondary">{{ 'No permissions'|trans }}</span>{% endfor %}
                                     </td>
-                                    <td class="text-nowrap text-secondary">{{ 'Expires'|trans }} {{ invite.expires_at|format_datetime }}</td>
+                                    <td class="text-nowrap text-secondary">{{ 'Expires :date'|trans({ ':date': invite.expires_at|format_datetime }) }}</td>
                                     {% if can_manage %}
                                         <td class="w-1 text-nowrap">
                                             <div class="btn-list flex-nowrap">

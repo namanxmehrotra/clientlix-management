@@ -57,7 +57,7 @@
                     <div>
                         <h3 class="card-title">{{ 'Delivery report'|trans }}</h3>
                         <p class="card-subtitle">
-                            {% if msg.status == 'sent' %}{{ 'Sent'|trans }} {{ msg.sent_at|format_datetime }}.{% else %}{{ 'Sending'|trans }}…{% endif %}
+                            {% if msg.status == 'sent' %}{{ 'Sent :date'|trans({ ':date': msg.sent_at|format_datetime }) }}.{% else %}{{ 'Sending'|trans }}…{% endif %}
                             {{ 'Emails go out from the email queue with each cron run.'|trans }}
                         </p>
                     </div>

@@ -133,6 +133,145 @@ final class Privacy
      * Erases the person and keeps the money records (see the class comment). $adminId: who did it,
      * for the log.
      */
+    /**
+     * Clientlix (Phase 8, #254): the profile details a client may choose not to share: those the sign-up does not
+     * require (System → Settings → Clients). Field => label; phone clears its country code too.
+     */
+    public const OPTIONAL_FIELDS = [
+        'phone' => 'Phone',
+        'birthday' => 'Birthday',
+        'gender' => 'Gender',
+        'company' => 'Company',
+        'company_vat' => 'Tax ID (GSTIN or VAT)',
+        'company_number' => 'Company number',
+        'address_2' => 'Address line 2',
+    ];
+
+    /**
+     * The optional details this client has given: [field, label, value], the required ones left out.
+     *
+     * @return list<array{field: string, label: string, value: string}>
+     */
+    public static function sharedDetails(\Pimple\Container $di, int $clientId): array
+    {
+        $row = $di['em']->getConnection()->fetchAssociative('SELECT phone_cc, phone, birthday, gender, company, company_vat, company_number, address_2 FROM client WHERE id = ?', [$clientId]);
+        if ($row === false) {
+            return [];
+        }
+        $required = Service::requiredFields($di);
+        $hidden = Service::hidesBirthdayGender($di) ? ['birthday', 'gender'] : [];
+        $details = [];
+        foreach (self::OPTIONAL_FIELDS as $field => $label) {
+            $value = trim((string) ($row[$field] ?? ''));
+            if ($field === 'phone' && $value !== '' && trim((string) $row['phone_cc']) !== '') {
+                $value = '+' . ltrim(trim((string) $row['phone_cc']), '+') . ' ' . $value;
+            }
+            if ($field === 'birthday' && str_starts_with($value, '0000')) {
+                $value = '';
+            }
+            if ($value === '' || in_array($field, $required, true) || in_array($field, $hidden, true)) {
+                continue;
+            }
+            $details[] = ['field' => $field, 'label' => $label, 'value' => $value];
+        }
+
+        return $details;
+    }
+
+    /**
+     * Removes optional details the client chose not to share (sharedDetails()). A required one is refused.
+     * Answers the fields removed.
+     *
+     * @return list<string>
+     */
+    public static function removeDetails(\Pimple\Container $di, int $clientId, array $fields): array
+    {
+        $fields = array_values(array_unique(array_filter($fields, 'is_string')));
+        $required = Service::requiredFields($di);
+        $remove = [];
+        foreach ($fields as $field) {
+            if (!isset(self::OPTIONAL_FIELDS[$field])) {
+                throw new InformationException('Unknown profile detail.');
+            }
+            if (in_array($field, $required, true)) {
+                throw new InformationException(':field is needed for your account and cannot be removed.', [':field' => __trans(self::OPTIONAL_FIELDS[$field])]);
+            }
+            $remove[$field] = null;
+            if ($field === 'phone') {
+                $remove['phone_cc'] = null;
+            }
+        }
+        if ($remove === []) {
+            throw new InformationException('Choose the details to remove.');
+        }
+        $remove['updated_at'] = date('Y-m-d H:i:s');
+        $di['em']->getConnection()->update('client', $remove, ['id' => $clientId]);
+        $di['logger']->setChannel('privacy')->info(sprintf('Client #%d removed optional profile details: %s', $clientId, implode(', ', array_keys(array_intersect_key(self::OPTIONAL_FIELDS, $remove)))));
+
+        return array_keys(array_intersect_key(self::OPTIONAL_FIELDS, $remove));
+    }
+
+    /** Clientlix (Phase 8, #254): the newest invoices whose PDF goes in the export ZIP; older ones are listed in data.json only. */
+    public const EXPORT_PDF_LIMIT = 300;
+
+    /**
+     * Clientlix (Phase 8, #254): the export as a ZIP: data.json (export()), the PDF of each invoice (the newest
+     * EXPORT_PDF_LIMIT, drafts left out) and a short README. A PDF that cannot be made is left out and named in the
+     * README; the export itself never fails for it. $pdf makes one invoice's PDF (tests stub it).
+     *
+     * @param (\Closure(\Model_Invoice): ?array{content: string, name: string})|null $pdf
+     */
+    public static function exportZip(\Pimple\Container $di, int $clientId, bool $includeStaffData = false, ?\Closure $pdf = null): string
+    {
+        $data = self::export($di, $clientId, $includeStaffData);
+        $zip = new \PhpZip\ZipFile();
+        $zip->addFromString('data.json', (string) json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+
+        $pdf ??= static function (\Model_Invoice $invoice) use ($di): ?array {
+            return $di['mod_service']('invoice')->getInvoicePdfAttachment($invoice);
+        };
+        $ids = $di['em']->getConnection()->fetchFirstColumn(
+            "SELECT id FROM invoice WHERE client_id = ? AND status <> 'draft' ORDER BY id DESC LIMIT " . self::EXPORT_PDF_LIMIT,
+            [$clientId]
+        );
+        $added = 0;
+        $missing = [];
+        $names = [];
+        foreach ($ids as $id) {
+            try {
+                $invoice = $di['db']->load('Invoice', (int) $id);
+                $file = $invoice instanceof \Model_Invoice ? $pdf($invoice) : null;
+            } catch (\Throwable) {
+                $file = null;
+            }
+            if ($file === null || ($file['content'] ?? '') === '') {
+                $missing[] = (int) $id;
+
+                continue;
+            }
+            $name = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) ($file['name'] ?? '')) ?: 'invoice-' . (int) $id . '.pdf';
+            $name = isset($names[$name]) ? (int) $id . '-' . $name : $name;
+            $names[$name] = true;
+            $zip->addFromString('invoices/' . $name, (string) $file['content']);
+            ++$added;
+        }
+
+        $readme = "Your data, exported " . date('Y-m-d H:i') . ".\n\n"
+            . "data.json: your profile, orders, invoices, payments, tickets and the other records we keep about you.\n"
+            . "invoices/: a PDF of each invoice (" . $added . ").\n";
+        if (count($ids) === self::EXPORT_PDF_LIMIT) {
+            $readme .= "Only the newest " . self::EXPORT_PDF_LIMIT . " invoices are included as PDFs; all of them are in data.json.\n";
+        }
+        if ($missing !== []) {
+            $readme .= "These invoices could not be made into a PDF; they are in data.json: #" . implode(', #', $missing) . "\n";
+        }
+        $zip->addFromString('README.txt', $readme);
+        $bytes = $zip->outputAsString();
+        $zip->close();
+
+        return $bytes;
+    }
+
     public static function anonymize(\Pimple\Container $di, int $clientId, ?int $adminId): void
     {
         $db = self::db($di);

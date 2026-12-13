@@ -372,6 +372,36 @@
             </div>
         </div>
     </div>
+
+    {# Clientlix (Phase 8, #1704): undo the last update from the backup it made (Restore::rollback()). Super Administrators. #}
+    {% if admin.clientlix_backup_access %}
+        {% set last_update = admin.clientlix_update_rollback_get %}
+        {% if last_update %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'Roll back the last update'|trans }}</h3>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">{{ 'Backup of the update from :from to :to, made :when.'|trans({ ':from': last_update.from, ':to': last_update.to, ':when': last_update.made_at|format_datetime }) }}</p>
+                    {% if last_update.can_roll_back %}
+                        <div class="alert alert-danger">{{ 'Puts back version :from: its files and the database as it was before the update. Everything saved since the update (orders, payments, tickets) is lost, and you will need to sign in again. The database as it is now is backed up first.'|trans({ ':from': last_update.from }) }}</div>
+                        <form method="post" action="{{ 'clientlix/update_rollback'|api_url }}" class="row g-2 align-items-end"
+                              {{ fb_api_form({ message: 'Rolled back. Sign in again.'|trans, reload: true }) }}>
+                            <div class="col-sm-6 col-md-4">
+                                <label class="form-label" for="cf-rollback-confirm">{{ 'Type :word to confirm'|trans({ ':word': 'ROLL BACK' }) }}</label>
+                                <input class="form-control" type="text" id="cf-rollback-confirm" name="confirm" autocomplete="off" required dir="ltr">
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-danger">{{ 'Roll back to :from'|trans({ ':from': last_update.from }) }}</button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <p class="text-secondary mb-0">{{ 'It cannot be rolled back now: the version running is not the one that update installed, or the backup is incomplete.'|trans }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
 {% endblock %}
 
 {% block js %}

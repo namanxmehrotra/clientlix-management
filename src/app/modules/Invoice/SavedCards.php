@@ -124,9 +124,12 @@ final class SavedCards
 
     private static function adapter(\Pimple\Container $di, string $code): ?object
     {
-        $gateway = $di['db']->findOne('PayGateway', 'gateway = ? AND enabled = 1', [$code]);
+        // Clientlix (Phase 8, #1595): once per gateway and request; a client page asked the same gateway up to 14 times.
+        return \Clientlix\RequestCache::remember($di, 'saved_cards.adapter.' . $code, static function () use ($di, $code): ?object {
+            $gateway = $di['db']->findOne('PayGateway', 'gateway = ? AND enabled = 1', [$code]);
 
-        return $gateway instanceof \Model_PayGateway ? $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($gateway) : null;
+            return $gateway instanceof \Model_PayGateway ? $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($gateway) : null;
+        });
     }
 
     /** @return list<\Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless> the gateways that charge saved methods */

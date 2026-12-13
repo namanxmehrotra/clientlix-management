@@ -129,7 +129,7 @@ Done when every engine has its own status line, turning the switch off stops cro
 - Clients choose what they share: marketing email and profile fields.
 - IP address logging can be switched off.
 - Accounts inactive for a set time can be purged after a warning email.
-- More columns are encrypted at rest: phone numbers and addresses.
+- ~~More columns are encrypted at rest: phone numbers and addresses.~~ Dropped: about 30 parts of the code read these fields directly (search, invoices, mass mail), and GST invoices keep their own copy of the buyer's address, so encrypting the client record would add risk for little protection.
 
 ### Backups (#1704)
 - Restore from the admin panel.
@@ -158,6 +158,7 @@ Done when every engine has its own status line, turning the switch off stops cro
 
 ### Performance (#1595)
 - Query and cache audit of the slowest admin and client pages, with before and after timings.
+- Done: see [docs/PERFORMANCE.md](docs/PERFORMANCE.md). The ticket list went from 187 to 73 queries, an order from 194 to 110.
 
 ---
 

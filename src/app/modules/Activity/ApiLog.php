@@ -120,7 +120,7 @@ final class ApiLog
             'api_call' => mb_substr($call, 0, 191),
             'admin_id' => $adminId,
             'client_id' => $clientId,
-            'ip' => $request->getClientIp(),
+            'ip' => \Clientlix\IpLogging::store($di, $request->getClientIp()),
             'status' => $status,
             'result' => $error === null ? 'ok' : mb_substr($error, 0, 255),
             'duration_ms' => max(0, (int) round((microtime(true) - $started) * 1000)),

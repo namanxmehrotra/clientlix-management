@@ -2625,7 +2625,7 @@
     },
     {
         "file": "app/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig",
-        "done": "<h2 class=\"mb-1\">{{ 'Manage'|trans }} {{ service.domain }}</h2>"
+        "done": "<h2 class=\"mb-1\">{{ 'Manage :domain'|trans({ ':domain': service.domain }) }}</h2>"
     },
     {
         "file": "app/themes/admin_default/html/partial_admin_summary_card.html.twig",

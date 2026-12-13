@@ -300,6 +300,39 @@
                                         </div>
                                     </section>
                                 </div>
+                                {# Clientlix (Phase 8, #254): how much of an IP address is saved (Clientlix\IpLogging). #}
+                                <div class="col-12 col-xl-6">
+                                    <section class="card card-sm h-100">
+                                        <div class="card-body">
+                                            <h4 class="card-title mb-2">{{ 'IP Addresses'|trans }}</h4>
+                                            <p class="text-secondary mb-3">{{ 'What is saved of a person\'s IP address in sign-ins, activity, API calls, ticket messages and the audit log. Rate limits and blocked addresses still work; server and payment gateway addresses are always kept.'|trans }}</p>
+                                            {% set ip_logging = params.ip_logging|default('full') %}
+                                            <select class="form-select" name="ip_logging" aria-label="{{ 'IP Addresses'|trans }}">
+                                                <option value="full"{% if ip_logging == 'full' %} selected{% endif %}>{{ 'The whole address'|trans }}</option>
+                                                <option value="masked"{% if ip_logging == 'masked' %} selected{% endif %}>{{ 'The network only (203.0.113.0)'|trans }}</option>
+                                                <option value="off"{% if ip_logging == 'off' %} selected{% endif %}>{{ 'Nothing'|trans }}</option>
+                                            </select>
+                                            <small class="form-hint mt-2">{{ 'With nothing saved, the sign-in history and audit log show no address. Addresses saved before stay as they are.'|trans }}</small>
+                                        </div>
+                                    </section>
+                                </div>
+                                {# Clientlix (Phase 8, #254): unused accounts are warned, then erased (Client/InactivePurge.php). #}
+                                <div class="col-12 col-xl-6">
+                                    <section class="card card-sm h-100">
+                                        <div class="card-body">
+                                            <h4 class="card-title mb-2">{{ 'Unused Accounts'|trans }}</h4>
+                                            <p class="text-secondary mb-3">{{ 'Accounts with no sign-in, order, invoice or ticket for this long get an email; 30 days later, if still unused, they are anonymized. Accounts with live services or unpaid invoices are never touched.'|trans }}</p>
+                                            {% set purge_months = params.inactive_purge_months|default('0') %}
+                                            <select class="form-select" name="inactive_purge_months" aria-label="{{ 'Unused Accounts'|trans }}">
+                                                <option value="0"{% if purge_months == '0' %} selected{% endif %}>{{ 'Keep them'|trans }}</option>
+                                                {% for months in [12, 24, 36, 60] %}
+                                                    <option value="{{ months }}"{% if purge_months == months ~ '' %} selected{% endif %}>{{ 'Erase after :months months unused'|trans({ ':months': months }) }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <small class="form-hint mt-2">{{ 'At most 50 accounts are warned a day.'|trans }}</small>
+                                        </div>
+                                    </section>
+                                </div>
                             </div>
                         </div>
                         <div class="card-footer text-end cf-set-save">

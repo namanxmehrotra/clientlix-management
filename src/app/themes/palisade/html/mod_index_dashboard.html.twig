@@ -182,7 +182,7 @@
                             <a class="list-row" href="{{ "order/service/manage/#{order.id}"|url }}">
                                 <div class="min-w-0">
                                     <div class="list-row-title text-truncate">{{ order.title|truncate(48) }}</div>
-                                    <div class="list-row-meta">#{{ order.id }}{% if order.expires_at is defined and order.expires_at %} · {{ 'Expires'|trans }} {{ order.expires_at|format_date }}{% endif %}</div>
+                                    <div class="list-row-meta">#{{ order.id }}{% if order.expires_at is defined and order.expires_at %} · {{ 'Expires :date'|trans({ ':date': order.expires_at|format_date }) }}{% endif %}</div>
                                 </div>
                                 {{ mf.status_badge(order.status, 'order') }}
                             </a>

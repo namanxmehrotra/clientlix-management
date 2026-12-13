@@ -26,9 +26,14 @@ class Authorization
             return false;
         }
 
-        $client = $this->di['db']->load('Client', $clientId);
-        // Clientlix core patch: Inactive clients sign in as Active ones.
-        if (!$client || !in_array($client->status, \Model_Client::OPEN, true)) {
+        // Clientlix (Phase 8, #1595): checked once per request; a client page asked it up to 18 times, each loading the client.
+        $open = \Clientlix\RequestCache::remember($this->di, 'auth.client_open.' . (int) $clientId, function () use ($clientId): bool {
+            $client = $this->di['db']->load('Client', $clientId);
+
+            // Clientlix core patch: Inactive clients sign in as Active ones.
+            return $client && in_array($client->status, \Model_Client::OPEN, true);
+        });
+        if (!$open) {
             $this->session->delete('client_id');
 
             return false;
@@ -44,8 +49,13 @@ class Authorization
             return false;
         }
 
-        $adminModel = $this->di['db']->load('Admin', $admin['id']);
-        if (!$adminModel || $adminModel->status !== \Model_Admin::STATUS_ACTIVE || $adminModel->isCron()) {
+        // Clientlix (Phase 8, #1595): checked once per request; an admin page asked it up to ten times, each loading the staff row.
+        $active = \Clientlix\RequestCache::remember($this->di, 'auth.admin_active.' . (int) $admin['id'], function () use ($admin): bool {
+            $adminModel = $this->di['db']->load('Admin', $admin['id']);
+
+            return $adminModel && $adminModel->status === \Model_Admin::STATUS_ACTIVE && !$adminModel->isCron();
+        });
+        if (!$active) {
             $this->session->delete('admin');
 
             return false;

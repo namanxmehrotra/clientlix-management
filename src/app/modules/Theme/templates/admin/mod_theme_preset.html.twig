@@ -19,11 +19,11 @@
         <li class="breadcrumb-item">
             <a href="{{ 'extension/settings/theme'|url }}">{{ 'Themes'|trans }}</a>
         </li>
-        <li class="breadcrumb-item active" aria-current="page">{{ 'Settings for'|trans }} {{ theme_code }}</li>
+        <li class="breadcrumb-item active" aria-current="page">{{ 'Settings for :name'|trans({ ':name': theme_code }) }}</li>
     </ol>
 {% endblock %}
 
-{% block meta_title %}{{ 'Settings for'|trans }} {{ theme_code }}{% endblock %}
+{% block meta_title %}{{ 'Settings for :name'|trans({ ':name': theme_code }) }}{% endblock %}
 
 {% block content %}
     {% if error %}
@@ -42,7 +42,7 @@
         <div class="card">
             <div class="card-header">
                 <div>
-                    <h3 class="card-title">{{ 'Settings for'|trans }} {{ theme_code }}</h3>
+                    <h3 class="card-title">{{ 'Settings for :name'|trans({ ':name': theme_code }) }}</h3>
                     <p class="card-subtitle">{{ "Switch to a predefined set of theme settings from the dropdown. Adjust each section and apply the changes once you're done."|trans }}</p>
                 </div>
             </div>
@@ -82,7 +82,7 @@
                 <div class="card-body">
                     <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3 mb-4">
                         <div>
-                            <h4 class="card-title mb-2">{{ 'Configuration for'|trans }} {{ current_preset }} {{ 'Preset'|trans }}</h4>
+                            <h4 class="card-title mb-2">{{ 'Configuration for the :name preset'|trans({ ':name': current_preset }) }}</h4>
                             <p class="text-secondary mb-0">{{ 'Adjust the available theme options below. Changes are applied to the currently selected preset.'|trans }}</p>
                         </div>
                     </div>

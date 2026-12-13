@@ -52,6 +52,10 @@ class Database implements InjectionAwareInterface
             $bean = $modelOrBean;
         }
 
+        // Clientlix (Phase 8, #254): a person's IP address is saved whole, masked or not at all (IpLogging).
+        if ($this->di !== null && in_array((string) $bean->getMeta('type'), \Clientlix\IpLogging::PERSON_TABLES, true) && isset($bean->ip)) {
+            $bean->ip = \Clientlix\IpLogging::store($this->di, $bean->ip);
+        }
         // Clientlix core patch: a new invoice keeps the site it was made for (Clientlix\Site::stamp()).
         $new = !$bean->id;
         $id = $this->orm->store($bean);

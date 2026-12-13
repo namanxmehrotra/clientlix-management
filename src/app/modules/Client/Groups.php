@@ -17,7 +17,33 @@ final class Groups
     /** @return list<int> */
     public static function ids(\Pimple\Container $di, int $clientId): array
     {
+        // Clientlix (Phase 8, #1595): a list page primes the groups of its clients in one query (prime()).
+        if (isset($di['request_cache']) && $di['request_cache']->offsetExists('client.groups.' . $clientId)) {
+            return $di['request_cache']['client.groups.' . $clientId];
+        }
+
         return array_map(intval(...), $di['dbal']->fetchFirstColumn('SELECT client_group_id FROM client_group_members WHERE client_id = ? ORDER BY client_group_id', [$clientId]));
+    }
+
+    /**
+     * Clientlix (Phase 8, #1595): loads the groups of many clients in one query for this request, so a list of
+     * clients does not ask once per client. set() forgets a client's primed groups.
+     *
+     * @param list<int> $clientIds
+     */
+    public static function prime(\Pimple\Container $di, array $clientIds): void
+    {
+        $clientIds = array_values(array_unique(array_map(intval(...), $clientIds)));
+        if ($clientIds === [] || !isset($di['request_cache'])) {
+            return;
+        }
+        $groups = array_fill_keys($clientIds, []);
+        foreach ($di['dbal']->fetchAllAssociative('SELECT client_id, client_group_id FROM client_group_members WHERE client_id IN (' . implode(',', $clientIds) . ') ORDER BY client_group_id') as $row) {
+            $groups[(int) $row['client_id']][] = (int) $row['client_group_id'];
+        }
+        foreach ($groups as $id => $ids) {
+            $di['request_cache']['client.groups.' . $id] = $ids;
+        }
     }
 
     /**
@@ -49,6 +75,9 @@ final class Groups
      */
     public static function set(\Pimple\Container $di, int $clientId, array $groupIds): ?int
     {
+        if (isset($di['request_cache'])) {
+            unset($di['request_cache']['client.groups.' . $clientId]);
+        }
         $ids = self::valid($di, $groupIds);
         $di['dbal']->transactional(static function ($db) use ($clientId, $ids): void {
             $db->delete('client_group_members', ['client_id' => $clientId]);

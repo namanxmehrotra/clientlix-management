@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clientlix\Mod\Clientlix\Api;
 
 use Clientlix\Mod\Clientlix\Backups;
+use Clientlix\Mod\Clientlix\Restore;
 use Clientlix\Mod\Clientlix\CloudBackups;
 use Clientlix\Mod\Clientlix\Branding;
 use Clientlix\Mod\Clientlix\ChatAlerts;
@@ -1039,6 +1040,52 @@ class Admin extends \Clientlix\Api\AbstractApi
         }
 
         return ['backup' => $backup, 'cloud' => $kinds];
+    }
+
+    /**
+     * Clientlix (Phase 8, #1704): loads a database backup back (Restore::database()): `file`, the name of a backup kept
+     * on this server, or an uploaded .sql.gz (`upload`); `confirm` must be RESTORE. The database as it is now is
+     * backed up first and kept on this server. Super Administrators only.
+     */
+    public function backup_restore($data): array
+    {
+        $this->requireSuperAdmin();
+        $upload = $this->getDi()['request']->files->get('upload');
+        $path = null;
+        if ($upload instanceof \Symfony\Component\HttpFoundation\File\UploadedFile) {
+            if (!$upload->isValid() || !str_ends_with(strtolower($upload->getClientOriginalName()), '.sql.gz')) {
+                throw new InformationException('Upload a Clientlix database backup (.sql.gz).');
+            }
+            $path = $upload->getPathname();
+        }
+
+        return Restore::database($this->getDi(), isset($data['file']) ? (string) $data['file'] : null, $path, (string) ($data['confirm'] ?? ''));
+    }
+
+    /**
+     * Clientlix (Phase 8, #1704): the backup of the last update (Restore::lastUpdate()) and whether it can be rolled
+     * back now, or null. Super Administrators only.
+     */
+    public function update_rollback_get(): ?array
+    {
+        $this->requireSuperAdmin();
+        $last = Restore::lastUpdate();
+        if ($last !== null) {
+            unset($last['dir']);
+        }
+
+        return $last;
+    }
+
+    /**
+     * Clientlix (Phase 8, #1704): puts back the version before the last update, its database and files
+     * (Restore::rollback()); `confirm` must be ROLL BACK. Super Administrators only.
+     */
+    public function update_rollback($data): array
+    {
+        $this->requireSuperAdmin();
+
+        return Restore::rollback($this->getDi(), (string) ($data['confirm'] ?? ''));
     }
 
     /**

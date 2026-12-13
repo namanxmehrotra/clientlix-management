@@ -68,6 +68,8 @@ class EntityManagerFactory
         // Clientlix core patch: a new client, order, ticket or queued email keeps its site (Clientlix\Site::stamp()); a changed extension makes the site modules be read again.
         if ($di !== null) {
             $em->getEventManager()->addEventListener([Events::postPersist, Events::postUpdate, Events::postRemove, Events::postFlush], new SiteStamp($di));
+            // Clientlix (Phase 8, #254): a person's IP address is saved by the IP setting (IpLogging).
+            $em->getEventManager()->addEventListener([Events::prePersist, Events::preUpdate], new IpMask($di));
         }
 
         return $em;

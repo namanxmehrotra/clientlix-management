@@ -257,9 +257,25 @@
                             <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>
                         </form>
                         {% endif %}
+                        {# Clientlix (Phase 8, #254): the optional details the client can choose not to share. #}
+                        {% set shared = client.privacy_details %}
+                        {% if shared and not client.client_user_session %}
+                        <h5 class="card-title mb-1">{{ 'Optional Details'|trans }}</h5>
+                        <p class="card-text fs-7 text-muted">{{ 'We do not need these for your account. Tick the ones you would rather not share and remove them.'|trans }}</p>
+                        <form method="post" action="{{ 'client/privacy_details_remove'|api_url }}" class="mb-4"
+                              {{ fb_api_form({modal: {type: 'confirm', title: 'Remove these details?'|trans, content: 'They are erased from your profile. You can add them again at any time.'|trans}, message: 'Removed'|trans, reload: true}) }}>
+                            {% for detail in shared %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="privacy-remove-{{ detail.field }}" name="fields[]" value="{{ detail.field }}">
+                                <label class="form-check-label" for="privacy-remove-{{ detail.field }}">{{ detail.label }}: <span class="text-muted">{{ detail.value }}</span></label>
+                            </div>
+                            {% endfor %}
+                            <button class="btn btn-outline-danger mt-2" type="submit">{{ 'Remove selected'|trans }}</button>
+                        </form>
+                        {% endif %}
                         {% if privacy.tools %}
                         <h5 class="card-title mb-1">{{ 'Your Data'|trans }}</h5>
-                        <p class="card-text fs-7 text-muted">{{ 'Download a copy of the personal data we keep about you: your profile, orders, invoices, payments, tickets and the emails we sent you.'|trans }}</p>
+                        <p class="card-text fs-7 text-muted">{{ 'Download a ZIP file of the personal data we keep about you: your profile, orders, invoices (with their PDFs), payments, tickets and the emails we sent you.'|trans }}</p>
                         <a class="btn btn-outline-primary mb-4" href="{{ 'my-data'|url }}">{{ 'Download My Data'|trans }}</a>
                         {# Clientlix core patch: the deletion request opens a ticket, so while tickets are off (Support settings) the outside help desk link instead, if any. #}
                         {% set outside_support = guest.support_support_url %}

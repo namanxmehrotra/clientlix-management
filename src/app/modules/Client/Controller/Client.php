@@ -347,7 +347,7 @@ class Client implements \Clientlix\InjectionAwareInterface
     }
 
     /**
-     * Clientlix: the signed-in client's data as a JSON file (Privacy::export), while the privacy
+     * Clientlix: the signed-in client's data as a ZIP (Privacy::exportZip), while the privacy
      * tools are on. The account owner only: an authorized user gets the profile page.
      */
     public function get_my_data(\Clientlix\App $app): Response
@@ -357,11 +357,12 @@ class Client implements \Clientlix\InjectionAwareInterface
             return $app->redirect('client/profile');
         }
         $clientId = (int) $this->di['loggedin_client']->id;
-        $json = json_encode(\Clientlix\Mod\Client\Privacy::export($this->di, $clientId), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        // Clientlix (Phase 8, #254): a ZIP with the data and the invoice PDFs.
+        $zip = \Clientlix\Mod\Client\Privacy::exportZip($this->di, $clientId);
 
-        return new Response((string) $json, 200, [
-            'Content-Type' => 'application/json; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="my-data-' . date('Y-m-d') . '.json"',
+        return new Response($zip, 200, [
+            'Content-Type' => 'application/zip',
+            'Content-Disposition' => 'attachment; filename="my-data-' . date('Y-m-d') . '.zip"',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);

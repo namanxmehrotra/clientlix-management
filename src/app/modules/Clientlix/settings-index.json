@@ -349,6 +349,18 @@
     },
     {
         "mod": "client",
+        "tab": "tab-privacy",
+        "kind": "section",
+        "label": "IP Addresses"
+    },
+    {
+        "mod": "client",
+        "tab": "tab-privacy",
+        "kind": "section",
+        "label": "Unused Accounts"
+    },
+    {
+        "mod": "client",
         "tab": "tab-affiliates",
         "kind": "section",
         "label": "Affiliate Program"
@@ -3374,6 +3386,13 @@
         "tab": "",
         "kind": "section",
         "label": "Database & Configuration Patches",
+        "address": "system/update"
+    },
+    {
+        "mod": "system",
+        "tab": "",
+        "kind": "section",
+        "label": "Roll back the last update",
         "address": "system/update"
     }
 ]

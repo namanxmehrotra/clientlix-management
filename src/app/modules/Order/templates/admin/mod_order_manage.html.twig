@@ -126,14 +126,14 @@
                                     <span class="badge bg-secondary-lt" title="{{ 'Product type'|trans }}">{{ has_permission('product', 'view') ? admin.product_get_types[order.service_type]|default(order.service_type) : order.service_type }}</span>
                                     {% if order.expires_at and order.status != 'canceled' %}
                                         {% if date(order.expires_at) < date() %}
-                                            <span class="badge bg-red-lt">{{ 'Expired'|trans }} · {{ order.expires_at|timeago }} {{ 'ago'|trans }}</span>
+                                            <span class="badge bg-red-lt">{{ 'Expired :time ago'|trans({ ':time': order.expires_at|timeago }) }}</span>
                                         {% else %}
                                             {% set days = order.expires_at|daysleft %}
-                                            <span class="badge {{ days <= 14 ? 'bg-yellow-lt' : 'bg-green-lt' }}">{{ 'Renewal Date'|trans }} · {{ days }} {{ 'day(s)'|trans }}</span>
+                                            <span class="badge {{ days <= 14 ? 'bg-yellow-lt' : 'bg-green-lt' }}">{{ 'Renewal Date'|trans }} · {{ ':days day(s)'|trans({ ':days': days }) }}</span>
                                         {% endif %}
                                     {% endif %}
                                     {% if order.auto_suspend_off|default(false) %}
-                                        <span class="badge text-bg-warning" title="{{ 'Override Auto-Suspend'|trans }}">{{ 'Auto-suspend off'|trans }}{% if order.meta.auto_suspend_until|default('') %} {{ 'until'|trans }} {{ order.meta.auto_suspend_until|format_date }}{% endif %}</span>
+                                        <span class="badge text-bg-warning" title="{{ 'Override Auto-Suspend'|trans }}">{{ 'Auto-suspend off'|trans }}{% if order.meta.auto_suspend_until|default('') %} {{ 'until :date'|trans({ ':date': order.meta.auto_suspend_until|format_date }) }}{% endif %}</span>
                                     {% endif %}
                                 </div>
                             </div>

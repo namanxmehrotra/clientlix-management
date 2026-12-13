@@ -2014,3 +2014,9 @@ CREATE TABLE `service_dnshosting` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `ord
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2014-09-19 15:00:47
+
+--
+-- Table structure for table `mod_clientlix_inactive_warning` (Clientlix, Phase 8)
+--
+
+CREATE TABLE `mod_clientlix_inactive_warning` (`client_id` bigint(20) NOT NULL, `warned_at` datetime NOT NULL, PRIMARY KEY (`client_id`), KEY `warned` (`warned_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

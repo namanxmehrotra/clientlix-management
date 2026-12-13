@@ -409,6 +409,24 @@ class Client extends \Clientlix\Api\AbstractApi
         return true;
     }
 
+    /** Clientlix (Phase 8, #254): the optional profile details the client has given (Privacy::sharedDetails()). */
+    public function privacy_details(): array
+    {
+        $details = \Clientlix\Mod\Client\Privacy::sharedDetails($this->getDi(), (int) $this->getIdentity()->id);
+
+        return array_map(static fn (array $d): array => ['label' => __trans($d['label'])] + $d, $details);
+    }
+
+    /** Clientlix (Phase 8, #254): removes optional profile details (`fields`); the account owner only, not an authorized user. */
+    public function privacy_details_remove($data): array
+    {
+        if (\Clientlix\Mod\Client\Users::context($this->getDi()) !== null) {
+            throw new InformationException('Only the account owner can change this.');
+        }
+
+        return \Clientlix\Mod\Client\Privacy::removeDetails($this->getDi(), (int) $this->getIdentity()->id, (array) ($data['fields'] ?? []));
+    }
+
     /** Clientlix core patch: the low balance alert on the Wallet page (BalanceAlert.php); null while staff have it off. */
     public function balance_alert_get(): ?array
     {

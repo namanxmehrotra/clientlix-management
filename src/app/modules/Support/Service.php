@@ -663,6 +663,21 @@ class Service implements \Clientlix\InjectionAwareInterface
             $notes[(int) $note->getTicket()?->getId()][] = $note;
         }
         $clients = [];
+        // Clientlix (Phase 8, #1595): the page's clients in one query for staff, not one each.
+        $beans = [];
+        $clientIds = array_values(array_unique(array_filter(array_map(static fn (SupportTicket $t): ?int => $t->isGuestTicket() ? null : $t->getClientId(), $tickets))));
+        if ($identity instanceof \Model_Admin && $clientIds !== []) {
+            \Clientlix\Mod\Client\Groups::prime($this->di, $clientIds);
+            foreach ($this->di['db']->find('Client', 'id IN (' . implode(',', array_map(intval(...), $clientIds)) . ')') as $bean) {
+                $beans[(int) $bean->id] = $bean;
+            }
+            foreach ($beans as $id => $bean) {
+                $clients[$id] = $this->clientToTicketApiArray($bean, $identity);
+                if (isset($this->di['request_cache'])) {
+                    $this->di['request_cache']['support.client_summary.' . $id] = $this->clientSummaryOf($bean->unbox());
+                }
+            }
+        }
         $list = [];
         foreach ($tickets as $ticket) {
             $id = (int) $ticket->getId();
@@ -973,6 +988,12 @@ class Service implements \Clientlix\InjectionAwareInterface
      */
     private function fetchAdminSummary(int $adminId): ?array
     {
+        // Clientlix (Phase 8, #1595): once per staff member and request (a ticket list asked it for every ticket).
+        return \Clientlix\RequestCache::remember($this->di, 'support.admin_summary.' . $adminId, fn (): ?array => $this->loadAdminSummary($adminId));
+    }
+
+    private function loadAdminSummary(int $adminId): ?array
+    {
         $row = $this->di['dbal']->fetchAssociative(
             'SELECT id, name, email FROM admin WHERE id = :id',
             ['id' => $adminId]
@@ -1001,14 +1022,21 @@ class Service implements \Clientlix\InjectionAwareInterface
      */
     private function fetchClientSummary(int $clientId): ?array
     {
-        $row = $this->di['dbal']->fetchAssociative(
-            'SELECT id, first_name, last_name, email FROM client WHERE id = :id',
-            ['id' => $clientId]
-        );
+        // Clientlix (Phase 8, #1595): once per client and request; listToApiArray() fills it from the page's clients.
+        return \Clientlix\RequestCache::remember($this->di, 'support.client_summary.' . $clientId, function () use ($clientId): ?array {
+            $row = $this->di['dbal']->fetchAssociative(
+                'SELECT id, first_name, last_name, email FROM client WHERE id = :id',
+                ['id' => $clientId]
+            );
 
-        if ($row === false) {
-            return null;
-        }
+            return $row === false ? null : $this->clientSummaryOf($row);
+        });
+    }
+
+    /** @return array{id: int, first_name: string, last_name: string, email: string, name: string} */
+    private function clientSummaryOf(array|object $row): array
+    {
+        $row = (array) (is_object($row) && method_exists($row, 'export') ? $row->export() : $row);
 
         $first = (string) $row['first_name'];
         $last = (string) $row['last_name'];

@@ -51,6 +51,8 @@ final class SignInHistory
         if ($on) {
             $row += self::locate($di, $row['ip']) + ['browser' => self::browser((string) $di['request']->headers->get('User-Agent', ''))];
         }
+        // Clientlix (Phase 8, #254): the place is looked up from the whole address first; the address is saved by the IP setting.
+        $row['ip'] = \Clientlix\IpLogging::store($di, $row['ip'] ?? null);
         $db = $di['em']->getConnection();
         $db->insert($table, $row);
         self::$row = [$table, (int) $db->lastInsertId(), $on];

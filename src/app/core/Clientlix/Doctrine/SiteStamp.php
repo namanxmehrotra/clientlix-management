@@ -49,6 +49,8 @@ final class SiteStamp
         [$made, $this->made, $extensions, $this->extensions] = [$this->made, [], $this->extensions, false];
         if ($extensions) {
             Site::forgetProviders($this->di);
+            // Clientlix (Phase 8, #1595): the request's remembered "is it active" answers (Extension\Service::isExtensionActive()).
+            \Clientlix\RequestCache::forget($this->di, 'extension.active.');
         }
         foreach ($made as [$table, $id]) {
             Site::stamp($this->di, $table, $id);

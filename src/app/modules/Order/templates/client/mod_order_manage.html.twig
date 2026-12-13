@@ -320,7 +320,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="content" class="form-label">{{ 'Notes'|trans }}</label>
-                                    <textarea id="content" name="content" rows="5" required class="form-control" placeholder="{{ 'Your comment'|trans }}">{{ 'I would like to upgrade'|trans }} {{ order.title }}</textarea>
+                                    <textarea id="content" name="content" rows="5" required class="form-control" placeholder="{{ 'Your comment'|trans }}">{{ 'I would like to upgrade :service'|trans({ ':service': order.title }) }}</textarea>
                                 </div>
                             </div>
                             <div class="modal-footer">

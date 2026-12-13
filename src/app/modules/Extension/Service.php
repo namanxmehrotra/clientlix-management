@@ -92,7 +92,12 @@ class Service implements InjectionAwareInterface
             return true;
         }
 
-        return $this->getExtensionRepository()->existsActiveByTypeAndName($type, $id);
+        // Clientlix (Phase 8, #1595): once per extension and request (a client page asked 17 times); an extension change forgets it (Doctrine\SiteStamp).
+        if (!$this->di instanceof \Pimple\Container) {
+            return $this->getExtensionRepository()->existsActiveByTypeAndName($type, $id);
+        }
+
+        return \Clientlix\RequestCache::remember($this->di, 'extension.active.' . $type . '.' . $id, fn (): bool => $this->getExtensionRepository()->existsActiveByTypeAndName($type, $id));
     }
 
     /**

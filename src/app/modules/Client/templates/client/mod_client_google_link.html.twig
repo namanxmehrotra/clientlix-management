@@ -32,7 +32,7 @@
                 <div class="min-w-0">
                     <div>{{ 'Linked to the Google account'|trans }} <strong dir="ltr">{{ google.link.email ?: 'a Google account'|trans }}</strong></div>
                     <div class="text-body-secondary small">
-                        {{ 'Linked on'|trans }} {{ google.link.created_at|format_date }}{% if google.link.last_used_at %} · {{ 'Last used'|trans }}: {{ google.link.last_used_at|format_date }}{% endif %}
+                        {{ 'Linked on :date'|trans({ ':date': google.link.created_at|format_date }) }}{% if google.link.last_used_at %} · {{ 'Last used'|trans }}: {{ google.link.last_used_at|format_date }}{% endif %}
                     </div>
                 </div>
             </div>

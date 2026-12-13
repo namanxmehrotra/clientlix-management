@@ -654,7 +654,7 @@ final class Google
             'client_id' => $clientId,
             'terms_url' => $terms,
             'privacy_url' => $privacy,
-            'ip' => substr($ip, 0, 45),
+            'ip' => \Clientlix\IpLogging::store($di, substr($ip, 0, 45)),
             'accepted_at' => $now,
         ]);
         // Lock-out protection: the random password, until the client chooses one.

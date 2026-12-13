@@ -32,7 +32,7 @@
 {# Clientlix core patch: the title and date in a short hero, the post in a glass card (CF-135 redesign). #}
 <header class="bf-store-head cf-pub-head mt-2 mb-4">
     <h1 dir="auto">{{ post.title }}</h1>
-    <p>{{ (post.publish_at ?? post.created_at)|format_datetime }}{% if post.author.name is defined %} {{ 'by'|trans }} {{ post.author.name }}{% endif %}</p>
+    <p>{{ (post.publish_at ?? post.created_at)|format_datetime }}{% if post.author.name is defined %} {{ 'by :name'|trans({ ':name': post.author.name }) }}{% endif %}</p>
 </header>
 <article class="card bf-card">
     <div class="card-body news-post-body p-4 p-lg-5" dir="auto">

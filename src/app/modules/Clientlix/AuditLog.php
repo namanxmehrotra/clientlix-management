@@ -100,7 +100,7 @@ final class AuditLog
                 'subject_type' => isset($what['subject_type']) ? (string) $what['subject_type'] : null,
                 'subject_id' => isset($what['subject_id']) ? (int) $what['subject_id'] : null,
                 'subject' => self::cut($what['subject'] ?? null),
-                'ip' => $ip !== null && filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : null,
+                'ip' => $ip !== null && filter_var($ip, FILTER_VALIDATE_IP) !== false ? \Clientlix\IpLogging::store($di, $ip) : null,
                 'country' => null,
                 'details' => isset($what['details']) && $what['details'] !== [] ? json_encode($what['details'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR) : null,
             ];

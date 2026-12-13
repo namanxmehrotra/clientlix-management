@@ -113,7 +113,7 @@ final class TicketFeedback
                 'rating' => $stars,
                 'rated_by_kind' => $kind === 'guest' ? 'guest' : 'client',
                 'rated_by_id' => $byId,
-                'ip' => mb_substr((string) $ip, 0, 45),
+                'ip' => \Clientlix\IpLogging::store($di, mb_substr((string) $ip, 0, 45)),
                 'rated_at' => date('Y-m-d H:i:s'),
             ]));
         } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
@@ -273,7 +273,7 @@ final class TicketFeedback
             }
             $now = date('Y-m-d H:i:s');
             foreach ($rows as $row) {
-                $db->insert(self::FEEDBACK, ['ticket_id' => $ticketId] + $row + ['ip' => mb_substr((string) $ip, 0, 45), 'created_at' => $now]);
+                $db->insert(self::FEEDBACK, ['ticket_id' => $ticketId] + $row + ['ip' => \Clientlix\IpLogging::store($di, mb_substr((string) $ip, 0, 45)), 'created_at' => $now]);
             }
             $db->commit();
         } catch (\Throwable $e) {

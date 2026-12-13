@@ -59,7 +59,7 @@
                         <td class="text-wrap">
                             <span class="badge {{ up.kind == 'downgrade' ? 'bg-azure-lt' : 'bg-green-lt' }} me-1">{{ kind_names[up.kind]|default(up.kind) }}</span>
                             {{ up.from_title }} ({{ up.from_period }}) → {{ up.to_title }} ({{ up.to_period }})
-                            <div class="text-secondary small">{{ '%left% of %total% days left'|trans({ '%left%': up.days_left, '%total%': up.days_total }) }}{% if up.to_expires_at %}, {{ 'new expiry'|trans }} {{ up.to_expires_at|format_date }}{% endif %}</div>
+                            <div class="text-secondary small">{{ '%left% of %total% days left'|trans({ '%left%': up.days_left, '%total%': up.days_total }) }}{% if up.to_expires_at %}, {{ 'new expiry :date'|trans({ ':date': up.to_expires_at|format_date }) }}{% endif %}</div>
                             {% if up.error %}<div class="text-danger small">{{ up.error }}</div>{% endif %}
                         </td>
                         <td class="text-end text-nowrap">{{ up.credit|format_currency(up.currency) }}</td>

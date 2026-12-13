@@ -215,7 +215,11 @@
                                     <td>{{ kept.name }}</td>
                                     <td>{{ kept.made_at|format_datetime }}</td>
                                     <td>{{ (kept.bytes / 1048576)|number_format(2) }} MB</td>
-                                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ 'clientlix/backups/download'|url(query: { CSRFToken: CSRFToken, file: kept.name }) }}">{{ 'Download'|trans }}</a></td>
+                                    <td class="text-end text-nowrap">
+                                        <a class="btn btn-sm btn-outline-secondary" href="{{ 'clientlix/backups/download'|url(query: { CSRFToken: CSRFToken, file: kept.name }) }}">{{ 'Download'|trans }}</a>
+                                        {# Clientlix (Phase 8, #1704): load this backup back (Restore::database()). #}
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#bk-restore" data-cf-restore-file="{{ kept.name }}">{{ 'Restore'|trans }}</button>
+                                    </td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -225,6 +229,10 @@
                     <button type="button" class="btn btn-link px-0" data-cf-backup-all>{{ 'Show all (:count)'|trans({ ':count': local.files|length }) }}</button>
                 {% endif %}
             {% endif %}
+        </div>
+        <div class="card-body border-top">
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#bk-restore" data-cf-restore-file="">{{ 'Restore from a file…'|trans }}</button>
+            <div class="form-text">{{ 'Loads a database backup back: one listed above, or a .sql.gz made by Clientlix.'|trans }}</div>
         </div>
         <div class="card-footer d-flex flex-wrap gap-2">
             {% if local.enabled %}
@@ -541,3 +549,76 @@
         </div>
     </form>
 </div>
+
+{# Clientlix (Phase 8, #1704): restore a database backup. The whole database is replaced; the one there now is kept first. #}
+<div class="modal modal-blur fade" id="bk-restore" tabindex="-1" aria-labelledby="bk-restore-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" enctype="multipart/form-data" action="{{ 'clientlix/backup_restore'|api_url }}" data-cf-restore-form
+              data-done-text="{{ 'Database restored. The database as it was is kept on this server. Sign in again if you are asked to.'|trans }}"
+              data-busy-text="{{ 'Restoring… keep this page open.'|trans }}">
+            <div class="modal-header">
+                <h3 class="modal-title" id="bk-restore-title">{{ 'Restore the database'|trans }}</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="file" value="" data-cf-restore-name>
+                <p class="fw-bold mb-2" data-cf-restore-label hidden></p>
+                <div class="mb-3" data-cf-restore-upload>
+                    <label class="form-label" for="bk-restore-upload">{{ 'Backup file (.sql.gz)'|trans }}</label>
+                    <input class="form-control" type="file" id="bk-restore-upload" name="upload" accept=".gz,application/gzip">
+                </div>
+                <div class="alert alert-danger">
+                    {{ 'The whole database is replaced by the backup: orders, payments, tickets and changes saved since it was made are lost. The site is closed while it runs. The database as it is now is backed up first and kept on this server.'|trans }}
+                </div>
+                <label class="form-label" for="bk-restore-confirm">{{ 'Type :word to confirm'|trans({ ':word': 'RESTORE' }) }}</label>
+                <input class="form-control" type="text" id="bk-restore-confirm" name="confirm" autocomplete="off" required pattern="[Rr][Ee][Ss][Tt][Oo][Rr][Ee]" dir="ltr">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+                <button type="submit" class="btn btn-danger">{{ 'Restore'|trans }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script nonce="{{ csp_nonce }}">
+    document.addEventListener('DOMContentLoaded', () => {
+        const modal = document.getElementById('bk-restore');
+        if (!modal) {
+            return;
+        }
+        modal.addEventListener('show.bs.modal', (event) => {
+            const name = event.relatedTarget?.dataset.cfRestoreFile ?? '';
+            modal.querySelector('[data-cf-restore-name]').value = name;
+            const label = modal.querySelector('[data-cf-restore-label]');
+            label.textContent = name;
+            label.hidden = name === '';
+            modal.querySelector('[data-cf-restore-upload]').hidden = name !== '';
+            const upload = modal.querySelector('#bk-restore-upload');
+            upload.required = name === '';
+            upload.value = '';
+            modal.querySelector('#bk-restore-confirm').value = '';
+        });
+        // A FormData post, so the uploaded file goes too (the API form helper sends text only).
+        const form = modal.querySelector('[data-cf-restore-form]');
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const button = form.querySelector('[type="submit"]');
+            if (button.disabled) {
+                return;
+            }
+            const data = new FormData(form);
+            if (data.get('file') !== '') {
+                data.delete('upload');
+            }
+            button.disabled = true;
+            Clientlix.message(form.dataset.busyText, 'info');
+            Clientlix.api.admin.post('clientlix/backup_restore', data, () => {
+                Clientlix.message(form.dataset.doneText, 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            }, (error) => {
+                button.disabled = false;
+                Clientlix.message(error.message, 'error');
+            });
+        });
+    });
+</script>

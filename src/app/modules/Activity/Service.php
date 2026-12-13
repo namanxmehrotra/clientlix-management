@@ -69,7 +69,7 @@ class Service implements InjectionAwareInterface
             'priority' => $data['priority'] ?? null,
             'message' => $data['message'],
             'created_at' => date('Y-m-d H:i:s'),
-            'ip' => $ip,
+            'ip' => \Clientlix\IpLogging::store($this->di, $ip),
         ]);
     }
 
