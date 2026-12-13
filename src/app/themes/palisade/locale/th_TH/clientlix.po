@@ -33612,984 +33612,984 @@ msgstr "เนมเซิร์ฟเวอร์ 5"
 # To translate (tools/locales.py starter).
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "%staff% (%email%) said a sign-in to their account was not them. The account is signed out everywhere and its password and API key were replaced; they were emailed a link to choose a new password."
-msgstr ""
+msgstr "%staff% (%email%) แจ้งว่าการลงชื่อเข้าใช้บัญชีครั้งหนึ่งไม่ใช่ของตน บัญชีถูกออกจากระบบทุกที่ และรหัสผ่านกับคีย์ API ถูกเปลี่ยนแล้ว ได้ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ทางอีเมลแล้ว"
 
 #: src/app/modules/Clientlix/Health.php
 msgid ":count entries checked: none changed or removed."
-msgstr ""
+msgstr "ตรวจสอบ :count รายการ: ไม่มีรายการใดถูกแก้ไขหรือลบ"
 
 #: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count waiting for the client"
-msgstr ""
+msgstr "รอลูกค้า :count รายการ"
 
 #: src/app/modules/Order/templates/admin/mod_order_manage.html.twig src/app/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid ":days day(s)"
-msgstr ""
+msgstr ":days วัน"
 
 #: src/app/modules/Client/Privacy.php
 msgid ":field is needed for your account and cannot be removed."
-msgstr ""
+msgstr ":field จำเป็นสำหรับบัญชีของคุณและลบออกไม่ได้"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "A SAC code has 4 to 8 digits, for example 998315."
-msgstr ""
+msgstr "รหัส SAC มี 4 ถึง 8 หลัก เช่น 998315"
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "A menu can have at most :max links."
-msgstr ""
+msgstr "เมนูหนึ่งมีลิงก์ได้สูงสุด :max ลิงก์"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "A session not used for this long is signed out. 0 is off. Every session also ends at the session lifespan in config.php."
-msgstr ""
+msgstr "เซสชันที่ไม่ได้ใช้นานเท่านี้จะถูกออกจากระบบ 0 หมายถึงปิด ทุกเซสชันจะสิ้นสุดเมื่อครบอายุเซสชันใน config.php ด้วย"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "A sign-in from a country or network the account has not used in 90 days emails its owner at once, with a \"This was not me\" button that signs the account out everywhere and replaces its password. At most 3 of these emails an hour per account."
-msgstr ""
+msgstr "การลงชื่อเข้าใช้จากประเทศหรือเครือข่ายที่บัญชีไม่ได้ใช้มา 90 วันจะส่งอีเมลถึงเจ้าของทันที พร้อมปุ่ม \"ไม่ใช่ฉัน\" ที่จะออกจากระบบบัญชีทุกที่และเปลี่ยนรหัสผ่าน สูงสุด 3 ฉบับต่อชั่วโมงต่อบัญชี"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "A staff account was locked"
-msgstr ""
+msgstr "บัญชีพนักงานถูกล็อก"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "A staff session that moves to another country or network is signed out, so a stolen session cookie does not work from another computer. Staff on mobile data that changes network may have to sign in again."
-msgstr ""
+msgstr "เซสชันพนักงานที่ย้ายไปประเทศหรือเครือข่ายอื่นจะถูกออกจากระบบ เพื่อไม่ให้คุกกี้เซสชันที่ถูกขโมยใช้งานได้จากคอมพิวเตอร์เครื่องอื่น พนักงานที่ใช้อินเทอร์เน็ตมือถือและเปลี่ยนเครือข่ายอาจต้องลงชื่อเข้าใช้ใหม่"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Accounts"
-msgstr ""
+msgstr "บัญชี"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Accounts with no sign-in, order, invoice or ticket for this long get an email; 30 days later, if still unused, they are anonymized. Accounts with live services or unpaid invoices are never touched."
-msgstr ""
+msgstr "บัญชีที่ไม่มีการลงชื่อเข้าใช้ คำสั่งซื้อ ใบแจ้งหนี้ หรือทิกเก็ตนานเท่านี้จะได้รับอีเมล หลังจาก 30 วันหากยังไม่ได้ใช้ จะถูกทำให้เป็นนิรนาม บัญชีที่มีบริการที่ใช้งานอยู่หรือใบแจ้งหนี้ค้างชำระจะไม่ถูกแตะต้องเลย"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Add link"
-msgstr ""
+msgstr "เพิ่มลิงก์"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "All events"
-msgstr ""
+msgstr "เหตุการณ์ทั้งหมด"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "Amount in words"
-msgstr ""
+msgstr "จำนวนเงินเป็นตัวอักษร"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "An export of services is zero-rated when it is paid in foreign currency. Most businesses file a Letter of Undertaking (LUT) each year and charge no GST."
-msgstr ""
+msgstr "การส่งออกบริการเป็นอัตราศูนย์เมื่อชำระเป็นเงินตราต่างประเทศ ธุรกิจส่วนใหญ่ยื่น Letter of Undertaking (LUT) ทุกปีและไม่เรียกเก็บ GST"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "An update or restore is running. Wait for it to finish and try again."
-msgstr ""
+msgstr "กำลังอัปเดตหรือกู้คืน โปรดรอให้เสร็จแล้วลองอีกครั้ง"
 
 #: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Answered tickets"
-msgstr ""
+msgstr "ทิกเก็ตที่ตอบแล้ว"
 
 #: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
 msgid "At least :amount."
-msgstr ""
+msgstr "อย่างน้อย :amount"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "At most 50 accounts are warned a day."
-msgstr ""
+msgstr "เตือนได้สูงสุด 50 บัญชีต่อวัน"
 
 #: src/app/modules/Security/Controller/Admin.php src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Audit log"
-msgstr ""
+msgstr "บันทึกการตรวจสอบ"
 
 #: src/app/modules/Clientlix/Health.php
 msgid "Audit log intact"
-msgstr ""
+msgstr "บันทึกการตรวจสอบสมบูรณ์"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Audit log settings saved."
-msgstr ""
+msgstr "บันทึกการตั้งค่าบันทึกการตรวจสอบแล้ว"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Backing up the database and files"
-msgstr ""
+msgstr "กำลังสำรองฐานข้อมูลและไฟล์"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Backup file (.sql.gz)"
-msgstr ""
+msgstr "ไฟล์สำรอง (.sql.gz)"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Backup of the update from :from to :to, made :when."
-msgstr ""
+msgstr "สำรองการอัปเดตจาก :from เป็น :to สร้างเมื่อ :when"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "By"
-msgstr ""
+msgstr "โดย"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Cart Suggestions"
-msgstr ""
+msgstr "สินค้าแนะนำในตะกร้า"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Carts nobody changed for this long are removed on the cron run. 0 keeps every cart."
-msgstr ""
+msgstr "ตะกร้าที่ไม่มีใครแก้ไขนานเท่านี้จะถูกลบเมื่อ cron ทำงาน 0 จะเก็บตะกร้าทั้งหมด"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Charge GST as CGST and SGST within your state and IGST to other states. Unpaid invoices are proforma invoices; a paid invoice becomes a tax invoice numbered in the financial year series."
-msgstr ""
+msgstr "เรียกเก็บ GST เป็น CGST และ SGST ภายในรัฐของคุณ และเป็น IGST สำหรับรัฐอื่น ใบแจ้งหนี้ที่ยังไม่ชำระเป็นใบแจ้งหนี้ล่วงหน้า ใบแจ้งหนี้ที่ชำระแล้วจะกลายเป็นใบกำกับภาษีที่มีเลขลำดับตามปีงบประมาณ"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Charge IGST"
-msgstr ""
+msgstr "เรียกเก็บ IGST"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Check the log"
-msgstr ""
+msgstr "ตรวจสอบบันทึก"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Check what the account did in the audit log, and its recent staff activity."
-msgstr ""
+msgstr "ดูในบันทึกการตรวจสอบว่าบัญชีทำอะไรไปบ้างและกิจกรรมล่าสุด"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Checking the release"
-msgstr ""
+msgstr "กำลังตรวจสอบรุ่น"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "Choose a backup to restore."
-msgstr ""
+msgstr "เลือกข้อมูลสำรองที่จะกู้คืน"
 
 #: src/app/modules/Client/Privacy.php
 msgid "Choose the details to remove."
-msgstr ""
+msgstr "เลือกรายละเอียดที่จะลบ"
 
 #: src/app/modules/Clientlix/SignInSecurity.php
 msgid "Choose who gets an email about a sign-in from a new place."
-msgstr ""
+msgstr "เลือกว่าใครจะได้รับอีเมลเมื่อมีการลงชื่อเข้าใช้จากที่ใหม่"
 
 #: src/app/modules/Clientlix/Api/Admin.php
 msgid "Choose whose sessions to end."
-msgstr ""
+msgstr "เลือกว่าจะสิ้นสุดเซสชันของใคร"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Choose your state."
-msgstr ""
+msgstr "เลือกรัฐของคุณ"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Client sessions ended."
-msgstr ""
+msgstr "สิ้นสุดเซสชันของลูกค้าแล้ว"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Clients in this state pay CGST and SGST; clients in other states pay IGST."
-msgstr ""
+msgstr "ลูกค้าในรัฐนี้ชำระ CGST และ SGST ลูกค้าในรัฐอื่นชำระ IGST"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Clients outside India"
-msgstr ""
+msgstr "ลูกค้านอกอินเดีย"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Clients, minutes"
-msgstr ""
+msgstr "ลูกค้า (นาที)"
 
 #: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
 msgid "Configuration for the :name preset"
-msgstr ""
+msgstr "การกำหนดค่าของพรีเซ็ต :name"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Credit notes"
-msgstr ""
+msgstr "ใบลดหนี้"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Custom client fields"
-msgstr ""
+msgstr "ฟิลด์ลูกค้าแบบกำหนดเอง"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Database restored. The database as it was is kept on this server. Sign in again if you are asked to."
-msgstr ""
+msgstr "กู้คืนฐานข้อมูลแล้ว ฐานข้อมูลเดิมเก็บไว้บนเซิร์ฟเวอร์นี้ ลงชื่อเข้าใช้อีกครั้งหากระบบขอ"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Document"
-msgstr ""
+msgstr "เอกสาร"
 
 #: src/app/modules/Servicedownloadable/templates/client/mod_servicedownloadable_manage.html.twig
 msgid "Download :file"
-msgstr ""
+msgstr "ดาวน์โหลด :file"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Download a ZIP file of the personal data we keep about you: your profile, orders, invoices (with their PDFs), payments, tickets and the emails we sent you."
-msgstr ""
+msgstr "ดาวน์โหลดไฟล์ ZIP ของข้อมูลส่วนบุคคลที่เราเก็บเกี่ยวกับคุณ: โปรไฟล์ คำสั่งซื้อ ใบแจ้งหนี้ (พร้อม PDF) การชำระเงิน ทิกเก็ต และอีเมลที่เราส่งถึงคุณ"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Downloading"
-msgstr ""
+msgstr "กำลังดาวน์โหลด"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "Email about a sign-in from a new place"
-msgstr ""
+msgstr "อีเมลเมื่อลงชื่อเข้าใช้จากที่ใหม่"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Ends sessions at once, for example after a password was leaked. They have to sign in again."
-msgstr ""
+msgstr "สิ้นสุดเซสชันทันที เช่น หลังรหัสผ่านรั่วไหล คุณต้องลงชื่อเข้าใช้อีกครั้ง"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Engine"
-msgstr ""
+msgstr "เสิร์ชเอนจิน"
 
 #: src/app/modules/Clientlix/SessionGuard.php
 msgid "Enter 0 to :max minutes (0 is off)."
-msgstr ""
+msgstr "ใส่ 0 ถึง :max นาที (0 หมายถึงปิด)"
 
 #: src/app/modules/Client/CustomFields.php
 msgid "Enter a date (YYYY-MM-DD) for :field."
-msgstr ""
+msgstr "ใส่วันที่ (YYYY-MM-DD) สำหรับ :field"
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Enter a page of this site (starting with /) or an https:// address."
-msgstr ""
+msgstr "ใส่หน้าของเว็บไซต์นี้ (ขึ้นต้นด้วย /) หรือที่อยู่ https://"
 
 #: src/app/modules/Product/Service.php
 msgid "Enter the minimum and suggested prices as amounts of 0 or more."
-msgstr ""
+msgstr "ใส่ราคาขั้นต่ำและราคาแนะนำเป็นจำนวน 0 ขึ้นไป"
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "Enter the price you want to pay."
-msgstr ""
+msgstr "ใส่ราคาที่คุณต้องการจ่าย"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Entry #%id% was changed, or an entry before it was removed, outside Clientlix. Look at the database access of this server."
-msgstr ""
+msgstr "รายการ #%id% ถูกแก้ไข หรือรายการก่อนหน้าถูกลบ นอก Clientlix ตรวจสอบการเข้าถึงฐานข้อมูลของเซิร์ฟเวอร์นี้"
 
 #: src/app/modules/Clientlix/Health.php
 msgid "Entry #:id of the audit log was changed, or an entry before it removed, outside Clientlix."
-msgstr ""
+msgstr "รายการ #:id ในบันทึกการตรวจสอบถูกแก้ไข หรือรายการก่อนหน้าถูกลบ นอก Clientlix"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Erase after :months months unused"
-msgstr ""
+msgstr "ลบหลังไม่ได้ใช้ :months เดือน"
 
 #: src/app/themes/admin_default/html/error.html.twig src/app/themes/palisade/html/error.html.twig
 msgid "Error %code%"
-msgstr ""
+msgstr "ข้อผิดพลาด %code%"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Event"
-msgstr ""
+msgstr "เหตุการณ์"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Events"
-msgstr ""
+msgstr "เหตุการณ์"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Every device signed in to it is signed out, this one too."
-msgstr ""
+msgstr "อุปกรณ์ที่ลงชื่อเข้าใช้ทั้งหมดจะถูกออกจากระบบ รวมถึงเครื่องนี้"
 
 #: src/app/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Expired :time ago"
-msgstr ""
+msgstr "หมดอายุเมื่อ :time ที่แล้ว"
 
 #: src/app/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/app/modules/Client/templates/client/mod_client_users_page.html.twig src/app/themes/palisade/html/mod_index_dashboard.html.twig …
 msgid "Expires :date"
-msgstr ""
+msgstr "หมดอายุ :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Export CSV"
-msgstr ""
+msgstr "ส่งออก CSV"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Export under LUT: no GST"
-msgstr ""
+msgstr "ส่งออกภายใต้ LUT: ไม่มี GST"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Filter"
-msgstr ""
+msgstr "กรอง"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Finishing"
-msgstr ""
+msgstr "กำลังเสร็จสิ้น"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST (India)"
-msgstr ""
+msgstr "GST (อินเดีย)"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "GST Sales Register"
-msgstr ""
+msgstr "ทะเบียนการขาย GST"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST invoicing"
-msgstr ""
+msgstr "การเรียกเก็บ GST"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "GST rate"
-msgstr ""
+msgstr "อัตรา GST"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "GSTIN"
-msgstr ""
+msgstr "GSTIN"
 
 #: src/app/modules/Clientlix/SessionGuard.php
 msgid "Give staff at least 5 minutes, or 0 to switch the time-out off."
-msgstr ""
+msgstr "ให้เวลาพนักงานอย่างน้อย 5 นาที หรือ 0 เพื่อปิดการหมดเวลา"
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Give the link a label of up to 60 characters."
-msgstr ""
+msgstr "ตั้งชื่อลิงก์ไม่เกิน 60 ตัวอักษร"
 
 #: src/app/modules/Order/templates/client/mod_order_manage.html.twig
 msgid "I would like to upgrade :service"
-msgstr ""
+msgstr "ฉันต้องการอัปเกรด :service"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "IP Addresses"
-msgstr ""
+msgstr "ที่อยู่ IP"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "If it was not, someone knows your password. Lock your account: every device is signed out and you choose a new password."
-msgstr ""
+msgstr "ถ้าไม่ใช่ แปลว่ามีคนรู้รหัสผ่านของคุณ ล็อกบัญชีของคุณ: อุปกรณ์ทั้งหมดจะถูกออกจากระบบและคุณจะตั้งรหัสผ่านใหม่"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "If it was you, close this page: nothing changes."
-msgstr ""
+msgstr "ถ้าเป็นคุณ ปิดหน้านี้ได้เลย: ไม่มีอะไรเปลี่ยน"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "If this was you, there is nothing to do."
-msgstr ""
+msgstr "ถ้าเป็นคุณ ไม่ต้องทำอะไร"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "In the default currency. Empty or 0: any amount above zero."
-msgstr ""
+msgstr "ในสกุลเงินเริ่มต้น ว่างหรือ 0: จำนวนใดก็ได้ที่มากกว่าศูนย์"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "IndexNow engines share what they receive, so the IndexNow hub alone reaches them all. Google takes no pings: add the sitemap in Google Search Console instead."
-msgstr ""
+msgstr "เอนจิน IndexNow แบ่งปันสิ่งที่ได้รับกัน ดังนั้นแค่ศูนย์กลาง IndexNow ก็ส่งถึงทุกเอนจิน Google ไม่รับ ping: เพิ่มแผนผังเว็บไซต์ใน Google Search Console"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Invoice and credit note prefixes have 1 to 3 letters or digits, so a number has 16 characters at most (GST rule 46)."
-msgstr ""
+msgstr "คำนำหน้าใบแจ้งหนี้และใบลดหนี้มี 1–3 ตัวอักษรหรือตัวเลข เพื่อให้เลขที่ยาวไม่เกิน 16 ตัวอักษร (กฎ GST ข้อ 46)"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Invoices and credit notes need different prefixes."
-msgstr ""
+msgstr "ใบแจ้งหนี้และใบลดหนี้ต้องใช้คำนำหน้าต่างกัน"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "It cannot be rolled back now: the version running is not the one that update installed, or the backup is incomplete."
-msgstr ""
+msgstr "ย้อนกลับตอนนี้ไม่ได้: รุ่นที่ทำงานอยู่ไม่ใช่รุ่นที่การอัปเดตนั้นติดตั้ง หรือข้อมูลสำรองไม่สมบูรณ์"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "It was not me: lock my account"
-msgstr ""
+msgstr "ไม่ใช่ฉัน: ล็อกบัญชีของฉัน"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Its password stops working; we email you a link to choose a new one."
-msgstr ""
+msgstr "รหัสผ่านของคุณจะใช้ไม่ได้ เราจะส่งลิงก์ให้ตั้งรหัสผ่านใหม่"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Keep the audit log for"
-msgstr ""
+msgstr "เก็บบันทึกการตรวจสอบเป็นเวลา"
 
 #: src/app/modules/Clientlix/AuditLog.php
 msgid "Keep the audit log for 30 to :max days."
-msgstr ""
+msgstr "เก็บบันทึกการตรวจสอบ 30 ถึง :max วัน"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Keep them"
-msgstr ""
+msgstr "เก็บไว้"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "LUT ARN (optional)"
-msgstr ""
+msgstr "LUT ARN (ไม่บังคับ)"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Let the client choose the price"
-msgstr ""
+msgstr "ให้ลูกค้าเลือกราคา"
 
 #: src/app/modules/Custompages/MenuLinks.php
 msgid "Link :n: :reason"
-msgstr ""
+msgstr "ลิงก์ :n: :reason"
 
 #: src/app/modules/Client/templates/client/mod_client_google_link.html.twig
 msgid "Linked on :date"
-msgstr ""
+msgstr "เชื่อมโยงเมื่อ :date"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Links in the client area's side menu or top bar: a page of this site (/page/about) or an https:// address. They show in this order."
-msgstr ""
+msgstr "ลิงก์ในเมนูด้านข้างหรือแถบด้านบนของพื้นที่ลูกค้า: หน้าของเว็บไซต์นี้ (/page/about) หรือที่อยู่ https:// แสดงตามลำดับนี้"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Loads a database backup back: one listed above, or a .sql.gz made by Clientlix."
-msgstr ""
+msgstr "โหลดข้อมูลสำรองฐานข้อมูลกลับ: หนึ่งในรายการด้านบน หรือไฟล์ .sql.gz ที่ Clientlix สร้าง"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Locked at %time% from %ip%."
-msgstr ""
+msgstr "ล็อกเมื่อ %time% จาก %ip%"
 
 #: src/app/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 msgid "Manage :domain"
-msgstr ""
+msgstr "จัดการ :domain"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Menu links saved."
-msgstr ""
+msgstr "บันทึกลิงก์เมนูแล้ว"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Minimum price"
-msgstr ""
+msgstr "ราคาขั้นต่ำ"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Name Your Price"
-msgstr ""
+msgstr "กำหนดราคาเอง"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
 msgid "New sign-in email"
-msgstr ""
+msgstr "อีเมลการลงชื่อเข้าใช้ใหม่"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "New sign-in to your account"
-msgstr ""
+msgstr "มีการลงชื่อเข้าใช้บัญชีของคุณใหม่"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "New tab"
-msgstr ""
+msgstr "แท็บใหม่"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "No events match."
-msgstr ""
+msgstr "ไม่มีเหตุการณ์ที่ตรงกัน"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "No menu links yet."
-msgstr ""
+msgstr "ยังไม่มีลิงก์เมนู"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "No pings since 2023: submit the sitemap in Google Search Console."
-msgstr ""
+msgstr "ไม่มี ping ตั้งแต่ปี 2023: ส่งแผนผังเว็บไซต์ใน Google Search Console"
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "No release key is set (update.release_key in config.php), so Clientlix cannot check that this release is genuine. Update canceled for security reasons."
-msgstr ""
+msgstr "ยังไม่ได้ตั้งคีย์รุ่น (update.release_key ใน config.php) Clientlix จึงตรวจสอบไม่ได้ว่ารุ่นนี้เป็นของแท้ ยกเลิกการอัปเดตเพื่อความปลอดภัย"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Not pinged yet"
-msgstr ""
+msgstr "ยังไม่ได้ ping"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Nothing"
-msgstr ""
+msgstr "ไม่มี"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Number series"
-msgstr ""
+msgstr "ชุดเลขลำดับ"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Older entries are removed by cron. Export the log first if you need it for longer."
-msgstr ""
+msgstr "รายการที่เก่ากว่าจะถูก cron ลบ หากต้องการเก็บบันทึกนานกว่านี้ ให้ส่งออกก่อน"
 
 #: src/app/modules/Security/Controller/Admin.php
 msgid "Only Super Administrators can read the audit log."
-msgstr ""
+msgstr "เฉพาะผู้ดูแลระดับสูงเท่านั้นที่อ่านบันทึกการตรวจสอบได้"
 
 #: src/app/modules/Client/Api/Client.php
 msgid "Only the account owner can change this."
-msgstr ""
+msgstr "เฉพาะเจ้าของบัญชีเท่านั้นที่เปลี่ยนค่านี้ได้"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_account_locked.html.twig
 msgid "Open the audit log"
-msgstr ""
+msgstr "เปิดบันทึกการตรวจสอบ"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Opted in"
-msgstr ""
+msgstr "สมัครรับข่าวสาร"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Opted out"
-msgstr ""
+msgstr "ยกเลิกการรับข่าวสาร"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Optional Details"
-msgstr ""
+msgstr "รายละเอียดที่ไม่บังคับ"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Ping"
-msgstr ""
+msgstr "Ping"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Ping :engine automatically"
-msgstr ""
+msgstr "ping :engine อัตโนมัติ"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Place"
-msgstr ""
+msgstr "สถานที่"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig …
 msgid "Place of supply"
-msgstr ""
+msgstr "สถานที่ให้บริการ"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Printed on each invoice line: 998315 is hosting and IT infrastructure, 998319 other IT services. A product may have its own."
-msgstr ""
+msgstr "พิมพ์ในทุกบรรทัดของใบแจ้งหนี้: 998315 คือโฮสติ้งและโครงสร้างพื้นฐานไอที 998319 คือบริการไอทีอื่นๆ สินค้าแต่ละรายการมีรหัสของตัวเองได้"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Printed on every invoice. It is also your company tax number in the company details."
-msgstr ""
+msgstr "พิมพ์บนทุกใบแจ้งหนี้ และเป็นเลขประจำตัวผู้เสียภาษีของบริษัทในรายละเอียดบริษัทด้วย"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Products the cart page suggests when this one is in the cart (up to 4 are shown)."
-msgstr ""
+msgstr "สินค้าที่หน้าตะกร้าแนะนำเมื่อสินค้านี้อยู่ในตะกร้า (แสดงสูงสุด 4 รายการ)"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Puts back version :from: its files and the database as it was before the update. Everything saved since the update (orders, payments, tickets) is lost, and you will need to sign in again. The database as it is now is backed up first."
-msgstr ""
+msgstr "นำรุ่น :from กลับมา: ไฟล์และฐานข้อมูลเหมือนก่อนการอัปเดต ทุกอย่างที่บันทึกหลังการอัปเดต (คำสั่งซื้อ การชำระเงิน ทิกเก็ต) จะหายไป และคุณต้องลงชื่อเข้าใช้อีกครั้ง ระบบจะสำรองฐานข้อมูลปัจจุบันก่อน"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "Rate"
-msgstr ""
+msgstr "อัตรา"
 
 #: src/app/modules/Support/templates/admin/mod_support_ticket_message_files.html.twig
 msgid "Remove :name"
-msgstr ""
+msgstr "ลบ :name"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Remove selected"
-msgstr ""
+msgstr "ลบที่เลือก"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Remove these details?"
-msgstr ""
+msgstr "ลบรายละเอียดเหล่านี้หรือไม่"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Remove unused carts after"
-msgstr ""
+msgstr "ลบตะกร้าที่ไม่ได้ใช้หลังจาก"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "Removed"
-msgstr ""
+msgstr "ลบแล้ว"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Replaces the tax rules with GST. Turning it on also turns tax on."
-msgstr ""
+msgstr "แทนที่กฎภาษีด้วย GST การเปิดใช้จะเปิดภาษีด้วย"
 
 #: src/app/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "Respond as :name"
-msgstr ""
+msgstr "ตอบในนาม :name"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restore from a file…"
-msgstr ""
+msgstr "กู้คืนจากไฟล์…"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restore the database"
-msgstr ""
+msgstr "กู้คืนฐานข้อมูล"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Restoring… keep this page open."
-msgstr ""
+msgstr "กำลังกู้คืน… เปิดหน้านี้ไว้"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Roll back the last update"
-msgstr ""
+msgstr "ย้อนการอัปเดตล่าสุด"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Roll back to :from"
-msgstr ""
+msgstr "ย้อนกลับไป :from"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Rolled back. Sign in again."
-msgstr ""
+msgstr "ย้อนกลับแล้ว ลงชื่อเข้าใช้อีกครั้ง"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "SAC"
-msgstr ""
+msgstr "SAC"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "SAC code for each product"
-msgstr ""
+msgstr "รหัส SAC สำหรับแต่ละสินค้า"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "SAC codes"
-msgstr ""
+msgstr "รหัส SAC"
 
 #: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
 msgid "Save :percent%"
-msgstr ""
+msgstr "ประหยัด :percent%"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Save GST settings"
-msgstr ""
+msgstr "บันทึกการตั้งค่า GST"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Search engines"
-msgstr ""
+msgstr "เสิร์ชเอนจิน"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Secure your account"
-msgstr ""
+msgstr "รักษาความปลอดภัยบัญชีของคุณ"
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Sent :date"
-msgstr ""
+msgstr "ส่งเมื่อ :date"
 
 #: src/app/modules/Theme/templates/admin/mod_theme_preset.html.twig
 msgid "Settings for :name"
-msgstr ""
+msgstr "การตั้งค่าสำหรับ :name"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Show savings on longer billing cycles"
-msgstr ""
+msgstr "แสดงส่วนลดสำหรับรอบการเรียกเก็บเงินที่ยาวขึ้น"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Shown to"
-msgstr ""
+msgstr "แสดงสำหรับ"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Side menu"
-msgstr ""
+msgstr "เมนูด้านข้าง"
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Sign in before :date to keep your account. If you do nothing, your name, email, address and phone are erased on that date; invoices are kept as the law asks."
-msgstr ""
+msgstr "ลงชื่อเข้าใช้ก่อน :date เพื่อเก็บบัญชีไว้ หากไม่ทำอะไร ในวันนั้นชื่อ อีเมล ที่อยู่ และโทรศัพท์ของคุณจะถูกลบ ใบแจ้งหนี้จะเก็บไว้ตามที่กฎหมายกำหนด"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out all clients"
-msgstr ""
+msgstr "ออกจากระบบลูกค้าทั้งหมด"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out all other staff sessions"
-msgstr ""
+msgstr "ออกจากระบบเซสชันพนักงานอื่นทั้งหมด"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out every client now?"
-msgstr ""
+msgstr "ออกจากระบบลูกค้าทั้งหมดตอนนี้หรือไม่"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out every staff session but this one, now?"
-msgstr ""
+msgstr "ออกจากระบบเซสชันพนักงานทั้งหมดยกเว้นเซสชันนี้ตอนนี้หรือไม่"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out everyone"
-msgstr ""
+msgstr "ออกจากระบบทุกคน"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign out when idle"
-msgstr ""
+msgstr "ออกจากระบบเมื่อไม่มีการใช้งาน"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Sign staff out when their network changes"
-msgstr ""
+msgstr "ออกจากระบบพนักงานเมื่อเครือข่ายเปลี่ยน"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Sign-ins, account and security changes, who made them and from where. Kept for %days% days; each entry is chained to the one before it, so a changed or removed entry shows up in the check."
-msgstr ""
+msgstr "การลงชื่อเข้าใช้ การเปลี่ยนแปลงบัญชีและความปลอดภัย ใครทำและจากที่ใด เก็บไว้ %days% วัน แต่ละรายการเชื่อมกับรายการก่อนหน้า รายการที่ถูกแก้ไขหรือลบจึงตรวจพบได้"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Someone signed in to %email% from a place we had not seen before. If it was not you, lock the account now:"
-msgstr ""
+msgstr "มีคนลงชื่อเข้าใช้ %email% จากที่ที่เราไม่เคยเห็น หากไม่ใช่คุณ ล็อกบัญชีตอนนี้:"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff network lock"
-msgstr ""
+msgstr "ล็อกเครือข่ายพนักงาน"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff sessions ended."
-msgstr ""
+msgstr "สิ้นสุดเซสชันพนักงานแล้ว"
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Staff, minutes"
-msgstr ""
+msgstr "พนักงาน (นาที)"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Still need help? Reply to the ticket or open a new one at any time."
-msgstr ""
+msgstr "ยังต้องการความช่วยเหลือ? ตอบทิกเก็ตหรือเปิดทิกเก็ตใหม่ได้ตลอดเวลา"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Suggested price"
-msgstr ""
+msgstr "ราคาแนะนำ"
 
 #: src/app/modules/Client/Privacy.php
 msgid "Tax ID (GSTIN or VAT)"
-msgstr ""
+msgstr "เลขประจำตัวผู้เสียภาษี (GSTIN หรือ VAT)"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Tax invoices"
-msgstr ""
+msgstr "ใบกำกับภาษี"
 
 #: src/app/modules/Invoice/Reports.php
 msgid "Tax invoices and credit notes paid in a period with their GSTIN, place of supply and CGST, SGST and IGST, for GSTR-1."
-msgstr ""
+msgstr "ใบกำกับภาษีและใบลดหนี้ที่ชำระในช่วงเวลาหนึ่ง พร้อม GSTIN สถานที่ให้บริการ และ CGST, SGST และ IGST สำหรับ GSTR-1"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/modules/Invoice/Reports.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig …
 msgid "Taxable value"
-msgstr ""
+msgstr "มูลค่าที่ต้องเสียภาษี"
 
 #: src/app/modules/Seo/templates/admin/mod_seo_settings.html.twig
 msgid "Tell search engines when pages change (checked on every cron run)"
-msgstr ""
+msgstr "แจ้งเสิร์ชเอนจินเมื่อหน้าเปลี่ยน (ตรวจทุกครั้งที่ cron ทำงาน)"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "That backup is not on this server."
-msgstr ""
+msgstr "ข้อมูลสำรองนั้นไม่ได้อยู่บนเซิร์ฟเวอร์นี้"
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "That price is too high."
-msgstr ""
+msgstr "ราคานี้สูงเกินไป"
 
 #: src/app/modules/Invoice/Gst.php
 msgid "The GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
-msgstr ""
+msgstr "GSTIN ไม่ถูกต้อง GSTIN มี 15 ตัวอักษร เช่น 19ABCDE1234F1Z5"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "The LUT ARN may only have letters, digits, slashes and dashes (30 at most)."
-msgstr ""
+msgstr "LUT ARN มีได้เฉพาะตัวอักษร ตัวเลข เครื่องหมายทับ และขีดกลาง (สูงสุด 30)"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "The amount the order page starts with."
-msgstr ""
+msgstr "จำนวนเงินที่หน้าสั่งซื้อเริ่มต้น"
 
 #: src/app/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "The client types the price on the order page, at least the minimum. The order, its invoices and its renewals use that price; the price list above is then only shown in the store."
-msgstr ""
+msgstr "ลูกค้าพิมพ์ราคาในหน้าสั่งซื้อ อย่างน้อยเท่าราคาขั้นต่ำ คำสั่งซื้อ ใบแจ้งหนี้ และการต่ออายุจะใช้ราคานั้น รายการราคาด้านบนจะแสดงเฉพาะในร้านค้า"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "The database backup of the last update is incomplete: nothing was changed."
-msgstr ""
+msgstr "ข้อมูลสำรองฐานข้อมูลของการอัปเดตล่าสุดไม่สมบูรณ์: ไม่มีอะไรเปลี่ยน"
 
 #: src/app/modules/Clientlix/Branding.php
 msgid "The folder :dir could not be created: check that the site can write to public/uploads."
-msgstr ""
+msgstr "สร้างโฟลเดอร์ :dir ไม่ได้: ตรวจสอบว่าเว็บไซต์เขียนลง public/uploads ได้"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "The log is intact: %count% entries checked, none changed or removed."
-msgstr ""
+msgstr "บันทึกสมบูรณ์: ตรวจสอบ %count% รายการ ไม่มีรายการใดถูกแก้ไขหรือลบ"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The network only (203.0.113.0)"
-msgstr ""
+msgstr "เฉพาะเครือข่าย (203.0.113.0)"
 
 #: src/app/modules/Product/NameYourPrice.php
 msgid "The price must be at least :amount."
-msgstr ""
+msgstr "ราคาต้องไม่น้อยกว่า :amount"
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "The release is not signed with your release key. Update canceled for security reasons."
-msgstr ""
+msgstr "รุ่นนี้ไม่ได้ลงนามด้วยคีย์รุ่นของคุณ ยกเลิกการอัปเดตเพื่อความปลอดภัย"
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "The store and the order page show \"Save 17%\" next to a cycle that costs less than paying monthly."
-msgstr ""
+msgstr "ร้านค้าและหน้าสั่งซื้อจะแสดง \"ประหยัด 17%\" ข้างรอบที่ราคาถูกกว่าการชำระรายเดือน"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "The total rate. Within your state it is split in half between CGST and SGST."
-msgstr ""
+msgstr "อัตรารวม ภายในรัฐของคุณจะแบ่งเท่ากันระหว่าง CGST และ SGST"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "The whole address"
-msgstr ""
+msgstr "ที่อยู่ทั้งหมด"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "The whole database is replaced by the backup: orders, payments, tickets and changes saved since it was made are lost. The site is closed while it runs. The database as it is now is backed up first and kept on this server."
-msgstr ""
+msgstr "ฐานข้อมูลทั้งหมดจะถูกแทนที่ด้วยข้อมูลสำรอง: คำสั่งซื้อ การชำระเงิน ทิกเก็ต และการเปลี่ยนแปลงที่บันทึกหลังจากนั้นจะหายไป เว็บไซต์จะปิดระหว่างดำเนินการ ระบบจะสำรองฐานข้อมูลปัจจุบันก่อนและเก็บไว้บนเซิร์ฟเวอร์นี้"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "There is no update to roll back: the backup of the update to the version running now is missing."
-msgstr ""
+msgstr "ไม่มีการอัปเดตให้ย้อนกลับ: ไม่พบข้อมูลสำรองของการอัปเดตเป็นรุ่นที่ทำงานอยู่"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "They are erased from your profile. You can add them again at any time."
-msgstr ""
+msgstr "รายการเหล่านี้จะถูกลบจากโปรไฟล์ของคุณ คุณเพิ่มกลับได้ทุกเมื่อ"
 
 #: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_print.html.twig
 msgid "This is a computer-generated invoice and needs no signature."
-msgstr ""
+msgstr "นี่คือใบแจ้งหนี้ที่สร้างโดยคอมพิวเตอร์และไม่ต้องลงลายมือชื่อ"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "This is not a complete Clientlix database backup (.sql.gz): nothing was changed."
-msgstr ""
+msgstr "นี่ไม่ใช่ข้อมูลสำรองฐานข้อมูล Clientlix แบบสมบูรณ์ (.sql.gz): ไม่มีอะไรเปลี่ยน"
 
 #: src/app/modules/Clientlix/SignInAlerts.php
 msgid "This link is not valid or has expired."
-msgstr ""
+msgstr "ลิงก์นี้ไม่ถูกต้องหรือหมดอายุแล้ว"
 
 #: src/app/modules/Clientlix/SignInAlerts.php src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "This link is not valid or has expired. Sign in and change your password if you think someone else used your account."
-msgstr ""
+msgstr "ลิงก์นี้ไม่ถูกต้องหรือหมดอายุแล้ว ลงชื่อเข้าใช้และเปลี่ยนรหัสผ่านหากคิดว่ามีคนอื่นใช้บัญชีของคุณ"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "This was not me"
-msgstr ""
+msgstr "ไม่ใช่ฉัน"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Ticket #%id% was closed after no reply."
-msgstr ""
+msgstr "ทิกเก็ต #%id% ถูกปิดเนื่องจากไม่มีการตอบกลับ"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Top bar"
-msgstr ""
+msgstr "แถบด้านบน"
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Type :word to confirm"
-msgstr ""
+msgstr "พิมพ์ :word เพื่อยืนยัน"
 
 #: src/app/modules/Clientlix/Restore.php
 msgid "Type :word to confirm."
-msgstr ""
+msgstr "พิมพ์ :word เพื่อยืนยัน"
 
 #: src/app/modules/Client/Privacy.php
 msgid "Unknown profile detail."
-msgstr ""
+msgstr "ไม่รู้จักรายละเอียดโปรไฟล์"
 
 #: src/app/modules/Seo/Service.php
 msgid "Unknown search engine."
-msgstr ""
+msgstr "ไม่รู้จักเสิร์ชเอนจิน"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Unpacking the new files"
-msgstr ""
+msgstr "กำลังแตกไฟล์ใหม่"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Unused Accounts"
-msgstr ""
+msgstr "บัญชีที่ไม่ได้ใช้"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Up to 3 letters or digits. Numbers start again at 0001 every 1 April, for example MLX/2026-27/0001."
-msgstr ""
+msgstr "ไม่เกิน 3 ตัวอักษรหรือตัวเลข เลขลำดับจะเริ่มใหม่ที่ 0001 ทุกวันที่ 1 เมษายน เช่น MLX/2026-27/0001"
 
 #: src/app/modules/Clientlix/Updates.php
 msgid "Updates need the PHP sodium extension to check the release signature. Update canceled for security reasons."
-msgstr ""
+msgstr "การอัปเดตต้องใช้ส่วนขยาย PHP sodium เพื่อตรวจสอบลายเซ็นของรุ่น ยกเลิกการอัปเดตเพื่อความปลอดภัย"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Updating the database"
-msgstr ""
+msgstr "กำลังอัปเดตฐานข้อมูล"
 
 #: src/app/modules/Clientlix/Api/Admin.php
 msgid "Upload a Clientlix database backup (.sql.gz)."
-msgstr ""
+msgstr "อัปโหลดข้อมูลสำรองฐานข้อมูล Clientlix (.sql.gz)"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Use GST"
-msgstr ""
+msgstr "ใช้ GST"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "Verifying the signature"
-msgstr ""
+msgstr "กำลังตรวจสอบลายเซ็น"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Visitor"
-msgstr ""
+msgstr "ผู้เยี่ยมชม"
 
 #: src/app/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Visitors (signed out)"
-msgstr ""
+msgstr "ผู้เยี่ยมชม (ไม่ได้ลงชื่อเข้าใช้)"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "We answered your ticket %subject% and did not hear back from you for %hours% hours, so it was closed."
-msgstr ""
+msgstr "เราตอบทิกเก็ต %subject% ของคุณแล้วและไม่ได้รับการตอบกลับเป็นเวลา %hours% ชั่วโมง จึงปิดทิกเก็ตแล้ว"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "We answered your ticket %subject% and did not hear back from you, so it was closed."
-msgstr ""
+msgstr "เราตอบทิกเก็ต %subject% ของคุณแล้วและไม่ได้รับการตอบกลับ จึงปิดทิกเก็ตแล้ว"
 
 #: src/app/themes/palisade/html/mod_client_profile.html.twig
 msgid "We do not need these for your account. Tick the ones you would rather not share and remove them."
-msgstr ""
+msgstr "เราไม่ต้องการข้อมูลเหล่านี้สำหรับบัญชีของคุณ เลือกรายการที่คุณไม่ต้องการแบ่งปันแล้วลบออก"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "What is saved of a person's IP address in sign-ins, activity, API calls, ticket messages and the audit log. Rate limits and blocked addresses still work; server and payment gateway addresses are always kept."
-msgstr ""
+msgstr "สิ่งที่บันทึกจากที่อยู่ IP ของบุคคลในการลงชื่อเข้าใช้ กิจกรรม การเรียก API ข้อความทิกเก็ต และบันทึกการตรวจสอบ ขีดจำกัดและที่อยู่ที่ถูกบล็อกยังทำงานอยู่ ที่อยู่ของเซิร์ฟเวอร์และผู้ให้บริการชำระเงินจะถูกเก็บไว้เสมอ"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "When"
-msgstr ""
+msgstr "เมื่อใด"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "Who, whom or IP address"
-msgstr ""
+msgstr "ใคร ใครถูกกระทำ หรือที่อยู่ IP"
 
 #: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "With nothing saved, the sign-in history and audit log show no address. Addresses saved before stay as they are."
-msgstr ""
+msgstr "เมื่อไม่บันทึกอะไรเลย ประวัติการลงชื่อเข้าใช้และบันทึกการตรวจสอบจะไม่แสดงที่อยู่ ที่อยู่ที่บันทึกไว้ก่อนหน้ายังคงเดิม"
 
 #: src/app/themes/palisade/html/mod_cart_index.html.twig
 msgid "You may also need"
-msgstr ""
+msgstr "คุณอาจต้องการสิ่งนี้ด้วย"
 
 #: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
 msgid "You were signed out after a time without activity. Sign in again."
-msgstr ""
+msgstr "คุณถูกออกจากระบบหลังไม่มีการใช้งานช่วงหนึ่ง ลงชื่อเข้าใช้อีกครั้ง"
 
 #: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/themes/palisade/html/mod_page_login.html.twig
 msgid "You were signed out because your network changed. Sign in again."
-msgstr ""
+msgstr "คุณถูกออกจากระบบเพราะเครือข่ายเปลี่ยน ลงชื่อเข้าใช้อีกครั้ง"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Your API key is replaced and the Super Administrators are told."
-msgstr ""
+msgstr "คีย์ API ของคุณจะถูกเปลี่ยน และผู้ดูแลระดับสูงจะได้รับแจ้ง"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Your GSTIN"
-msgstr ""
+msgstr "GSTIN ของคุณ"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Your GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
-msgstr ""
+msgstr "GSTIN ของคุณไม่ถูกต้อง GSTIN มี 15 ตัวอักษร เช่น 19ABCDE1234F1Z5"
 
 #: src/app/modules/Invoice/Api/Admin.php
 msgid "Your GSTIN is registered in :state: choose that state."
-msgstr ""
+msgstr "GSTIN ของคุณจดทะเบียนใน :state: เลือกรัฐนั้น"
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Your account has not been used for :months months. To protect your privacy we delete the personal details of unused accounts."
-msgstr ""
+msgstr "บัญชีของคุณไม่ได้ใช้มา :months เดือน เพื่อปกป้องความเป็นส่วนตัวของคุณ เราจะลบรายละเอียดส่วนบุคคลของบัญชีที่ไม่ได้ใช้"
 
 #: src/app/modules/Clientlix/templates/client/mod_clientlix_signin_not_me.html.twig
 msgid "Your account is locked. Check your email for the link to choose a new password."
-msgstr ""
+msgstr "บัญชีของคุณถูกล็อก ดูลิงก์สำหรับตั้งรหัสผ่านใหม่ในอีเมลของคุณ"
 
 #: src/app/modules/Client/templates/email/mod_client_clientlix_signin_new.html.twig
 msgid "Your account was just signed in to from a place it has not been used from before."
-msgstr ""
+msgstr "เพิ่งมีการลงชื่อเข้าใช้บัญชีของคุณจากที่ที่ไม่เคยใช้มาก่อน"
 
 #: src/app/modules/Client/templates/email/mod_client_inactive_warning.html.twig
 msgid "Your account will be deleted"
-msgstr ""
+msgstr "บัญชีของคุณจะถูกลบ"
 
 #: src/app/modules/Staff/templates/email/mod_staff_clientlix_signin_new.html.twig
 msgid "Your staff account was just signed in to from a place it has not been used from before."
-msgstr ""
+msgstr "เพิ่งมีการลงชื่อเข้าใช้บัญชีพนักงานของคุณจากที่ที่ไม่เคยใช้มาก่อน"
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
 msgid "Your state"
-msgstr ""
+msgstr "รัฐของคุณ"
 
 #: src/app/modules/Support/templates/email/mod_support_ticket_auto_close.html.twig
 msgid "Your ticket was closed"
-msgstr ""
+msgstr "ทิกเก็ตของคุณถูกปิดแล้ว"
 
 #: src/app/modules/Clientlix/Health.php
 msgid "app/modules/Clientlix/pack-manifest.json is missing: install the Clientlix release again."
-msgstr ""
+msgstr "ไม่พบ app/modules/Clientlix/pack-manifest.json: ติดตั้งรุ่น Clientlix ใหม่"
 
 #: src/app/modules/News/templates/client/mod_news_post.html.twig
 msgid "by :name"
-msgstr ""
+msgstr "โดย :name"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "done"
-msgstr ""
+msgstr "เสร็จแล้ว"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "failed"
-msgstr ""
+msgstr "ล้มเหลว"
 
 #: src/app/modules/Order/templates/admin/mod_order_upgrades.html.twig
 msgid "new expiry :date"
-msgstr ""
+msgstr "หมดอายุใหม่ :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "no"
-msgstr ""
+msgstr "ไม่"
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
 msgid "running"
-msgstr ""
+msgstr "กำลังดำเนินการ"
 
 #: src/app/modules/Order/templates/admin/mod_order_index.html.twig src/app/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "until :date"
-msgstr ""
+msgstr "จนถึง :date"
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
 msgid "yes"
-msgstr ""
+msgstr "ใช่"
