@@ -157,6 +157,18 @@ describe('API response helpers', () => {
     );
   });
 
+  test('an error with a help page ends with its code and short link (Phase 8, #195)', () => {
+    assert.deepEqual(
+      normalizeApiError({ message: 'The registrar refused the transfer', code: '3001', helpUrl: 'https://clientlix.medialix.in/e/3001' }, {}),
+      { message: 'The registrar refused the transfer (Error 3001: clientlix.medialix.in/e/3001)', code: '3001', helpUrl: 'https://clientlix.medialix.in/e/3001' },
+    );
+    // Any other address is ignored.
+    assert.deepEqual(
+      normalizeApiError({ message: 'Denied', code: '403', helpUrl: 'https://evil.example/e/0403' }, {}),
+      { message: 'Denied', code: '403' },
+    );
+  });
+
   test('a session that ran out is told apart from other errors', () => {
     const origin = 'https://billing.example.test';
     assert.equal(isSignedOut({ code: 201 }, new URL(`${origin}/api/client/invoice/get`), origin), true);

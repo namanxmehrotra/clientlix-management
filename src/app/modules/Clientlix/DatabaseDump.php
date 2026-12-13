@@ -239,7 +239,8 @@ final class DatabaseDump
     }
 
     /** Whether the gzip file reads back to the end and ends with the dump's last line. */
-    private static function complete(string $file): bool
+    /** Clientlix (Phase 8, #1704): whether $file is a whole dump write() made (it ends with its "Dump completed" line). */
+    public static function complete(string $file): bool
     {
         $gz = @gzopen($file, 'rb');
         if ($gz === false) {

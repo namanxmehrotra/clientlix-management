@@ -40,8 +40,15 @@ final readonly class ApiResponseFactory
             $headers['Retry-After'] = (string) $exception->getRetryAfterSeconds();
         }
 
+        $error = ['message' => $exception->getMessage(), 'code' => $code];
+        // Clientlix (Phase 8, #195): a core, server or domain error links to its help page (ErrorCodes).
+        $help = \Clientlix\ErrorCodes::helpUrl($code);
+        if ($help !== null) {
+            $error['help_url'] = $help;
+        }
+
         return $this->jsonResponse(
-            ['result' => null, 'error' => ['message' => $exception->getMessage(), 'code' => $code]],
+            ['result' => null, 'error' => $error],
             $this->getStatusCode($code),
             $headers,
         );

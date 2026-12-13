@@ -32,12 +32,19 @@ class Service implements \Clientlix\InjectionAwareInterface
     private const string FILTER_CLIENT_GROUPS = 'client_groups';
     private const string FILTER_HAS_ORDER = 'has_order';
     private const string FILTER_HAS_ORDER_WITH_STATUS = 'has_order_with_status';
+    // Clientlix (Phase 8, #1386): marketing email opted in ("in") or out ("out"), and a Checkbox custom client field ticked
+    // ("custom_N:yes") or not ("custom_N:no"). A client matches when any chosen value of a filter fits, as the other filters.
+    public const string FILTER_MARKETING = 'marketing_optin';
+    public const string FILTER_CUSTOM_FIELD = 'custom_field';
     private const array FILTER_KEYS = [
         self::FILTER_CLIENT_STATUS,
         self::FILTER_CLIENT_GROUPS,
         self::FILTER_HAS_ORDER,
         self::FILTER_HAS_ORDER_WITH_STATUS,
+        self::FILTER_MARKETING,
+        self::FILTER_CUSTOM_FIELD,
     ];
+    private const array MARKETING_VALUES = ['in', 'out'];
     private const array CLIENT_STATUSES = [
         ClientStatusEnum::ACTIVE->value,
         ClientStatusEnum::SUSPENDED->value,
@@ -156,6 +163,7 @@ class Service implements \Clientlix\InjectionAwareInterface
         }
         $this->appendInCondition($query, 'co.product_id', 'has_order', $filter[self::FILTER_HAS_ORDER] ?? [], ArrayParameterType::INTEGER);
         $this->appendInCondition($query, 'co.status', 'has_order_with_status', $filter[self::FILTER_HAS_ORDER_WITH_STATUS] ?? [], ArrayParameterType::STRING);
+        $this->appendClientlixFilters($query, $filter);
         // Clientlix core patch (ext massmailer): clients who opted out of marketing email are flagged, skipped and counted in the report (Client/Privacy.php);
         // as WHMCS, for every marketing message, whether or not clients can opt out themselves.
         if ($model->isMarketing()) {
@@ -345,6 +353,18 @@ class Service implements \Clientlix\InjectionAwareInterface
             $filter[self::FILTER_HAS_ORDER_WITH_STATUS] ?? [],
             self::ORDER_STATUSES,
             self::FILTER_HAS_ORDER_WITH_STATUS,
+            $strict
+        );
+        $normalized[self::FILTER_MARKETING] = $this->normalizeEnumFilterValues(
+            $filter[self::FILTER_MARKETING] ?? [],
+            self::MARKETING_VALUES,
+            self::FILTER_MARKETING,
+            $strict
+        );
+        $normalized[self::FILTER_CUSTOM_FIELD] = $this->normalizeEnumFilterValues(
+            $filter[self::FILTER_CUSTOM_FIELD] ?? [],
+            ($filter[self::FILTER_CUSTOM_FIELD] ?? []) === [] ? [] : array_keys($this->customFieldFilterPairs()),
+            self::FILTER_CUSTOM_FIELD,
             $strict
         );
 
@@ -547,6 +567,60 @@ class Service implements \Clientlix\InjectionAwareInterface
         sort($existingIds);
 
         return array_values(array_unique($existingIds));
+    }
+
+    /**
+     * Clientlix (Phase 8, #1386): the custom-field filter's choices, value => label: two per active Checkbox client field
+     * (Client/CustomFields.php), "custom_N:yes" (ticked) and "custom_N:no" (not ticked).
+     *
+     * @return array<string, string>
+     */
+    public function customFieldFilterPairs(): array
+    {
+        if ($this->di === null || !isset($this->di['mod_config'])) {
+            return [];
+        }
+        try {
+            $config = $this->di['mod_config']('client');
+        } catch (\Throwable) {
+            return [];
+        }
+        $pairs = [];
+        foreach (\Clientlix\Mod\Client\CustomFields::all($config) as $name => $field) {
+            if (!$field['active'] || $field['type'] !== 'tickbox') {
+                continue;
+            }
+            $title = $field['title'] !== '' ? $field['title'] : ucwords(str_replace('_', ' ', $name));
+            $pairs[$name . ':yes'] = $title . ': ' . __trans('Yes');
+            $pairs[$name . ':no'] = $title . ': ' . __trans('No');
+        }
+
+        return $pairs;
+    }
+
+    /**
+     * Clientlix (Phase 8, #1386): the marketing opt-in and Checkbox custom field filters. Values were checked by
+     * normalizeFilter(), so the custom_N column name is one of the 20 slots.
+     */
+    private function appendClientlixFilters(\Doctrine\DBAL\Query\QueryBuilder $query, array $filter): void
+    {
+        $marketing = $filter[self::FILTER_MARKETING] ?? [];
+        if (count($marketing) === 1) {
+            $optedOut = 'EXISTS (SELECT 1 FROM ' . \Clientlix\Mod\Client\Privacy::OPTOUT_TABLE . ' mof WHERE mof.client_id = c.id)';
+            $query->andWhere($marketing === ['out'] ? $optedOut : 'NOT ' . $optedOut);
+        }
+
+        $conditions = [];
+        foreach ($filter[self::FILTER_CUSTOM_FIELD] ?? [] as $choice) {
+            if (preg_match('/^(custom_(?:[1-9]|1\d|20)):(yes|no)$/', (string) $choice, $m) !== 1) {
+                continue;
+            }
+            $ticked = 'LOWER(TRIM(COALESCE(c.' . $m[1] . ", ''))) NOT IN ('', '0', 'off', 'false', 'no')";
+            $conditions[] = $m[2] === 'yes' ? $ticked : 'NOT (' . $ticked . ')';
+        }
+        if ($conditions !== []) {
+            $query->andWhere('(' . implode(' OR ', $conditions) . ')');
+        }
     }
 
     private function appendInCondition(\Doctrine\DBAL\Query\QueryBuilder $query, string $column, string $parameterName, array $filterValues, ArrayParameterType $parameterType): void

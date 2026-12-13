@@ -1,5 +1,5 @@
 {# Clientlix: one client custom field (Client/CustomFields.php) as its type asks: Text Box, Link/URL, Password (never
-   shown back: blank keeps the saved one), Drop Down, Checkbox (a hidden blank first, so unticking saves) or Text Area,
+   shown back: blank keeps the saved one), Drop Down, Checkbox (a hidden blank first, so unticking saves), Text Area or Date,
    with its description under it. Used by the sign-up, checkout, profile and Google sign-up pages. Gets `name`
    (custom_N), `field` (guest client_custom_fields entry), `value` (the client's answer or the posted one), `id` and
    optionally `label_class`. #}
@@ -29,6 +29,8 @@
         </select>
     {% elseif type == 'textarea' %}
         <textarea class="form-control" id="{{ id }}" name="{{ name }}" rows="3"{% if required %} required{% endif %}{% if hint %} aria-describedby="{{ id }}-hint"{% endif %}>{{ value|default('') }}</textarea>
+    {% elseif type == 'date' %}
+        <input class="form-control" type="date" id="{{ id }}" name="{{ name }}" value="{{ value|default('') }}" pattern="\d{4}-\d{2}-\d{2}"{% if required %} required{% endif %}{% if hint %} aria-describedby="{{ id }}-hint"{% endif %}>
     {% elseif type == 'password' %}
         <input class="form-control" type="password" id="{{ id }}" name="{{ name }}" value="" maxlength="250" autocomplete="new-password"{% if saved_password %} placeholder="{{ 'Saved: type a new one to change it'|trans }}"{% elseif required %} required{% endif %}{% if hint %} aria-describedby="{{ id }}-hint"{% endif %}>
     {% else %}

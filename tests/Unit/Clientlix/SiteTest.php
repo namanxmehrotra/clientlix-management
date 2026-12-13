@@ -241,7 +241,7 @@ test('a module that cannot serve its host now gets that request a 503, never the
         ->and($page?->headers->get('Content-Type'))->toBe('text/html; charset=utf-8')
         ->and($page?->getContent())->toContain('This site is not available right now.')
         ->and($page?->getContent())->not->toContain(Site::primary()->host)
-        ->and([$api?->getStatusCode(), json_decode((string) $api?->getContent(), true)])->toBe([503, ['result' => null, 'error' => ['message' => 'This site is not available right now. Please try again later.', 'code' => 503]]])
+        ->and([$api?->getStatusCode(), json_decode((string) $api?->getContent(), true)])->toBe([503, ['result' => null, 'error' => ['message' => 'This site is not available right now. Please try again later.', 'code' => 503, 'help_url' => 'https://clientlix.medialix.in/e/0503']]])
         ->and($viaIndex?->getStatusCode())->toBe(503)
         ->and(json_decode((string) $viaIndex?->getContent(), true)['error']['code'] ?? null)->toBe(503)
         // The other hosts keep their site: the primary one, and one no module serves.

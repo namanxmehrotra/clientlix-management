@@ -14,7 +14,7 @@ use Clientlix\Tools;
  * Clientlix: the client custom fields, as WHMCS's Custom Client Fields, on the client's 20 slots
  * custom_1 to custom_20. Each slot's settings are in mod_client `custom_fields[custom_N]` (Client
  * settings, Custom Fields tab): title, active, required, type (TYPES), options (Drop Down: a comma
- * list), description (help text under the field), regex (Validation: a PHP pattern with its
+ * list; Date: a calendar date saved as YYYY-MM-DD, Phase 8 #1386), description (help text under the field), regex (Validation: a PHP pattern with its
  * delimiters, checked when a value changes), order (Display Order), admin_only (only staff see and
  * edit it), show_order (on the sign-up and checkout), show_invoice (copied onto each new invoice)
  * and translations[lang] (title, description, options). Settings saved before these options existed
@@ -25,7 +25,7 @@ use Clientlix\Tools;
 final class CustomFields
 {
     public const SLOTS = 20;
-    public const TYPES = ['text', 'link', 'password', 'dropdown', 'tickbox', 'textarea'];
+    public const TYPES = ['text', 'link', 'password', 'dropdown', 'tickbox', 'textarea', 'date'];
     /** What the client is shown for a saved password, and may send back to keep it. */
     public const MASK = '********';
     /** Marks a Password answer stored encrypted with this install's key (seal()); one without it is an older plain value. */
@@ -305,7 +305,7 @@ final class CustomFields
             $field = self::localize($field, $locale);
             if ($field['type'] === 'tickbox') {
                 // As the form shows it: an older 0 or off is unticked.
-                if (in_array(strtolower($value), ['0', 'off', 'false', 'no'], true)) {
+                if (!self::ticked($value)) {
                     continue;
                 }
                 $value = __trans('Yes');
@@ -437,9 +437,28 @@ final class CustomFields
         if ($field['type'] === 'link' && (filter_var($value, FILTER_VALIDATE_URL) === false || !in_array(strtolower((string) parse_url($value, PHP_URL_SCHEME)), ['http', 'https'], true))) {
             throw new InformationException('Enter a web address starting with http:// or https:// for :field.', [':field' => $title]);
         }
+        if ($field['type'] === 'date' && !self::isDate($value)) {
+            throw new InformationException('Enter a date (YYYY-MM-DD) for :field.', [':field' => $title]);
+        }
         if ($field['regex'] !== '' && !self::matches($field['regex'], $value)) {
             throw new InformationException('The value of :field is not valid.', [':field' => $title]);
         }
+    }
+
+    /** A real calendar date written YYYY-MM-DD (what a date input sends). */
+    public static function isDate(string $value): bool
+    {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m) !== 1) {
+            return false;
+        }
+
+        return checkdate((int) $m[2], (int) $m[3], (int) $m[1]) && (int) $m[1] >= 1000;
+    }
+
+    /** Whether a Checkbox answer counts as ticked (an older 0, off, false or no is unticked, as the form shows it). */
+    public static function ticked(string $value): bool
+    {
+        return !in_array(strtolower(trim($value)), ['', '0', 'off', 'false', 'no'], true);
     }
 
     /** Whether $value matches the staff pattern; a pattern that fails to run (too much backtracking) does not match. */

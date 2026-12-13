@@ -2657,3 +2657,46 @@ test('the outside help desk address must be a web address', function (string $ur
     expect($service->supportUrl())->toBeNull()
         ->and($service->ticketsEnabled())->toBeTrue();
 })->with(['javascript:alert(1)', 'help.example.com', '', 'https://']);
+
+test('an auto-closed ticket emails the client with the help desk waiting time (Phase 8, #1697)', function (): void {
+    $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $dbal->executeStatement('CREATE TABLE support_helpdesk (id INTEGER PRIMARY KEY, close_after INTEGER)');
+    $dbal->executeStatement('INSERT INTO support_helpdesk (id, close_after) VALUES (3, 72)');
+    $dbal->executeStatement('CREATE TABLE support_ticket_secret (id INTEGER PRIMARY KEY, ticket_id INTEGER)');
+    $emMock = Mockery::mock(EntityManagerInterface::class);
+    supportWireKbRepositories($emMock);
+    $emMock->shouldReceive('flush')->atLeast()->once();
+    $emMock->shouldReceive('getConnection')->andReturn($dbal);
+
+    $sent = [];
+    $email = Mockery::mock(EmailService::class);
+    $email->shouldReceive('sendTemplate')->once()->andReturnUsing(function (array $data) use (&$sent): bool {
+        $sent = $data;
+
+        return true;
+    });
+
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('toApiArray')->andReturn(['id' => 1, 'subject' => 'Help']);
+    $di = container();
+    $di['em'] = $emMock;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['mod_service'] = $di->protect(fn (string $name) => $email);
+    $service->setDi($di);
+
+    $helpdesk = new Helpdesk();
+    setEntityId($helpdesk, 3);
+    $ticket = (new SupportTicket())->setHelpdesk($helpdesk)->setClientId(9);
+    setEntityId($ticket, 1);
+
+    expect($service->autoClose($ticket))->toBeTrue()
+        ->and($sent['code'])->toBe('mod_support_ticket_auto_close')
+        ->and($sent['to_client'])->toBe(9)
+        ->and($sent['close_after'])->toBe(72)
+        ->and($sent['ticket'])->toBe(['id' => 1, 'subject' => 'Help']);
+});
+
+test('staff see an answered ticket as Answered, and a new help desk closes them after 72 hours', function (): void {
+    expect((new Service())->getStatuses()[SupportTicket::STATUS_ONHOLD])->toBe('Answered')
+        ->and(Service::DEFAULT_CLOSE_AFTER)->toBe(72);
+});

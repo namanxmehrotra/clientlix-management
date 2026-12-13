@@ -204,6 +204,30 @@ function isCoreUpdateLockActive(?int $now = null): bool
     return $mtime !== false && ($now - $mtime) <= 600;
 }
 
+/*
+ * Clientlix (Phase 8, #65): the progress of a running update (Clientlix\UpdateProgress), for the update page that
+ * started it: ?clientlix_update_progress=<token> answers with the JSON of storage/update-progress/<token>.json, or
+ * 404 while there is none. It runs before the lock check below, so it also answers while files are unpacked, and
+ * before the autoloader (the class is not loaded: the file name and token pattern are repeated here).
+ */
+function serveUpdateProgress(): void
+{
+    $token = $_GET['clientlix_update_progress'] ?? null;
+    if (PHP_SAPI === 'cli' || !is_string($token)) {
+        return;
+    }
+    $json = null;
+    if (preg_match('/\A[a-f0-9]{32}\z/', $token) === 1) {
+        $json = @file_get_contents(PATH_ROOT . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'update-progress' . DIRECTORY_SEPARATOR . $token . '.json');
+    }
+    http_response_code(is_string($json) && $json !== '' ? 200 : 404);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
+    echo is_string($json) && $json !== '' ? $json : '{"step":null}';
+    exit;
+}
+
 function blockWhileCoreUpdateIsRunning(): void
 {
     if (!isCoreUpdateLockActive()) {
@@ -239,6 +263,7 @@ function preInit(): void
     define('PATH_APP', __DIR__);
     define('PATH_PUBLIC', PATH_ROOT . DIRECTORY_SEPARATOR . 'public');
 
+    serveUpdateProgress();
     blockWhileCoreUpdateIsRunning();
 
     // Check vendor folder exists and load Composer autoloader.

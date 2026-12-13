@@ -226,6 +226,8 @@
                             { key: 'client_groups', label: 'Client Groups'|trans, options: admin.client_group_get_pairs },
                             { key: 'has_order_with_status', label: 'Has Order With Status'|trans, options: admin.order_get_status_pairs },
                             { key: 'has_order', label: 'Has Order'|trans, options: admin.product_get_pairs },
+                            { key: 'marketing_optin', label: 'Marketing email'|trans, options: { in: 'Opted in'|trans, out: 'Opted out'|trans } },
+                            { key: 'custom_field', label: 'Custom client fields'|trans, options: admin.massmailer_filter_custom_field_pairs },
                         ] %}
                         {% for f in filters %}
                             <div class="{% if not loop.last %}mb-3{% endif %}">
@@ -423,9 +425,9 @@
         });
 
         const filter = () => {
-            const result = { client_status: [], client_groups: [], has_order_with_status: [], has_order: [] };
+            const result = { client_status: [], client_groups: [], has_order_with_status: [], has_order: [], marketing_optin: [], custom_field: [] };
             for (const input of form.querySelectorAll('[name^="filter["]:checked')) {
-                result[input.name.slice(7, -1)].push(input.value);
+                (result[input.name.slice(7, -1)] ??= []).push(input.value);
             }
             return result;
         };

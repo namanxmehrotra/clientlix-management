@@ -283,3 +283,53 @@ test('the content is rendered as Markdown with the email signature after it', fu
 
     expect($service->getParsed((new MassmailerMessage())->setSubject('Hi')->setContent('**Hi {{ c.first_name }}**'), 1, '<p>Unsubscribe</p>'))->toBe(['Hi', '<p><strong>Hi Ann</strong></p>']);
 });
+
+// Clientlix (Phase 8, #1386): the marketing opt-in and Checkbox custom field filters.
+function seedClientlixFilterTables(Connection $dbal): void
+{
+    seedReceiverTables($dbal);
+    $dbal->executeStatement('ALTER TABLE client ADD COLUMN custom_2 TEXT');
+    $dbal->executeStatement("UPDATE client SET custom_2 = CASE id WHEN 1 THEN 'on' WHEN 2 THEN 'off' ELSE NULL END");
+    $dbal->executeStatement('INSERT INTO ' . Clientlix\Mod\Client\Privacy::OPTOUT_TABLE . " (client_id, source, opted_out_at) VALUES (3, 'profile', '2026-01-01 00:00:00')");
+}
+
+function clientlixFilterService(Connection $dbal): Clientlix\Mod\Massmailer\Service
+{
+    $di = createMassmailerDi($dbal);
+    $di['mod_config'] = $di->protect(fn (string $name): array => $name === 'client' ? ['custom_fields' => [
+        'custom_2' => ['title' => 'Newsletter', 'active' => '1', 'type' => 'tickbox'],
+        'custom_4' => ['title' => 'Notes', 'active' => '1', 'type' => 'text'],
+    ]] : []);
+    $service = new Clientlix\Mod\Massmailer\Service();
+    $service->setDi($di);
+
+    return $service;
+}
+
+test('the custom field filter offers ticked and not ticked for each active Checkbox field only', function (): void {
+    $service = clientlixFilterService(createMassmailerDbal());
+
+    expect($service->customFieldFilterPairs())->toBe(['custom_2:yes' => 'Newsletter: Yes', 'custom_2:no' => 'Newsletter: No']);
+    expect($service->normalizeFilter(['custom_field' => ['custom_2:no'], 'marketing_optin' => ['in']], true))
+        ->toBe(['marketing_optin' => ['in'], 'custom_field' => ['custom_2:no']]);
+    expect(fn (): array => $service->normalizeFilter(['custom_field' => ['custom_4:yes']], true))->toThrow(InformationException::class);
+    expect(fn (): array => $service->normalizeFilter(['marketing_optin' => ['maybe']], true))->toThrow(InformationException::class);
+});
+
+test('receivers follow the marketing opt-in and the Checkbox field', function (array $filter, array $ids): void {
+    $dbal = createMassmailerDbal();
+    seedClientlixFilterTables($dbal);
+    $service = clientlixFilterService($dbal);
+    $model = (new MassmailerMessage())->setFilter(json_encode($filter, JSON_THROW_ON_ERROR))->setMarketing(false);
+
+    $received = array_column($service->getMessageReceivers($model), 'id');
+    sort($received);
+    expect($received)->toBe($ids);
+})->with([
+    'opted in' => [['marketing_optin' => ['in']], [1, 2]],
+    'opted out' => [['marketing_optin' => ['out']], [3]],
+    'both' => [['marketing_optin' => ['in', 'out']], [1, 2, 3]],
+    'ticked' => [['custom_field' => ['custom_2:yes']], [1]],
+    'not ticked (off and empty)' => [['custom_field' => ['custom_2:no']], [2, 3]],
+    'ticked and opted out' => [['custom_field' => ['custom_2:yes'], 'marketing_optin' => ['out']], []],
+]);

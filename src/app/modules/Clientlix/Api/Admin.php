@@ -408,6 +408,16 @@ class Admin extends \Clientlix\Api\AbstractApi
     }
 
     /**
+     * Clientlix (Phase 8, #65): the token the update page polls its progress with (UpdateProgress), or null.
+     */
+    public function update_progress_token(): ?string
+    {
+        $this->checkPermissions('system', 'system_update');
+
+        return \Clientlix\UpdateProgress::token($this->getDi());
+    }
+
+    /**
      * The daily release check: on or off, and the last check.
      *
      * @return array{enabled: bool, channel: string, checked_at: ?string, error: ?string, feed: string}

@@ -10,6 +10,7 @@ interface ApiErrorPayload {
   error?: {
     code?: string;
     message?: string;
+    help_url?: string;
   };
   result?: unknown;
 }
@@ -29,6 +30,7 @@ interface ApiErrorLike {
   code?: string;
   message?: string;
   name?: string;
+  helpUrl?: string;
 }
 
 interface ApiTimeoutOptions {
@@ -124,6 +126,7 @@ function validateHttpResponse(response: MinimalResponse, parsed: ParsedResponse)
     const payload = isApiResponsePayload(parsed.payload) ? parsed.payload : null;
     const error = new Error(payload?.error?.message || `HTTP error ${response.status}: ${response.statusText}`);
     error.code = payload?.error?.code || `http_${response.status}`;
+    error.helpUrl = payload?.error?.help_url;
     error.status = response.status;
     error.rawBody = parsed.rawText;
     throw error;
@@ -144,6 +147,7 @@ function interpretResponse(payload: ApiErrorPayload | null) {
   if (payload.error) {
     const error = new Error(payload.error.message || 'Unknown API error');
     error.code = payload.error.code;
+    error.helpUrl = payload.error.help_url;
     throw error;
   }
 
@@ -174,8 +178,18 @@ function normalizeApiError(error: ApiErrorLike, { timeoutMs = 30000, timeoutMess
     };
   }
 
+  const message = error.message || pageText('Unknown error occurred');
+  // Clientlix (Phase 8, #195): a core, server or domain error ends with its code and help page (ErrorCodes.php).
+  if (typeof error.helpUrl === 'string' && /^https:\/\/clientlix\.medialix\.in\/e\/\d{4}$/.test(error.helpUrl)) {
+    return {
+      message: `${message} (${pageText('Error %code%').replace('%code%', error.helpUrl.slice(-4))}: ${error.helpUrl.replace('https://', '')})`,
+      code: error.code || 'unknown_error',
+      helpUrl: error.helpUrl,
+    };
+  }
+
   return {
-    message: error.message || pageText('Unknown error occurred'),
+    message,
     code: error.code || 'unknown_error',
   };
 }

@@ -115,7 +115,7 @@
     {% endif %}
     {% if can.support %}
         {% if support_statuses.on_hold|default(0) > 0 %}
-            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'player-pause', 'title': 'Tickets on hold'|trans, 'detail': ':count on hold'|trans({ ':count': support_statuses.on_hold }), 'url': 'support'|url(query: { 'status': 'on_hold' }), 'action': 'Open'|trans }]) %}
+            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'player-pause', 'title': 'Answered tickets'|trans, 'detail': ':count waiting for the client'|trans({ ':count': support_statuses.on_hold }), 'url': 'support'|url(query: { 'status': 'on_hold' }), 'action': 'Open'|trans }]) %}
         {% endif %}
     {% endif %}
     {% if extra.domains_expiring is not null %}

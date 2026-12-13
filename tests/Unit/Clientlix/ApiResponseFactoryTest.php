@@ -29,6 +29,7 @@ test('API response factory maps authentication errors to unauthorized responses'
             'error' => [
                 'message' => 'Authentication Failed',
                 'code' => 201,
+                'help_url' => 'https://clientlix.medialix.in/e/0201',
             ],
         ]);
 });
@@ -94,4 +95,18 @@ test('API response factory substitutes invalid UTF-8 instead of failing to encod
     $decoded = json_decode((string) $response->getContent(), true);
     expect($decoded['error'])->toBeNull()
         ->and($decoded['result']['name'])->toContain('Caf');
+});
+
+test('core, server and domain errors link to their help page; other codes do not (Phase 8, #195)', function (): void {
+    $error = static fn (mixed $code): array => json_decode((string) (new ApiResponseFactory())->create(null, new Clientlix\Exception('Failed', null, (int) $code))->getContent(), true)['error'];
+
+    expect($error(2001)['help_url'])->toBe('https://clientlix.medialix.in/e/2001')
+        ->and($error(3001)['help_url'])->toBe('https://clientlix.medialix.in/e/3001')
+        ->and($error(9999))->not->toHaveKey('help_url')
+        ->and(Clientlix\ErrorCodes::area(403))->toBe('core')
+        ->and(Clientlix\ErrorCodes::area('2001'))->toBe('server')
+        ->and(Clientlix\ErrorCodes::area(3500))->toBe('domain')
+        ->and(Clientlix\ErrorCodes::area('42S02'))->toBeNull()
+        ->and(Clientlix\ErrorCodes::area(0))->toBeNull()
+        ->and(Clientlix\ErrorCodes::label(87))->toBe('0087');
 });

@@ -8537,7 +8537,7 @@
     },
     {
         "file": "app/modules/Support/Service.php",
-        "done": "Clientlix core patch: only Open, On Hold or Closed (getStatuses)."
+        "done": "Clientlix core patch: only Open, Answered (on_hold) or Closed (getStatuses)."
     },
     {
         "file": "app/modules/Support/Api/Admin.php",

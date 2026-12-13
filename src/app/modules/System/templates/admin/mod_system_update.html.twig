@@ -245,6 +245,29 @@
                         {% endif %}
                     </div>
                     <div id="update-progress"></div>
+                    {# Clientlix (Phase 8, #65): each step of the update as it runs (Clientlix\UpdateProgress). #}
+                    {% if canInstallUpdate %}
+                        {% set progress_token = admin.clientlix_update_progress_token %}
+                        {% if progress_token %}
+                            <ol class="list-unstyled cf-update-steps mt-3 mb-0" data-update-steps data-progress-url="{{ '/'|url }}?clientlix_update_progress={{ progress_token }}" aria-live="polite" hidden>
+                                {% for step, label in {
+                                    'check': 'Checking the release'|trans,
+                                    'download': 'Downloading'|trans,
+                                    'verify': 'Verifying the signature'|trans,
+                                    'backup': 'Backing up the database and files'|trans,
+                                    'unpack': 'Unpacking the new files'|trans,
+                                    'migrate': 'Updating the database'|trans,
+                                    'finish': 'Finishing'|trans,
+                                } %}
+                                    <li class="d-flex align-items-center gap-2 py-1 text-secondary" data-step="{{ step }}">
+                                        <span class="cf-update-step-mark" aria-hidden="true"></span>
+                                        <span>{{ label }}</span>
+                                        <span class="visually-hidden" data-step-state></span>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% endif %}
+                    {% endif %}
                     {# Clientlix core patch: a finished update covers the page with a welcome screen and waits for
                        Continue, which opens the sign-in page (the update signs staff out, and the web server may
                        restart in that second). #}
@@ -379,6 +402,52 @@
 
         acknowledgements.forEach((box) => box.addEventListener('change', updateButtonState));
         updateButtonState();
+
+        // Clientlix (Phase 8, #65): once the update starts, read its progress every second until it finishes or
+        // fails (at most 15 minutes). Before the server writes the first step the address answers 404: keep waiting.
+        const steps = document.querySelector('[data-update-steps]');
+        if (!steps) {
+            return;
+        }
+        const states = { done: {{ 'done'|trans|json_encode|raw }}, running: {{ 'running'|trans|json_encode|raw }}, failed: {{ 'failed'|trans|json_encode|raw }} };
+        let polling = null;
+        const render = (progress) => {
+            steps.hidden = false;
+            for (const item of steps.querySelectorAll('[data-step]')) {
+                const name = item.dataset.step;
+                const state = progress.done.includes(name) ? 'done' : (name === progress.step ? progress.state : '');
+                item.classList.toggle('text-secondary', state === '');
+                item.classList.toggle('text-success', state === 'done');
+                item.classList.toggle('text-danger', state === 'failed');
+                item.classList.toggle('fw-bold', state === 'running');
+                item.dataset.state = state;
+                item.querySelector('[data-step-state]').textContent = states[state] ?? '';
+            }
+        };
+        const poll = (started) => {
+            fetch(steps.dataset.progressUrl, { cache: 'no-store', credentials: 'same-origin' })
+                .then((response) => (response.ok ? response.json() : null))
+                .then((progress) => {
+                    if (progress && Array.isArray(progress.done)) {
+                        render(progress);
+                        if (progress.state !== 'running') {
+                            return;
+                        }
+                    }
+                    if (Date.now() - started < 900000) {
+                        polling = setTimeout(() => poll(started), 1000);
+                    }
+                })
+                .catch(() => {
+                    polling = setTimeout(() => poll(started), 2000);
+                });
+        };
+        updateButton.addEventListener('click', () => {
+            if (updateButton.classList.contains('disabled') || polling !== null) {
+                return;
+            }
+            polling = setTimeout(() => poll(Date.now()), 1000);
+        });
     });
 </script>
 {% endblock %}

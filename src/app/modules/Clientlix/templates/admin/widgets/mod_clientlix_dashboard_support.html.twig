@@ -8,7 +8,7 @@
     {# The ticket counts as the dashboard's key figure cards (CF-135): label, a tinted icon tile and the count. #}
     {% set ticketCards = [
         { status: 'open', label: 'Waiting for Staff Reply'|trans, icon: 'headset', tone: 'bf-tone-warn' },
-        { status: 'on_hold', label: 'On Hold'|trans, icon: 'player-pause', tone: 'cf-tile-blue' },
+        { status: 'on_hold', label: 'Answered'|trans, icon: 'player-pause', tone: 'cf-tile-blue' },
         { status: 'closed', label: 'Closed'|trans, icon: 'circle-check', tone: 'bf-tone-ok' },
     ] %}
     {% for card in ticketCards %}

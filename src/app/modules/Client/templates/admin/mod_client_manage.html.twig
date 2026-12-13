@@ -622,7 +622,7 @@
                                 {% elseif f.type|default('text') == 'textarea' %}
                                     <textarea class="form-control" id="cf-{{ name }}" name="{{ name }}" rows="3">{{ value }}</textarea>
                                 {% elseif f.type|default('text') != 'tickbox' %}
-                                    <input class="form-control" type="text" id="cf-{{ name }}" name="{{ name }}" value="{{ value }}" autocomplete="off"{% if f.type|default('text') == 'link' %} dir="ltr"{% endif %}>
+                                    <input class="form-control" type="{{ f.type|default('text') == 'date' ? 'date' : 'text' }}" id="cf-{{ name }}" name="{{ name }}" value="{{ value }}" autocomplete="off"{% if f.type|default('text') in ['link', 'date'] %} dir="ltr"{% endif %}>
                                 {% endif %}
                                 {% if f.description|default('') %}<div class="form-hint">{{ f.description }}</div>{% endif %}
                             </div>

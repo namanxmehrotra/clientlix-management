@@ -2002,3 +2002,30 @@ button.bf-health-count:hover { translate: 0 -2px; box-shadow: 0 10px 22px -14px 
 @media (prefers-reduced-motion: reduce) { .cf-update-welcome { animation: none; } }
 /* Menus built from optional groups (the order page's More): no divider twice in a row or at the end. */
 .dropdown-divider + .dropdown-divider, .dropdown-menu > .dropdown-divider:last-child { display: none; }
+
+/* Clientlix (Phase 8, #65): the steps of a running update (System → Update). */
+.cf-update-steps .cf-update-step-mark {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    flex: none;
+}
+.cf-update-steps [data-state="done"] .cf-update-step-mark {
+    background: currentColor;
+    box-shadow: inset 0 0 0 2px var(--tblr-bg-surface, #fff);
+}
+.cf-update-steps [data-state="running"] .cf-update-step-mark {
+    border-right-color: transparent;
+    animation: cf-update-spin 0.8s linear infinite;
+}
+.cf-update-steps [data-state="failed"] .cf-update-step-mark {
+    background: currentColor;
+}
+@keyframes cf-update-spin {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cf-update-steps [data-state="running"] .cf-update-step-mark { animation: none; }
+}

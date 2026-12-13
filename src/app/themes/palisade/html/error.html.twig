@@ -15,6 +15,10 @@
         {% if exception.getMessage %}
             <p class="text-body-secondary">{{ exception.getMessage }}</p>
         {% endif %}
+        {% set help = error_help(exception.getCode ?: 404) %}
+        {% if help %}
+            <p class="small text-body-secondary mb-0">{{ 'Error %code%'|trans({ '%code%': help.code }) }} · <a href="{{ help.url }}" target="_blank" rel="noopener" dir="ltr">{{ help.url|replace({ 'https://': '' }) }}</a></p>
+        {% endif %}
         <a class="btn btn-primary mt-3" href="{{ '/'|url }}">{{ 'Go Back to Home'|trans }}</a>
     </div>
 {% endblock %}

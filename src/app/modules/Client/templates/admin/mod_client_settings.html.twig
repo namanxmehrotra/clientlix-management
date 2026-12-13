@@ -150,7 +150,7 @@
                     {# Clientlix core patch: WHMCS custom client fields: type, options, description, validation, display order, admin only,
                        order form, invoice and the texts per language for each of the 20 slots (Client/CustomFields.php). #}
                     {% set cf = admin.client_custom_fields %}
-                    {% set cf_types = { text: 'Text Box'|trans, link: 'Link/URL'|trans, password: 'Password'|trans, dropdown: 'Drop Down'|trans, tickbox: 'Checkbox'|trans, textarea: 'Text Area'|trans } %}
+                    {% set cf_types = { text: 'Text Box'|trans, link: 'Link/URL'|trans, password: 'Password'|trans, dropdown: 'Drop Down'|trans, tickbox: 'Checkbox'|trans, textarea: 'Text Area'|trans, date: 'Date'|trans } %}
                     <div class="tab-pane fade" id="tab-custom-fields" role="tabpanel">
                         <div class="card-body">
                             <p class="text-secondary">{{ 'Extra details clients give at sign-up or on their profile, as WHMCS custom client fields. Admin Only fields are seen and changed by staff only, unless Show on Invoice is also on: that prints the field on invoices made from now on.'|trans }}</p>

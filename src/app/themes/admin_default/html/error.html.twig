@@ -10,6 +10,10 @@
             <h1 class="empty-header">{% if exception.getCode == 0 %}500{% else %}{{ exception.getCode }}{% endif %}</h1>
             <p class="empty-title">{{ 'Oops... You just found an error page'|trans }}</p>
             <p class="empty-subtitle text-muted">{{ exception.getMessage }}</p>
+            {% set help = error_help(exception.getCode) %}
+            {% if help %}
+                <p class="small text-muted">{{ 'Error %code%'|trans({ '%code%': help.code }) }} · <a href="{{ help.url }}" target="_blank" rel="noopener" dir="ltr">{{ help.url|replace({ 'https://': '' }) }}</a></p>
+            {% endif %}
             <div class="empty-action">
                 {% if exception.getCode == 403 and not admin %}
                     <a href="{{ 'staff/login'|url }}" class="btn btn-primary">{{ 'Login'|trans }}</a>

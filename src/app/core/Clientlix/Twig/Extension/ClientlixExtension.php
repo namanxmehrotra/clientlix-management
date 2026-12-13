@@ -126,6 +126,15 @@ class ClientlixExtension
         return $output;
     }
 
+    /** Clientlix (Phase 8, #195): an error code's four digits and help page (ErrorCodes), or null for other codes. */
+    #[AsTwigFunction('error_help')]
+    public function errorHelp(mixed $code): ?array
+    {
+        $url = \Clientlix\ErrorCodes::helpUrl($code);
+
+        return $url === null ? null : ['code' => \Clientlix\ErrorCodes::label($code), 'url' => $url];
+    }
+
     #[AsTwigFunction('svg_sprite', isSafe: ['html'], needsEnvironment: true)]
     public function svgSprite(Environment $env): string
     {

@@ -39,6 +39,9 @@ class Update implements InjectionAwareInterface
     private Filesystem $filesystem;
     /** @var resource|false|null */
     private $updateLock = null;
+    /** Clientlix (Phase 8, #65): where performUpdate() writes its steps (UpdateProgress), or null for none. */
+    private ?string $progressToken = null;
+    private string $progressStep = 'check';
 
     public function __construct()
     {
@@ -244,7 +247,36 @@ class Update implements InjectionAwareInterface
      * @throws Exception            if unable to download the update archive
      * @throws Exception            if unable to extract the update archive
      */
+    /** Clientlix (Phase 8, #65): the update page's progress token (UpdateProgress::token()). */
+    public function setProgressToken(?string $token): void
+    {
+        $this->progressToken = $token;
+    }
+
+    private function progress(string $step): void
+    {
+        $this->progressStep = $step;
+        UpdateProgress::write($this->progressToken, $step);
+    }
+
+    /**
+     * Clientlix (Phase 8, #65): runs the update (runUpdate()) and records its steps for the update page: each as it
+     * starts, then finish, or failed at the step it was on.
+     */
     public function performUpdate(): void
+    {
+        $this->progress('check');
+        try {
+            $this->runUpdate();
+        } catch (\Throwable $e) {
+            UpdateProgress::write($this->progressToken, $this->progressStep, 'failed');
+
+            throw $e;
+        }
+        UpdateProgress::write($this->progressToken, 'finish', 'done');
+    }
+
+    private function runUpdate(): void
     {
         // Clientlix core patch: concurrent updates must not prune each other's rollback backup.
         // Clientlix core patch: the lock lives outside the cache folder, which Clear cache and the update itself delete.
@@ -297,6 +329,7 @@ class Update implements InjectionAwareInterface
         }
 
         // Download latest version archive for configured update branch.
+        $this->progress('download');
         try {
             $httpClient = $this->di['http_client']->withOptions([
                 'timeout' => 30,
@@ -328,6 +361,7 @@ class Update implements InjectionAwareInterface
         }
 
         // Clientlix: every archive is checked against the signed SHA-256, whatever the branch.
+        $this->progress('verify');
         $this->validateDownloadedArchive($archiveFile, $releaseInfo);
 
         // Clientlix core patch: the backup and unpacking of a full release can outlast the request's
@@ -390,6 +424,7 @@ class Update implements InjectionAwareInterface
             // Clientlix core patch: a backup of the database and of every file the release replaces
             // (Mod\Clientlix\UpdateBackup), before anything changes; no backup, no update. It is made
             // under the lock, so no request saves anything the rollback below would erase.
+            $this->progress('backup');
             try {
                 $backup = \Clientlix\Mod\Clientlix\UpdateBackup::make($this->di, $archiveFile, $latestVersionNum);
             } catch (\Throwable $e) {
@@ -408,6 +443,7 @@ class Update implements InjectionAwareInterface
             ]);
 
             // Extract latest version archive on top of the current version.
+            $this->progress('unpack');
             try {
                 $zip = new ZipFile();
                 $zip->openFile($archiveFile);
@@ -458,6 +494,7 @@ class Update implements InjectionAwareInterface
              * until the schema is patched. See the class docblock on
              * UpdateFinalization for the rest of the finalization flow.
              */
+            $this->progress('migrate');
             try {
                 $finalization->finalizeUpdate();
             } catch (\Throwable $e) {

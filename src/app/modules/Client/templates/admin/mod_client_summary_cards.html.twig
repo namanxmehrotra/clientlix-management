@@ -222,7 +222,7 @@
                 <div class="card-actions"><span class="badge bg-teal-lt">{{ 'PIN :pin'|trans({ ':pin': admin.client_support_pin({ id: client.id }) }) }}</span></div>
             </div>
             <div class="cf-row"><span>{{ 'Open'|trans }}</span><b>{{ ticket_counts.open }}</b></div>
-            <div class="cf-row"><span>{{ 'On Hold'|trans }}</span><b>{{ ticket_counts.on_hold }}</b></div>
+            <div class="cf-row"><span>{{ 'Answered'|trans }}</span><b>{{ ticket_counts.on_hold }}</b></div>
             <div class="cf-row"><span>{{ 'Opened in the last 3 months'|trans }}</span><b>{{ ticket_counts.recent }}</b></div>
             <div class="cf-row"><span>{{ 'Total'|trans }}</span><b>{{ ticket_counts.total }}</b></div>
             <div class="card-footer d-flex flex-wrap gap-2">

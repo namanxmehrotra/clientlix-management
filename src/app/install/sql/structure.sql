@@ -1388,7 +1388,7 @@ CREATE TABLE `support_helpdesk` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) DEFAULT NULL,
   `email` varchar(255) DEFAULT NULL,
-  `close_after` smallint(6) DEFAULT '24',
+  `close_after` smallint(6) DEFAULT '72',
   `can_reopen` tinyint(1) DEFAULT '0',
   `signature` mediumtext,
   `created_at` datetime DEFAULT NULL,

@@ -335,6 +335,18 @@ class Admin extends \Clientlix\Api\AbstractApi
         return $client->getEmail() ?? 'Unknown';
     }
 
+    /**
+     * Clientlix (Phase 8, #1386): the Checkbox custom client fields as recipient filter choices, value => label.
+     *
+     * @return array<string, string>
+     */
+    public function filter_custom_field_pairs(): array
+    {
+        $this->checkPermissions('massmailer', 'view');
+
+        return $this->getService()->customFieldFilterPairs();
+    }
+
     private function _setFields(MassmailerMessage $model, array $data): void
     {
         foreach (['subject', 'from_name', 'from_email'] as $field) {

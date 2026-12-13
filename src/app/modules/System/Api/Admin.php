@@ -412,6 +412,10 @@ class Admin extends \Clientlix\Api\AbstractApi
 
         $new_version = $updater->getLatestVersion();
         $this->getDi()['events_manager']->fire(['event' => 'onBeforeAdminUpdateCore']);
+        // Clientlix (Phase 8, #65): the update page shows each step as it runs.
+        if (method_exists($updater, 'setProgressToken')) {
+            $updater->setProgressToken(\Clientlix\UpdateProgress::token($this->getDi()));
+        }
         $updater->performUpdate();
 
         // Clientlix core patch: Clientlix versions in the update log.

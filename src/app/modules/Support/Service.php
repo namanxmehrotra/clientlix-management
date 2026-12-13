@@ -35,6 +35,9 @@ use Clientlix\Twig\Markdown\ClientlixMarkdown;
 
 class Service implements \Clientlix\InjectionAwareInterface
 {
+    /** Clientlix (Phase 8, #1697): hours a new help desk waits for a client reply before closing an answered ticket. */
+    public const DEFAULT_CLOSE_AFTER = 72;
+
     protected ?\Pimple\Container $di = null;
     protected KbArticleRepository $kbArticleRepository;
     protected KbArticleCategoryRepository $kbArticleCategoryRepository;
@@ -350,12 +353,13 @@ class Service implements \Clientlix\InjectionAwareInterface
     {
         return [
             SupportTicket::STATUS_OPEN => 'Open',
-            SupportTicket::STATUS_ONHOLD => 'On Hold',
+            // Clientlix (Phase 8, #1697): staff see "Answered" too: a staff reply sets it and the ticket waits for the client.
+            SupportTicket::STATUS_ONHOLD => 'Answered',
             SupportTicket::STATUS_CLOSED => 'Closed',
         ];
     }
 
-    /** Clientlix core patch: only Open, On Hold or Closed (getStatuses). */
+    /** Clientlix core patch: only Open, Answered (on_hold) or Closed (getStatuses). */
     private function checkStatus(mixed $status): string
     {
         if (!is_string($status) || !array_key_exists($status, $this->getStatuses())) {
@@ -440,6 +444,8 @@ class Service implements \Clientlix\InjectionAwareInterface
     {
         $model->close();
         $this->di['em']->flush();
+        // Clientlix (Phase 8, #1697): the client (or guest) is told the ticket closed because nobody replied.
+        $this->emailAutoClosed($model);
         // Clientlix core patch: auto-closing bypasses the staff and client close events.
         TicketSecrets::forgetTicket($this->di['em']->getConnection(), (int) $model->getId());
         $this->di['logger']->info('Ticket %s was closed', $model->getId());
@@ -447,6 +453,31 @@ class Service implements \Clientlix\InjectionAwareInterface
         TicketFeedback::afterClose($this->di, (int) $model->getId());
 
         return true;
+    }
+
+    /**
+     * Clientlix (Phase 8, #1697): the email of a ticket closed for having no client reply (mod_support_ticket_auto_close),
+     * with the help desk's waiting time. A failed email never stops the close.
+     */
+    private function emailAutoClosed(SupportTicket $ticket): void
+    {
+        try {
+            try {
+                $identity = $this->di['loggedin_admin'];
+            } catch (\Throwable) {
+                $identity = null;
+            }
+            $email = $ticket->isGuestTicket()
+                ? ['to' => $ticket->getAuthorEmail(), 'to_name' => $ticket->getAuthorName()]
+                : ['to_client' => $ticket->getClientId()];
+            $email['code'] = 'mod_support_ticket_auto_close';
+            $email['ticket'] = $this->toApiArray($ticket, true, $identity);
+            $email['close_after'] = (int) ($this->di['em']->getConnection()->fetchOne('SELECT close_after FROM support_helpdesk WHERE id = ?', [(int) $ticket->getSupportHelpdeskId()]) ?: 0);
+            $email['reply_to'] = MailImport::replyAddress($this->di, (int) $ticket->getSupportHelpdeskId());
+            $this->di['mod_service']('email')->sendTemplate($email);
+        } catch (\Throwable $e) {
+            $this->di['logger']->setChannel('email')->error('Failed to send the ticket auto-close email', ['exception' => $e->getMessage()]);
+        }
     }
 
     public function canBeReopened(SupportTicket $model): bool
@@ -1579,7 +1610,8 @@ class Service implements \Clientlix\InjectionAwareInterface
             ->setName($data['name'])
             ->setEmail($data['email'] ?? null)
             ->setCanReopen($data['can_reopen'] ?? null)
-            ->setCloseAfter($data['close_after'] ?? null)
+            // Clientlix (Phase 8, #1697): a new help desk closes answered tickets after 72 hours without a client reply.
+            ->setCloseAfter($data['close_after'] ?? self::DEFAULT_CLOSE_AFTER)
             ->setSignature($data['signature'] ?? null);
 
         $this->di['em']->persist($model);

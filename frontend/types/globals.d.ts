@@ -134,6 +134,7 @@ declare global {
 
   interface Error {
     code?: string;
+    helpUrl?: string;
     rawBody?: string;
     status?: number;
   }

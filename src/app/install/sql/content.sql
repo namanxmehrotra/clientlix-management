@@ -366,7 +366,7 @@ LOCK TABLES `support_helpdesk` WRITE;
 
 INSERT INTO `support_helpdesk` (`id`, `name`, `email`, `close_after`, `can_reopen`, `signature`, `created_at`, `updated_at`)
 VALUES
-	(1,'General','info@yourcompany.com',24,0,'Always a pleasure to help. Wishing you a great day!',NOW(),NOW());
+	(1,'General','info@yourcompany.com',72,0,'Always a pleasure to help. Wishing you a great day!',NOW(),NOW());
 
 /*!40000 ALTER TABLE `support_helpdesk` ENABLE KEYS */;
 UNLOCK TABLES;

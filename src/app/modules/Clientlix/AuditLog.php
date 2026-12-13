@@ -63,6 +63,9 @@ final class AuditLog
         'extension.deactivated' => 'Extension switched off',
         'extension.settings' => 'Extension settings changed',
         'system.updated' => 'Clientlix updated',
+        // Clientlix (Phase 8, #1704).
+        'system.restored' => 'Database restored from a backup',
+        'system.rolled_back' => 'Update rolled back',
         'audit.settings' => 'Audit log settings changed',
         'audit.exported' => 'Audit log exported',
     ];
