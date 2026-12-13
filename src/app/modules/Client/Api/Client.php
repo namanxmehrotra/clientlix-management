@@ -414,7 +414,7 @@ class Client extends \Clientlix\Api\AbstractApi
     {
         $details = \Clientlix\Mod\Client\Privacy::sharedDetails($this->getDi(), (int) $this->getIdentity()->id);
 
-        return array_map(static fn (array $d): array => ['label' => __trans($d['label'])] + $d, $details);
+        return array_map(static fn (array $d): array => ['label' => \Clientlix\Mod\Client\Privacy::detailLabel($d['field'])] + $d, $details);
     }
 
     /** Clientlix (Phase 8, #254): removes optional profile details (`fields`); the account owner only, not an authorized user. */

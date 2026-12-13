@@ -457,8 +457,8 @@ def completion():
     percentage Extensions → Languages shows). English needs no translation."""
     total = [e['id'] for e in split_header(read_po(TEMPLATE))[1]]
     figures = {}
-    for lang in sorted(os.listdir(os.path.join(SRC, 'locale'))):
-        if not os.path.isdir(os.path.join(SRC, 'locale', lang)):
+    for lang in sorted(os.listdir(os.path.join(SRC, 'translations'))):
+        if not os.path.isdir(os.path.join(SRC, 'translations', lang)):
             continue
         if lang in ENGLISH:
             figures[lang] = 100
@@ -469,15 +469,15 @@ def completion():
              ' * (src/app/themes/palisade/locale/clientlix.pot). Made by tools/locales.py build.', ' */', 'return [']
     lines += ["  '%s' => %d," % (lang, value) for lang, value in figures.items()]
     lines.append('];')
-    with open(os.path.join(SRC, 'locale', 'completion.php'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(SRC, 'translations', 'completion.php'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
     return figures
 
 
 def status():
     total = len(split_header(read_po(TEMPLATE))[1])
-    for lang in sorted(os.listdir(os.path.join(SRC, 'locale'))):
-        if not os.path.isdir(os.path.join(SRC, 'locale', lang)) or lang in ENGLISH:
+    for lang in sorted(os.listdir(os.path.join(SRC, 'translations'))):
+        if not os.path.isdir(os.path.join(SRC, 'translations', lang)) or lang in ENGLISH:
             continue
         print('%-6s %5d of %d texts missing' % (lang, len(missing(lang)), total))
 

@@ -147,6 +147,21 @@ final class Privacy
         'address_2' => 'Address line 2',
     ];
 
+    /** The detail's label in the page language (literal calls, so the texts are in the translation template). */
+    public static function detailLabel(string $field): string
+    {
+        return match ($field) {
+            'phone' => __trans('Phone'),
+            'birthday' => __trans('Birthday'),
+            'gender' => __trans('Gender'),
+            'company' => __trans('Company'),
+            'company_vat' => __trans('Tax ID (GSTIN or VAT)'),
+            'company_number' => __trans('Company number'),
+            'address_2' => __trans('Address line 2'),
+            default => $field,
+        };
+    }
+
     /**
      * The optional details this client has given: [field, label, value], the required ones left out.
      *
@@ -194,7 +209,7 @@ final class Privacy
                 throw new InformationException('Unknown profile detail.');
             }
             if (in_array($field, $required, true)) {
-                throw new InformationException(':field is needed for your account and cannot be removed.', [':field' => __trans(self::OPTIONAL_FIELDS[$field])]);
+                throw new InformationException(':field is needed for your account and cannot be removed.', [':field' => self::detailLabel($field)]);
             }
             $remove[$field] = null;
             if ($field === 'phone') {

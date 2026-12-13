@@ -1,7 +1,7 @@
 <?php
 /**
  * Translation completion per locale: the share of the texts the code translates
- * (src/themes/palisade/locale/clientlix.pot). Made by tools/locales.py build.
+ * (src/app/themes/palisade/locale/clientlix.pot). Made by tools/locales.py build.
  */
 return [
   'ar_SA' => 100,
