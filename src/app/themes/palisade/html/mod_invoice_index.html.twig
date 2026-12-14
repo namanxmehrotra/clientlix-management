@@ -87,7 +87,7 @@
                             <form data-cf-mass-pay data-invoice-url="{{ 'invoice/__hash__'|url }}">
                             {% if unpaid_invoices.total > 1 %}
                                 <div class="d-flex flex-wrap gap-2 mb-3">
-                                    <button type="submit" class="btn btn-sm btn-success" value="selected">{{ 'Pay selected'|trans }}</button>
+                                    <button type="submit" class="btn btn-sm btn-primary" value="selected">{{ 'Pay selected'|trans }}</button>
                                     {# Clientlix core patch: Pay all pays the invoices of the site the client is on (Invoice/MassPay.php payAllHere()). #}
                                     {% if client.invoice_mass_pay_here %}
                                         <button type="submit" class="btn btn-sm btn-outline-success" value="all">{{ 'Pay all'|trans }}</button>
@@ -117,7 +117,7 @@
                                         <td>{{ invoice.due_at|format_date }}</td>
                                         <td><span class="bf-chip {{ pending ? 'bf-chip-muted' : (row_late ? 'bf-chip-bad' : 'bf-chip-warn') }}">{{ pending ? 'Payment pending'|trans : (row_late ? 'Overdue'|trans : 'Unpaid'|trans) }}</span></td>
                                         <td><strong>{{ invoice.total|format_currency(invoice.currency ?? default_currency) }}</strong></td>
-                                        <td>{% if invoice.pending_payment|default(null) %}<a class="btn btn-sm btn-outline-secondary" href='{{ "invoice/#{invoice.hash}"|url }}'>{{ 'Payment pending'|trans }}</a>{% else %}<a class="btn btn-sm btn-success" href='{{ "invoice/#{invoice.hash}"|url }}'>{{ 'Pay'|trans }}</a>{% endif %}
+                                        <td>{% if invoice.pending_payment|default(null) %}<a class="btn btn-sm btn-outline-secondary" href='{{ "invoice/#{invoice.hash}"|url }}'>{{ 'Payment pending'|trans }}</a>{% else %}<a class="btn btn-sm btn-primary" href='{{ "invoice/#{invoice.hash}"|url }}'>{{ 'Pay'|trans }}</a>{% endif %}
                                         </td>
                                     </tr>
                                 {% else %}
