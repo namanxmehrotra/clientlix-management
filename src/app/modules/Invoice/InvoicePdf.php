@@ -31,11 +31,38 @@ final class InvoicePdf
             }
             $money = static fn (mixed $amount): string => RtlPdf::money($di, (float) $amount, $data['currency_code']);
             $pdf->writeHTML(self::html($di, $data, $money, $locale), true, false, true, false, '');
+            self::upi($di, $pdf, $data, $money);
 
             return $pdf->Output('invoice.pdf', 'S');
         } finally {
             (new \Clientlix\Translate())->setLocale($previous ?: 'en_US')->setup();
         }
+    }
+
+    /** Clientlix (Phase 10, #64): the UPI QR code for the amount due on an unpaid rupee invoice (Upi.php). */
+    private static function upi(\Pimple\Container $di, \TCPDF $pdf, array $data, callable $money): void
+    {
+        $id = (int) ($data['invoice']['id'] ?? 0);
+        try {
+            $invoice = $id > 0 ? $di['db']->load('Invoice', $id) : null;
+            $upi = $invoice instanceof \Model_Invoice && $invoice->id ? Upi::forInvoice($di, $invoice) : null;
+        } catch (\Throwable) {
+            $upi = null;
+        }
+        if ($upi === null) {
+            return;
+        }
+        if ($pdf->GetY() > $pdf->getPageHeight() - 60) {
+            $pdf->AddPage();
+        }
+        $y = $pdf->GetY() + 2;
+        $x = $pdf->getRTL() ? $pdf->getPageWidth() - 15 - 32 : 15;
+        $pdf->ImageSVG('@' . $upi['svg'], $x, $y, 32, 32);
+        $pdf->SetXY($pdf->getRTL() ? 15 : 52, $y + 4);
+        $pdf->writeHTMLCell(0, 0, null, null, '<b>' . htmlspecialchars(__trans('Pay with UPI')) . '</b><br>'
+            . htmlspecialchars(__trans('Scan with any UPI app to pay :amount to :name.', [':amount' => $money($upi['amount']), ':name' => $upi['name']])) . '<br>'
+            . htmlspecialchars(__trans('UPI ID')) . ': ' . htmlspecialchars($upi['vpa']), 0, 1);
+        $pdf->SetY($y + 34);
     }
 
     /** "Invoice Number: CF00011", or the Document Title setting before the number ("Tax Invoice CF00011", GitHub #9). */

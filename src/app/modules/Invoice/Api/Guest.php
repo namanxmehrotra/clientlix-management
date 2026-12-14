@@ -116,6 +116,25 @@ class Guest extends \Clientlix\Api\AbstractApi
     }
 
     /**
+     * Clientlix (Phase 10, #64): the UPI QR code and link for an unpaid rupee invoice (`hash`), or null (Invoice/Upi.php).
+     */
+    public function upi($data): ?array
+    {
+        if (!preg_match('/^[a-f0-9]{30,60}$/', (string) ($data['hash'] ?? ''))) {
+            throw new \Clientlix\Exception('Invalid invoice hash', null, 4001);
+        }
+        $this->limitUnlessOwner('invoice_details', (string) $data['hash']);
+        $di = $this->getDi();
+        $invoice = $di['db']->findOne('Invoice', 'hash = ? AND approved = 1', [(string) $data['hash']]);
+        if (!$invoice instanceof \Model_Invoice) {
+            return null;
+        }
+        $this->getService()->checkInvoiceAuth($invoice, InvoiceOperation::PAYMENT);
+
+        return \Clientlix\Mod\Invoice\Upi::forInvoice($di, $invoice);
+    }
+
+    /**
      * Clientlix core patch (GitHub #41): a manual method's transfer details on the invoice link, without signing in, for
      * whoever may pay the invoice from it (as online gateways can). Empty for an invoice not waiting for payment or a
      * method that takes no transfers. The receipt upload still needs signing in (Api\Client::receipt_send()).

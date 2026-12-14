@@ -300,6 +300,21 @@
                                         </div>
                                     </section>
                                 </div>
+                                {# Clientlix (Phase 10, #66): the DPDP Act grievance officer (Client/Dpdp.php). #}
+                                <div class="col-12 col-xl-6">
+                                    <section class="card card-sm h-100">
+                                        <div class="card-body">
+                                            <h4 class="card-title mb-2">{{ 'Grievance Officer (DPDP Act, India)'|trans }}</h4>
+                                            <p class="text-secondary mb-3">{{ 'Shown on the client\'s Privacy tab, so clients know whom to contact about their personal data. Each sign-up also keeps a record of the terms and privacy policy the client agreed to, in their data download.'|trans }}</p>
+                                            <label class="form-label" for="dpdp_grievance_name">{{ 'Name'|trans }}</label>
+                                            <input class="form-control mb-2" id="dpdp_grievance_name" name="dpdp_grievance_name" maxlength="100" value="{{ params.dpdp_grievance_name|default('') }}">
+                                            <label class="form-label" for="dpdp_grievance_email">{{ 'Email'|trans }}</label>
+                                            <input class="form-control mb-2" type="email" id="dpdp_grievance_email" name="dpdp_grievance_email" maxlength="191" value="{{ params.dpdp_grievance_email|default('') }}">
+                                            <label class="form-label" for="dpdp_grievance_phone">{{ 'Phone'|trans }}</label>
+                                            <input class="form-control" id="dpdp_grievance_phone" name="dpdp_grievance_phone" maxlength="32" dir="ltr" value="{{ params.dpdp_grievance_phone|default('') }}">
+                                        </div>
+                                    </section>
+                                </div>
                                 {# Clientlix (Phase 8, #254): how much of an IP address is saved (Clientlix\IpLogging). #}
                                 <div class="col-12 col-xl-6">
                                     <section class="card card-sm h-100">

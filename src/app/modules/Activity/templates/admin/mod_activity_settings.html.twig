@@ -42,9 +42,10 @@
 								<h4 class="card-title mb-3">{{ 'Activity Log Retention'|trans }}</h4>
 								<label class="form-label" for="max_age">{{ 'Retention Period'|trans }}</label>
 								<div class="input-group">
-									<input class="form-control" id="max_age" name="max_age" type="number" min="0" value="{{ params.max_age|default(90) }}">
+									<input class="form-control" id="max_age" name="max_age" type="number" min="0" value="{{ params.max_age|default(180) }}">
 									<span class="input-group-text">{{ 'days'|trans }}</span>
 								</div>
+								<small class="form-hint mt-2">{{ 'At least 180 days, as CERT-In asks of services in India: a shorter period keeps them 180 days. 0 keeps them for ever.'|trans }}</small>
 							</div>
 						</section>
 					</div>

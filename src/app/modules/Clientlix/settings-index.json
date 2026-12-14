@@ -351,6 +351,30 @@
         "mod": "client",
         "tab": "tab-privacy",
         "kind": "section",
+        "label": "Grievance Officer (DPDP Act, India)"
+    },
+    {
+        "mod": "client",
+        "tab": "tab-privacy",
+        "kind": "field",
+        "label": "Name"
+    },
+    {
+        "mod": "client",
+        "tab": "tab-privacy",
+        "kind": "field",
+        "label": "Email"
+    },
+    {
+        "mod": "client",
+        "tab": "tab-privacy",
+        "kind": "field",
+        "label": "Phone"
+    },
+    {
+        "mod": "client",
+        "tab": "tab-privacy",
+        "kind": "section",
         "label": "IP Addresses"
     },
     {
@@ -655,6 +679,12 @@
     },
     {
         "mod": "email",
+        "tab": "tab-sms",
+        "kind": "tab",
+        "label": "SMS and WhatsApp"
+    },
+    {
+        "mod": "email",
         "tab": "tab-email",
         "kind": "tab",
         "label": "Email Settings"
@@ -706,6 +736,54 @@
         "tab": "tab-chat",
         "kind": "field",
         "label": "Chat ID"
+    },
+    {
+        "mod": "email",
+        "tab": "tab-sms",
+        "kind": "section",
+        "label": "SMS and WhatsApp"
+    },
+    {
+        "mod": "email",
+        "tab": "tab-sms",
+        "kind": "field",
+        "label": "Send SMS and WhatsApp messages"
+    },
+    {
+        "mod": "email",
+        "tab": "tab-sms",
+        "kind": "field",
+        "label": "Channel"
+    },
+    {
+        "mod": "email",
+        "tab": "tab-sms",
+        "kind": "field",
+        "label": "MSG91 auth key"
+    },
+    {
+        "mod": "email",
+        "tab": "tab-sms",
+        "kind": "field",
+        "label": "WhatsApp business number"
+    },
+    {
+        "mod": "email",
+        "tab": "tab-sms",
+        "kind": "field",
+        "label": "WhatsApp template namespace"
+    },
+    {
+        "mod": "email",
+        "tab": "tab-sms",
+        "kind": "field",
+        "label": "WhatsApp template language"
+    },
+    {
+        "mod": "email",
+        "tab": "tab-sms",
+        "kind": "field",
+        "label": "Send a test sign-in code (123456) to"
     },
     {
         "mod": "email",
@@ -1185,6 +1263,48 @@
         "mod": "invoice",
         "tab": "",
         "kind": "section",
+        "label": "UPI payments"
+    },
+    {
+        "mod": "invoice",
+        "tab": "",
+        "kind": "field",
+        "label": "Your UPI ID"
+    },
+    {
+        "mod": "invoice",
+        "tab": "",
+        "kind": "field",
+        "label": "Payee name"
+    },
+    {
+        "mod": "invoice",
+        "tab": "",
+        "kind": "section",
+        "label": "GSTIN lookup"
+    },
+    {
+        "mod": "invoice",
+        "tab": "",
+        "kind": "field",
+        "label": "Cashfree client ID"
+    },
+    {
+        "mod": "invoice",
+        "tab": "",
+        "kind": "field",
+        "label": "Cashfree client secret"
+    },
+    {
+        "mod": "invoice",
+        "tab": "",
+        "kind": "field",
+        "label": "Sandbox"
+    },
+    {
+        "mod": "invoice",
+        "tab": "",
+        "kind": "section",
         "label": "Payment receipts"
     },
     {
@@ -1606,6 +1726,30 @@
         "tab": "tab-signin",
         "kind": "field",
         "label": "PIN sent to"
+    },
+    {
+        "mod": "security",
+        "tab": "tab-signin",
+        "kind": "section",
+        "label": "Two-factor sign-in for staff"
+    },
+    {
+        "mod": "security",
+        "tab": "tab-signin",
+        "kind": "field",
+        "label": "Authenticator app or passkey for staff"
+    },
+    {
+        "mod": "security",
+        "tab": "tab-signin",
+        "kind": "section",
+        "label": "Breached passwords"
+    },
+    {
+        "mod": "security",
+        "tab": "tab-signin",
+        "kind": "field",
+        "label": "Refuse breached passwords"
     },
     {
         "mod": "security",

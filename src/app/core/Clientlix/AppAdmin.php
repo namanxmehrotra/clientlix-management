@@ -44,6 +44,11 @@ class AppAdmin extends \Clientlix\App
             return null;
         }
 
+        // Clientlix core patch (Phase 10): staff who must set up an authenticator app or passkey see their profile only.
+        if ($this->di['auth']->isAdminLoggedIn() && \Clientlix\Mod\Clientlix\StaffMfa::pending($this->di) && !\Clientlix\Mod\Clientlix\StaffMfa::pageAllowed((string) $this->uri)) {
+            return $this->redirect('staff/profile');
+        }
+
         $service = $this->di['mod_service']('Staff');
 
         // Clientlix core patch: every staff member opens their own profile (password, 2FA, signature);

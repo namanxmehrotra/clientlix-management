@@ -157,6 +157,22 @@
                             </section>
                         {% endif %}
                     {% endfor %}
+                    {# Clientlix (Phase 10, #64): a UPI QR code for the amount due (Invoice/Upi.php), drawn on the server. #}
+                    {% set upi = guest.invoice_upi({ hash: invoice.hash }) %}
+                    {% if upi %}
+                    <section class="card bf-card bf-section bf-upi" aria-labelledby="bf-h-upi">
+                        <h2 id="bf-h-upi">{{ 'Pay with UPI'|trans }}</h2>
+                        <div class="bf-upi-body">
+                            <div class="bf-upi-qr" role="img" aria-label="{{ 'UPI QR code for :amount'|trans({ ':amount': sm.money(upi.amount, 'INR') }) }}">{{ upi.svg|raw }}</div>
+                            <div class="bf-upi-text">
+                                <p>{{ 'Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM or your bank\'s app) to pay :amount to :name.'|trans({ ':amount': '<strong>' ~ (sm.money(upi.amount, 'INR')|e) ~ '</strong>', ':name': upi.name|e })|raw }}</p>
+                                <p class="bf-hint">{{ 'UPI ID'|trans }}: <bdi class="bf-mono" dir="ltr">{{ upi.vpa }}</bdi></p>
+                                <a class="btn btn-primary bf-btn-lg bf-upi-app" href="{{ upi.link }}">{{ 'Open my UPI app'|trans }}</a>
+                                <p class="bf-hint mb-0">{{ 'We confirm the payment when it reaches us and mark the invoice paid. Keep the UPI reference (UTR) in case we ask for it.'|trans }}</p>
+                            </div>
+                        </div>
+                    </section>
+                    {% endif %}
                 </div>
 
                 <section class="card bf-card bf-section" data-bf-pay-sent hidden tabindex="-1">

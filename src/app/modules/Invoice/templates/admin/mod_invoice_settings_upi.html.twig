@@ -1,0 +1,74 @@
+{# Clientlix (Phase 10, #64): UPI on invoices (Invoice/Upi.php); saved with invoice/upi_update. #}
+{% set upi_cfg = admin.extension_config_get({ 'ext': 'mod_invoice' }) %}
+{% set is_rtl = active_locale|default('en_US') is rtl %}
+<div class="card clientlix-settings" id="upi" dir="{{ is_rtl ? 'rtl' : 'ltr' }}">
+	<form method="post" action="{{ 'invoice/upi_update'|api_url }}" {{ fb_api_form({ message: 'Settings Updated'|trans, reload: true }) }}>
+		<div class="clientlix-settings-intro cf-section-head border-0">
+			<h3 class="card-title">{{ 'UPI payments'|trans }}</h3>
+			<p>{{ 'Unpaid rupee invoices show a UPI QR code for the amount due, on the invoice page and the PDF. Clients scan it with any UPI app and the money goes straight to your bank account. Mark the invoice paid when it arrives, with the UPI reference (UTR).'|trans }}</p>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="upi_vpa">{{ 'Your UPI ID'|trans }}</label>
+				<div class="clientlix-setting-hint">{{ 'Your business UPI ID (VPA). Leave empty to turn UPI off.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<input class="form-control font-monospace" id="upi_vpa" name="upi_vpa" maxlength="255" autocomplete="off" dir="ltr" placeholder="yourbusiness@okhdfcbank" value="{{ upi_cfg.upi_vpa|default('') }}">
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="upi_name">{{ 'Payee name'|trans }}</label>
+				<div class="clientlix-setting-hint">{{ 'Shown in the client\'s UPI app. Empty uses your company name.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<input class="form-control" id="upi_name" name="upi_name" maxlength="50" value="{{ upi_cfg.upi_name|default('') }}">
+			</div>
+		</div>
+		<div class="cf-set-save">
+			<button class="btn btn-primary" type="submit">{{ 'Update Settings'|trans }}</button>
+		</div>
+	</form>
+</div>
+{# Clientlix (Phase 10): the GSTIN lookup in the GST registry (Invoice/GstinLookup.php); saved with invoice/gstin_lookup_update. #}
+<div class="card clientlix-settings" id="gstin-lookup" dir="{{ is_rtl ? 'rtl' : 'ltr' }}">
+	<form method="post" action="{{ 'invoice/gstin_lookup_update'|api_url }}" {{ fb_api_form({ message: 'Settings Updated'|trans, reload: true }) }}>
+		<div class="clientlix-settings-intro cf-section-head border-0">
+			<h3 class="card-title">{{ 'GSTIN lookup'|trans }}</h3>
+			<p>{{ 'Adds a "Check GSTIN" button to the client\'s page and the client\'s profile: it confirms the GSTIN is registered and active, and fills in the legal name and state. The GST portal has no open API, so lookups go through Cashfree\'s Verification API, which charges per lookup. Clients can look up ten an hour.'|trans }}</p>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="gstin_lookup_id">{{ 'Cashfree client ID'|trans }}</label>
+				<div class="clientlix-setting-hint">{{ 'Cashfree dashboard: Secure ID, Developers, API keys. Empty turns the lookup off.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<input class="form-control font-monospace" id="gstin_lookup_id" name="gstin_lookup_id" autocomplete="off" dir="ltr" value="{{ upi_cfg.gstin_lookup_id|default('') }}">
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<label class="form-label" for="gstin_lookup_secret">{{ 'Cashfree client secret'|trans }}</label>
+			</div>
+			<div class="clientlix-setting-control">
+				<input class="form-control font-monospace" type="password" id="gstin_lookup_secret" name="gstin_lookup_secret" autocomplete="off" dir="ltr" placeholder="{{ upi_cfg.gstin_lookup_secret|default('') ? 'Saved; leave empty to keep it'|trans : '' }}">
+			</div>
+		</div>
+		<div class="clientlix-setting clientlix-setting-row">
+			<div class="clientlix-setting-label">
+				<span class="form-label">{{ 'Sandbox'|trans }}</span>
+				<div class="clientlix-setting-hint">{{ 'Use Cashfree\'s test environment with its test keys.'|trans }}</div>
+			</div>
+			<div class="clientlix-setting-control">
+				<input type="hidden" name="gstin_lookup_sandbox" value="0">
+				<label class="form-check form-switch form-switch-2">
+					<input class="form-check-input" type="checkbox" name="gstin_lookup_sandbox" value="1"{% if upi_cfg.gstin_lookup_sandbox|default('0') == '1' %} checked{% endif %}>
+					<span class="form-check-label">{{ 'Sandbox'|trans }}</span>
+				</label>
+			</div>
+		</div>
+		<div class="cf-set-save">
+			<button class="btn btn-primary" type="submit">{{ 'Update Settings'|trans }}</button>
+		</div>
+	</form>
+</div>

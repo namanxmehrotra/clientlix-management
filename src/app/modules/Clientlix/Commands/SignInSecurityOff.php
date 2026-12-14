@@ -40,7 +40,7 @@ class SignInSecurityOff extends Command implements \Clientlix\InjectionAwareInte
         $this->addOption('pin', null, InputOption::VALUE_NONE, 'Only turn the email PIN off');
         $this->addOption('countries', null, InputOption::VALUE_NONE, 'Only turn the staff country rule off');
         $this->addOption('ips', null, InputOption::VALUE_NONE, 'Only turn the staff IP address rule off');
-        $this->addOption('twofactor', null, InputOption::VALUE_NONE, 'Only turn the required two-factor sign-in for clients off');
+        $this->addOption('twofactor', null, InputOption::VALUE_NONE, 'Only turn the required two-factor sign-in (clients, and the staff requirement) off');
         $this->addOption('passkeys', null, InputOption::VALUE_NONE, 'Only turn passkey sign-in off');
         $this->addOption('captcha', null, InputOption::VALUE_NONE, 'Only turn CAPTCHA Protection off');
     }

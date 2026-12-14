@@ -3677,6 +3677,43 @@ a.list-group-item {
   white-space: pre-line;
 }
 
+/* Clientlix (Phase 10, #64): the UPI QR code stays black on white in both modes, so every app can scan it. */
+.bf-upi-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.bf-upi-qr {
+  flex: none;
+  padding: .5rem;
+  background: #fff;
+  border: 1px solid var(--clx-line, #e5e3db);
+  border-radius: .75rem;
+  line-height: 0;
+
+  svg {
+    width: 172px;
+    height: auto;
+  }
+}
+
+.bf-upi-text {
+  flex: 1 1 16rem;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  align-items: flex-start;
+}
+
+/* A phone opens the UPI app; a computer cannot, so the link is for small screens. */
+@media (min-width: 992px) {
+  .bf-upi-app {
+    display: none;
+  }
+}
+
 .bf-receipt {
   display: flex;
   flex-direction: column;

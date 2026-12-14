@@ -177,6 +177,10 @@ class Service implements InjectionAwareInterface
         $this->di['logger']->info(sprintf('Staff member %s logged in', $model->id));
         // Clientlix core patch: the next page may offer a passkey (Client/Passkeys.php); a passkey sign-in has one.
         \Clientlix\Mod\Client\Passkeys::offer($this->di, 'staff', (int) $model->id);
+        // Clientlix core patch (Phase 10): an authenticator app or passkey required of staff, set up first (Clientlix/StaffMfa.php).
+        \Clientlix\Mod\Clientlix\StaffMfa::afterLogin($this->di, (int) $model->id);
+        // Phase 10 (#68): a sign-in counts as a fresh confirmation for risky actions (Clientlix/StepUp.php).
+        \Clientlix\Mod\Clientlix\StepUp::grant($this->di);
 
         return $result;
     }

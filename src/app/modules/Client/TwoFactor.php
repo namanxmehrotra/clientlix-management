@@ -645,6 +645,25 @@ final class TwoFactor
         }
     }
 
+    /**
+     * Phase 10 (#68, Clientlix/StepUp.php): a fresh app code of a signed-in login, to confirm a risky action. Each code
+     * works once (last_step), wrong codes count against the same limit as the password check.
+     */
+    public static function checkCode(\Pimple\Container $di, string $kind, int $id, mixed $code, string $ip): void
+    {
+        $di['rate_limiter']->consumeOrThrow('profile_password_change_ip', $ip);
+        $di['rate_limiter']->consumeOrThrow('profile_password_change_account', 'clientlix-2fa-password-' . $kind . '-' . $id);
+        $row = self::row($di, $kind, $id);
+        if ($row === null) {
+            throw new InformationException('Two-factor sign-in is not on.');
+        }
+        $secret = self::base32Decode((string) $di['crypt']->decrypt((string) $row['secret']));
+        $step = $secret === '' ? null : self::matchStep($secret, $code, (int) $row['last_step']);
+        if ($step === null || $di['em']->getConnection()->executeStatement('UPDATE client_twofactor SET last_step = ? WHERE id = ? AND last_step < ?', [$step, (int) $row['id'], $step]) !== 1) {
+            throw new InformationException('The code is not correct.');
+        }
+    }
+
     public static function loginEmail(\Pimple\Container $di, string $kind, int $id): string
     {
         $db = $di['em']->getConnection();

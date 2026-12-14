@@ -122,6 +122,72 @@ class Admin extends \Clientlix\Api\AbstractApi
         return $this->markPaid($invoice, $data, true, $amount);
     }
 
+    /** Clientlix (Phase 10): the GST registry's record of `gstin` (Invoice/GstinLookup.php). */
+    public function gstin_lookup($data): array
+    {
+        $this->checkPermissions('client', 'view');
+
+        return \Clientlix\Mod\Invoice\GstinLookup::lookup($this->getDi(), (string) ($data['gstin'] ?? ''));
+    }
+
+    /** Saves the GSTIN lookup's Cashfree client ID and secret (an empty secret keeps the saved one). */
+    public function gstin_lookup_update($data): bool
+    {
+        $di = $this->getDi();
+        $di['mod_service']('extension')->hasManagePermission('mod_invoice');
+        $this->checkPermissions('invoice', 'manage_settings');
+        $extension = $di['mod_service']('extension');
+        $config = $extension->getConfig('mod_invoice');
+        $secret = trim((string) ($data['gstin_lookup_secret'] ?? ''));
+        $extension->setConfig(array_merge($config, [
+            'ext' => 'mod_invoice',
+            'gstin_lookup_id' => trim((string) ($data['gstin_lookup_id'] ?? '')),
+            'gstin_lookup_secret' => $secret !== '' ? $secret : (string) ($config['gstin_lookup_secret'] ?? ''),
+            'gstin_lookup_sandbox' => ($data['gstin_lookup_sandbox'] ?? '0') === '1' ? '1' : '0',
+        ]));
+
+        return true;
+    }
+
+    /** Clientlix (Phase 10, #64): saves the business UPI ID and payee name for UPI on invoices (Invoice/Upi.php). */
+    public function upi_update($data): bool
+    {
+        $di = $this->getDi();
+        $di['mod_service']('extension')->hasManagePermission('mod_invoice');
+        $this->checkPermissions('invoice', 'manage_settings');
+        $vpa = trim((string) ($data['upi_vpa'] ?? ''));
+        $name = trim((string) ($data['upi_name'] ?? ''));
+        if ($vpa !== '' && !\Clientlix\Mod\Invoice\Upi::validVpa($vpa)) {
+            throw new InformationException('Enter a UPI ID like yourbusiness@okhdfcbank.');
+        }
+        if (mb_strlen($name) > 50) {
+            throw new InformationException('The payee name can have 50 characters at most.');
+        }
+        $extension = $di['mod_service']('extension');
+        $extension->setConfig(array_merge($extension->getConfig('mod_invoice'), ['ext' => 'mod_invoice', 'upi_vpa' => $vpa, 'upi_name' => $name]));
+        $di['logger']->info('Updated the UPI payment settings');
+
+        return true;
+    }
+
+    /** Clientlix (Phase 10, #65): the TDS recorded on an invoice (`id`), or null; and the sections for the form. */
+    public function tds_get($data): array
+    {
+        $this->checkPermissions('invoice', 'manage_invoices');
+        $invoice = $this->_getInvoice($data);
+
+        return ['tds' => \Clientlix\Mod\Invoice\Tds::forInvoice($this->getDi(), (int) $invoice->id), 'sections' => \Clientlix\Mod\Invoice\Tds::options(), 'pan' => \Clientlix\Mod\Invoice\Tds::panFromGstin((string) $invoice->buyer_company_vat)];
+    }
+
+    /** Clientlix (Phase 10, #65): records TDS the client deducted (`id`, `section`, optional `amount`, `pan`, `certificate`). */
+    public function tds_record($data): array
+    {
+        $this->checkPermissions('invoice', 'manage_invoices');
+        $invoice = $this->_getInvoice($data);
+
+        return \Clientlix\Mod\Invoice\Tds::record($this->getDi(), $invoice, is_array($data) ? $data : [], (int) $this->getIdentity()->id);
+    }
+
     private function markPaid(\Model_Invoice $invoice, array $data, bool $needsReference, ?float $amount = null): bool
     {
         // Marking a deposit invoice as paid credits the client balance, so it

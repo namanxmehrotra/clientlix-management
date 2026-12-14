@@ -29,6 +29,7 @@ test('payment gateway required markers match the constructor in each mode', func
     Payment_Adapter_Mollie::class,
     Payment_Adapter_GoCardless::class,
     Payment_Adapter_PayU::class,
+    Payment_Adapter_Razorpay::class,
     Payment_Adapter_CCAvenue::class,
     Payment_Adapter_PayTabs::class,
     Payment_Adapter_PayPalAutoPay::class,

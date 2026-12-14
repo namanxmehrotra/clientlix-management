@@ -181,5 +181,10 @@ test('Arabic amounts are formatted in Latin digits', function (): void {
         ->and($service->formatCurrency(1200.5, 'USD', locale: 'de_DE'))->toBe((new IntlExtension())->formatCurrency(1200.5, 'USD', locale: 'de_DE'))
         ->and($service->formatCurrency(3.69, 'USD', locale: 'ar_SA'))->toBe('$3.69')
         ->and(Service::moneyLocale('ar_EG'))->toBe('en_US')
-        ->and(Service::moneyLocale('fa_IR'))->toBe('fa_IR');
+        ->and(Service::moneyLocale('fa_IR'))->toBe('fa_IR')
+        // Phase 10: rupees in English in lakhs and crores, other currencies as before.
+        ->and(Service::moneyLocale('en_US', 'INR'))->toBe('en_IN')
+        ->and(Service::moneyLocale('en_GB', 'inr'))->toBe('en_IN')
+        ->and(Service::moneyLocale('en_US', 'USD'))->toBe('en_US')
+        ->and(Service::moneyLocale('hi_IN', 'INR'))->toBe('hi_IN');
 });

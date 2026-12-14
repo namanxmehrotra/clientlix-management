@@ -374,12 +374,17 @@ class Client implements InjectionAwareInterface
                     throw new \Clientlix\InformationException('Authentication Failed', null, 205);
                 }
 
+                // Clientlix core patch (Phase 10, #70): the key's own limits, IP addresses and expiry (Clientlix/ApiKeyRules.php).
+                \Clientlix\Mod\Clientlix\ApiKeyRules::check($this->di, (int) $model->id, (string) $this->_getIp());
+
                 $sessionAdminArray = [
                     'id' => $model->id,
                     'email' => $model->email,
                     'name' => $model->name,
                 ];
                 $this->di['session']->set('admin', $sessionAdminArray);
+                // A key call, not a browser: the browser-only checks (StaffMfa, StepUp) leave it alone.
+                $this->di['session']->set(\Clientlix\Mod\Clientlix\ApiKeyRules::API_CALL, true);
 
                 break;
 

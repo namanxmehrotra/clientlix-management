@@ -77,7 +77,7 @@ test('the Reports page lists the reports by group', function (): void {
     $catalog = Reports::catalog();
 
     expect(array_keys($catalog))->toBe(['billing', 'clients', 'support'])
-        ->and(array_keys($catalog['billing']['reports']))->toBe(['statement', 'aging_invoices', 'monthly_transactions', 'income_forecast', 'sales_tax', 'gst_register', 'top_clients', 'credits'])
+        ->and(array_keys($catalog['billing']['reports']))->toBe(['statement', 'aging_invoices', 'monthly_transactions', 'income_forecast', 'sales_tax', 'gst_register', 'tds_register', 'top_clients', 'credits'])
         ->and($catalog['support']['reports']['ticket_replies']['title'])->toBe('Support Ticket Replies');
 });
 

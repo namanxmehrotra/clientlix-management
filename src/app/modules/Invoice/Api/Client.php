@@ -66,6 +66,21 @@ class Client extends \Clientlix\Api\AbstractApi
         return $this->getService()->toApiArray($model, true, $identity);
     }
 
+    /** Clientlix (Phase 10): the GST registry's record of `gstin`, ten lookups an hour (Invoice/GstinLookup.php). */
+    public function gstin_lookup($data): array
+    {
+        $di = $this->getDi();
+        $di['rate_limiter']->consumeOrThrow('gstin_lookup_client', (string) $this->getIdentity()->id);
+
+        return \Clientlix\Mod\Invoice\GstinLookup::lookup($di, (string) ($data['gstin'] ?? ''));
+    }
+
+    /** Whether staff set up the GSTIN lookup, so the profile offers it. */
+    public function gstin_lookup_on(): bool
+    {
+        return \Clientlix\Mod\Invoice\GstinLookup::configured($this->getDi());
+    }
+
     /**
      * Clientlix core patch: apply part or all of the account credit to an unpaid invoice (WHMCS client area).
      *

@@ -10,11 +10,21 @@ function getFractionDigits(options: CurrencyFormatOptions): number | undefined {
   return Number.isInteger(value) && value >= 0 && value <= 6 ? value : undefined;
 }
 
+export function indianLocale(code: string, locale?: string | string[]): string | string[] | undefined {
+  if (code?.toUpperCase() !== 'INR') {
+    return locale;
+  }
+  const first = Array.isArray(locale) ? locale[0] : (locale ?? (typeof navigator === 'undefined' ? 'en' : navigator.language));
+  return /^en\b/i.test(String(first ?? 'en')) ? 'en-IN' : locale;
+}
+
 export function formatCurrencyAmount(
   amount: number,
   options: CurrencyFormatOptions,
   locale?: string | string[],
 ): string {
+  // Clientlix (Phase 10, #66): rupees in English group the Indian way, ₹12,34,567.50 (Currency Service moneyLocale()).
+  locale = indianLocale(options.code, locale);
   const fractionDigits = getFractionDigits(options);
   const fractionOptions = fractionDigits === undefined ? {} : {
     minimumFractionDigits: fractionDigits,

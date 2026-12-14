@@ -229,6 +229,8 @@
         </form>
         {# Clientlix: Indian GST, saved on its own (invoice/gst_update). #}
         {{ include('mod_invoice_settings_gst.html.twig') }}
+        {# Clientlix (Phase 10, #64): UPI on invoices, saved on its own (invoice/upi_update). #}
+        {{ include('mod_invoice_settings_upi.html.twig') }}
         {# Clientlix: payment receipts, saved on their own (invoice/receipts_update). #}
         {{ include('mod_invoice_settings_receipts.html.twig') }}
         {# Clientlix: saved cards, saved on their own (invoice/card_settings_update). #}

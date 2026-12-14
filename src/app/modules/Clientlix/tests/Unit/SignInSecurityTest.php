@@ -253,7 +253,7 @@ final class SignInSecurityTestWorld
 test('everything is off by default and nobody is asked for a PIN', function (): void {
     $world = new SignInSecurityTestWorld();
 
-    expect(SignInSecurity::settings($world->di))->toBe(['pin' => 'off', 'countries_on' => false, 'countries' => [], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both'])
+    expect(SignInSecurity::settings($world->di))->toBe(['pin' => 'off', 'countries_on' => false, 'countries' => [], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both', 'staff_mfa' => false, 'breached' => true])
         ->and(SignInSecurity::pinOn($world->di, 'staff'))->toBeFalse()
         ->and(SignInSecurity::challenge($world->di, 'client', ['kind' => 'client', 'id' => 7, 'email' => 'c@example.test'], [], '192.0.2.5'))->toBeFalse()
         ->and($world->pins)->toBe([]);
@@ -550,10 +550,10 @@ test('the console command turns sign-in security off', function (): void {
     $world = new SignInSecurityTestWorld();
     $world->save(['pin' => 'clients', 'countries_on' => '1', 'countries' => ['DE'], 'ips_on' => 1, 'ips' => ['198.51.100.1']]);
 
-    expect(SignInSecurity::turnOff($world->di, false, false, true, false, false))->toBe(['pin' => 'clients', 'countries_on' => true, 'countries' => ['DE'], 'ips_on' => false, 'ips' => ['198.51.100.1'], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both'])
+    expect(SignInSecurity::turnOff($world->di, false, false, true, false, false))->toBe(['pin' => 'clients', 'countries_on' => true, 'countries' => ['DE'], 'ips_on' => false, 'ips' => ['198.51.100.1'], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both', 'staff_mfa' => false, 'breached' => true])
         ->and($world->staffConfig['check_ip'])->toBe(0)
         ->and($world->staffConfig['allowed_ips'])->toBe('198.51.100.1')
-        ->and(SignInSecurity::turnOff($world->di, false, true, false, false, false))->toBe(['pin' => 'clients', 'countries_on' => false, 'countries' => ['DE'], 'ips_on' => false, 'ips' => ['198.51.100.1'], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both'])
+        ->and(SignInSecurity::turnOff($world->di, false, true, false, false, false))->toBe(['pin' => 'clients', 'countries_on' => false, 'countries' => ['DE'], 'ips_on' => false, 'ips' => ['198.51.100.1'], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both', 'staff_mfa' => false, 'breached' => true])
         ->and(SignInSecurity::turnOff($world->di, true, false, false, false, false)['pin'])->toBe('off');
 });
 
@@ -573,20 +573,20 @@ test('the setup wizard sets the staff side only and saves nothing until the PIN 
     $wizard = ['captcha_provider' => 'none', 'admin_path' => '', 'staff_pin' => 1, 'countries_on' => 1, 'countries' => ['DE']];
 
     expect(Setup::saveSecurity($world->di, $wizard, $admin, '198.51.100.1'))->toBe(['admin_path' => null, 'confirm' => true, 'email' => 'o••••@example.test'])
-        ->and(SignInSecurity::settings($world->di))->toBe(['pin' => 'clients', 'countries_on' => false, 'countries' => [], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both']);
+        ->and(SignInSecurity::settings($world->di))->toBe(['pin' => 'clients', 'countries_on' => false, 'countries' => [], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both', 'staff_mfa' => false, 'breached' => true]);
 
     expect(Setup::saveSecurity($world->di, $wizard + ['confirm_pin' => $world->lastPin()], $admin, '198.51.100.1'))->toBe(['admin_path' => null])
-        ->and(SignInSecurity::settings($world->di))->toBe(['pin' => 'both', 'countries_on' => true, 'countries' => ['DE'], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both']);
+        ->and(SignInSecurity::settings($world->di))->toBe(['pin' => 'both', 'countries_on' => true, 'countries' => ['DE'], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both', 'staff_mfa' => false, 'breached' => true]);
 
     // No country fields (no GeoIP database): the country rule stays; the client PIN always does.
     Setup::saveSecurity($world->di, ['captcha_provider' => 'none', 'staff_pin' => 0], $admin, '198.51.100.1');
-    expect(SignInSecurity::settings($world->di))->toBe(['pin' => 'clients', 'countries_on' => true, 'countries' => ['DE'], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both'])
+    expect(SignInSecurity::settings($world->di))->toBe(['pin' => 'clients', 'countries_on' => true, 'countries' => ['DE'], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both', 'staff_mfa' => false, 'breached' => true])
         ->and(fn () => Setup::saveSecurity($world->di, ['captcha_provider' => 'none', 'countries_on' => 1, 'countries' => ['US']], $admin, '198.51.100.1'))
         ->toThrow(InformationException::class, 'would lock you out');
 
     // Switched off, the rule keeps its list for next time.
     Setup::saveSecurity($world->di, ['captcha_provider' => 'none', 'countries_on' => 0], $admin, '198.51.100.1');
-    expect(SignInSecurity::settings($world->di))->toBe(['pin' => 'clients', 'countries_on' => false, 'countries' => ['DE'], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both']);
+    expect(SignInSecurity::settings($world->di))->toBe(['pin' => 'clients', 'countries_on' => false, 'countries' => ['DE'], 'ips_on' => false, 'ips' => [], 'staff_reset' => true, 'pin_when' => 'every', 'history' => false, 'twofactor' => 'off', 'twofactor_groups' => [], 'passkeys' => 'off', 'failed_alert' => true, 'new_alert' => 'both', 'staff_mfa' => false, 'breached' => true]);
 });
 
 test('a client\'s PIN email is in the client\'s language, also when resent; the staff PIN in the default', function (): void {
@@ -1061,4 +1061,59 @@ test('a failed staff sign-in email that cannot be sent leaves the sign-in result
 
     expect(fn () => failedLoginService($world)->login('owner@example.test', 'wrong', '203.0.113.9'))->toThrow(InformationException::class, 'Check your login details')
         ->and(array_column($world->logs, 1))->toContain('The failed staff sign-in email could not be sent: no sender address in the Email settings');
+});
+
+// ---- Phase 10 (#67): an authenticator app or passkey required of staff (Mod\Clientlix\StaffMfa)
+
+test('staff two-factor can be required only by an admin who has an app, and the console turns it off', function (): void {
+    $world = twofactorRequiredWorld();
+
+    expect(SignInSecurity::settings($world->di)['staff_mfa'])->toBeFalse()
+        ->and(fn () => $world->save(['staff_mfa' => '1']))->toThrow(InformationException::class, 'Set up an authenticator app or a passkey on your own profile first');
+
+    $world->db->insert('client_twofactor', ['kind' => 'staff', 'subject_id' => 1, 'secret' => 'JBSWY3DPEHPK3PXP', 'last_step' => 0]);
+    expect($world->save(['staff_mfa' => '1']))->toBe(['saved' => true])
+        ->and(SignInSecurity::settings($world->di)['staff_mfa'])->toBeTrue()
+        // A save without the field keeps it.
+        ->and($world->save(['pin' => 'off']))->toBe(['saved' => true])
+        ->and(SignInSecurity::settings($world->di)['staff_mfa'])->toBeTrue()
+        ->and(SignInSecurity::turnOff($world->di, false, false, false, true, false)['staff_mfa'])->toBeFalse();
+});
+
+test('staff without a second factor see their profile only until they set one up', function (): void {
+    $world = twofactorRequiredWorld();
+    $world->db->insert('client_twofactor', ['kind' => 'staff', 'subject_id' => 1, 'secret' => 'JBSWY3DPEHPK3PXP', 'last_step' => 0]);
+    $world->save(['staff_mfa' => '1']);
+
+    // Admin 1 has the app: nothing to set up.
+    \Clientlix\Mod\Clientlix\StaffMfa::afterLogin($world->di, 1);
+    expect(\Clientlix\Mod\Clientlix\StaffMfa::pending($world->di))->toBeFalse();
+
+    // Admin 3 has none: setup first.
+    $world->session['admin'] = ['id' => 3];
+    \Clientlix\Mod\Clientlix\StaffMfa::afterLogin($world->di, 3);
+    $staff = (object) ['id' => 3];
+    expect(\Clientlix\Mod\Clientlix\StaffMfa::pending($world->di))->toBeTrue()
+        ->and(fn () => \Clientlix\Mod\Clientlix\StaffMfa::checkCall($world->di, $staff, 'client', 'get_list'))->toThrow(InformationException::class, 'requires an authenticator app or a passkey')
+        ->and(\Clientlix\Mod\Clientlix\StaffMfa::pageAllowed('staff/profile'))->toBeTrue()
+        ->and(\Clientlix\Mod\Clientlix\StaffMfa::pageAllowed('/client'))->toBeFalse();
+    // The profile's own calls (app setup, passkeys, sign-out) pass; an API key's identity (another admin) is not gated.
+    \Clientlix\Mod\Clientlix\StaffMfa::checkCall($world->di, $staff, 'profile', 'twofactor_setup');
+    \Clientlix\Mod\Clientlix\StaffMfa::checkCall($world->di, (object) ['id' => 2], 'client', 'get_list');
+
+    // Setting up the app clears it at once.
+    $world->db->insert('client_twofactor', ['kind' => 'staff', 'subject_id' => 3, 'secret' => 'JBSWY3DPEHPK3PXP', 'last_step' => 0]);
+    expect(\Clientlix\Mod\Clientlix\StaffMfa::pending($world->di))->toBeFalse()
+        ->and($world->session)->not->toHaveKey(\Clientlix\Mod\Clientlix\StaffMfa::SETUP);
+});
+
+test('switching the requirement off frees staff who had not set one up', function (): void {
+    $world = twofactorRequiredWorld();
+    $world->db->insert('client_twofactor', ['kind' => 'staff', 'subject_id' => 1, 'secret' => 'JBSWY3DPEHPK3PXP', 'last_step' => 0]);
+    $world->save(['staff_mfa' => '1']);
+    \Clientlix\Mod\Clientlix\StaffMfa::afterLogin($world->di, 3);
+    expect(\Clientlix\Mod\Clientlix\StaffMfa::pending($world->di))->toBeTrue();
+
+    $world->save(['staff_mfa' => '0']);
+    expect(\Clientlix\Mod\Clientlix\StaffMfa::pending($world->di))->toBeFalse();
 });

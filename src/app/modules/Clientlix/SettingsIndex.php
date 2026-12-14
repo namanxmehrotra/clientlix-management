@@ -53,7 +53,7 @@ final class SettingsIndex
         'email#tab-queue' => 'outbox',
         'invoice' => 'tax VAT invoice number prefix due Xero FreeAgent QuickBooks QBO wallet autopay',
         'invoice/tax' => 'VAT GST sales tax VIES',
-        'invoice/gateways' => 'Stripe PayPal Mollie GoCardless CCAvenue eWAY PayTabs PayU bank transfer',
+        'invoice/gateways' => 'Stripe PayPal Mollie GoCardless CCAvenue eWAY PayTabs PayU Razorpay UPI bank transfer',
         'staff' => 'admin team',
         'staff#tab-groups' => 'roles permissions RBAC',
         'cron' => 'scheduled tasks cron job',

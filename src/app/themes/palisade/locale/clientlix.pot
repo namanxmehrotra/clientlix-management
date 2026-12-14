@@ -1458,6 +1458,10 @@ msgstr ""
 msgid "A new line staff add on an invoice starts with Taxed ticked when the client pays tax. Staff can untick it."
 msgstr ""
 
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "A new or changed password that appears in known data breaches is refused, for clients and staff. Only the first 5 characters of the password's hash are sent to the Pwned Passwords service; the password itself never leaves this server. If the service cannot be reached, the password is accepted."
+msgstr ""
+
 #: src/app/modules/Staff/templates/email/mod_staff_client_order.html.twig
 msgid "A new order has been placed on %created_at%."
 msgstr ""
@@ -1764,6 +1768,14 @@ msgstr ""
 
 #: src/app/modules/Serviceapikey/Api/Client.php src/app/modules/Serviceapikey/Service.php
 msgid "API key does not exist"
+msgstr ""
+
+#: src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "API key limits"
+msgstr ""
+
+#: src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "API key limits saved"
 msgstr ""
 
 #: src/app/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig src/app/modules/Serviceapikey/templates/client/mod_serviceapikey_manage.html.twig src/app/themes/palisade/html/mod_serviceapikey_manage.html.twig
@@ -2706,6 +2718,10 @@ msgstr ""
 msgid "Addresses or domains (@example.com), one per line."
 msgstr ""
 
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Adds a \"Check GSTIN\" button to the client's page and the client's profile: it confirms the GSTIN is registered and active, and fills in the legal name and state. The GST portal has no open API, so lookups go through Cashfree's Verification API, which charges per lookup. Clients can look up ten an hour."
+msgstr ""
+
 #: src/app/modules/Formbuilder/manifest.json
 msgid "Adds ability to create custom forms to be used anywhere"
 msgstr ""
@@ -3256,6 +3272,10 @@ msgstr ""
 
 #: src/app/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Allowed (off)"
+msgstr ""
+
+#: src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Allowed IP addresses"
 msgstr ""
 
 #: src/app/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig src/app/modules/Serviceapikey/templates/client/mod_serviceapikey_manage.html.twig src/app/themes/palisade/html/mod_serviceapikey_manage.html.twig …
@@ -4366,6 +4386,14 @@ msgstr ""
 msgid "At least 10 characters, with lowercase and uppercase letters, numbers and special characters."
 msgstr ""
 
+#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
+msgid "At least 180 days, as CERT-In asks of services in India. Older entries are removed by cron. Export the log first if you need it for longer."
+msgstr ""
+
+#: src/app/modules/Activity/templates/admin/mod_activity_settings.html.twig
+msgid "At least 180 days, as CERT-In asks of services in India: a shorter period keeps them 180 days. 0 keeps them for ever."
+msgstr ""
+
 #: src/app/themes/palisade/html/mod_order_product.html.twig src/app/themes/palisade/html/partials/order_configure.html.twig
 msgid "At least :amount."
 msgstr ""
@@ -4392,6 +4420,10 @@ msgstr ""
 
 #: src/app/modules/Support/TicketSecrets.php
 msgid "At most :count secrets can be added to a ticket."
+msgstr ""
+
+#: src/app/modules/Clientlix/ApiKeyRules.php
+msgid "At most :max addresses."
 msgstr ""
 
 #: src/app/modules/Support/TicketBulk.php
@@ -4462,8 +4494,24 @@ msgstr ""
 msgid "Authentication Failed"
 msgstr ""
 
+#: src/app/modules/Clientlix/ApiKeyRules.php
+msgid "Authentication Failed: this API key has expired."
+msgstr ""
+
+#: src/app/modules/Clientlix/ApiKeyRules.php
+msgid "Authentication Failed: this API key may not be used from :ip."
+msgstr ""
+
 #: src/app/modules/Currency/templates/admin/mod_currency_settings.html.twig
 msgid "Authentication Required"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "Authenticator app or passkey for staff"
+msgstr ""
+
+#: src/app/themes/admin_default/html_custom/layout_default.html.twig
+msgid "Authenticator code"
 msgstr ""
 
 #: src/app/modules/Notification/templates/admin/mod_notification_index.html.twig src/app/modules/Support/templates/admin/mod_support_tickets.html.twig
@@ -5036,6 +5084,10 @@ msgstr ""
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_setup.html.twig
 msgid "Branding"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "Breached passwords"
 msgstr ""
 
 #: src/app/themes/palisade/config/settings.html.twig
@@ -5634,6 +5686,18 @@ msgstr ""
 msgid "Carts nobody changed for this long are removed on the cron run. 0 keeps every cart."
 msgstr ""
 
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Cashfree client ID"
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Cashfree client secret"
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Cashfree dashboard: Secure ID, Developers, API keys. Empty turns the lookup off."
+msgstr ""
+
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_whmcs_panel.html.twig src/app/themes/admin_default/html_custom/partial_clientlix_sidebar.html.twig
 msgid "Catalogue"
 msgstr ""
@@ -5818,6 +5882,10 @@ msgstr ""
 msgid "Changing the generation options will not automatically regenerate the current API key. Use the reset action if you want the live key replaced."
 msgstr ""
 
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "Channel"
+msgstr ""
+
 #: src/app/modules/Client/templates/admin/mod_client_manage.html.twig src/app/modules/Order/templates/admin/mod_order_upgrades.html.twig
 msgid "Charge"
 msgstr ""
@@ -5868,6 +5936,10 @@ msgstr ""
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_tax.html.twig
 msgid "Check EU VAT numbers with VIES"
+msgstr ""
+
+#: src/app/modules/Client/templates/admin/mod_client_manage.html.twig src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "Check GSTIN"
 msgstr ""
 
 #: src/app/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
@@ -6202,6 +6274,10 @@ msgstr ""
 msgid "Choose an existing help desk."
 msgstr ""
 
+#: src/app/modules/Clientlix/ApiKeyRules.php
+msgid "Choose an expiry date from today on."
+msgstr ""
+
 #: src/app/modules/Clientlix/Branding.php
 msgid "Choose an image to upload."
 msgstr ""
@@ -6320,6 +6396,10 @@ msgstr ""
 
 #: src/app/modules/Invoice/Accounting/Sync.php
 msgid "Choose the :program tax rate for \":tax\" in the accounting settings."
+msgstr ""
+
+#: src/app/modules/Invoice/Tds.php
+msgid "Choose the TDS section."
 msgstr ""
 
 #: src/app/modules/Order/Api/Client.php
@@ -7594,7 +7674,7 @@ msgstr ""
 msgid "Configures scheduled task execution and automation used for recurring system maintenance."
 msgstr ""
 
-#: src/app/themes/admin_default/html_custom/partial_clientlix_toasts.html.twig
+#: src/app/themes/admin_default/html_custom/layout_default.html.twig src/app/themes/admin_default/html_custom/partial_clientlix_toasts.html.twig
 msgid "Confirm"
 msgstr ""
 
@@ -7608,6 +7688,14 @@ msgstr ""
 
 #: src/app/modules/Client/templates/email/mod_client_confirm.html.twig src/app/modules/Client/templates/email/mod_client_signup.html.twig
 msgid "Confirm email address"
+msgstr ""
+
+#: src/app/themes/admin_default/html_custom/layout_default.html.twig
+msgid "Confirm it is you"
+msgstr ""
+
+#: src/app/modules/Clientlix/StepUp.php
+msgid "Confirm it is you to go on."
 msgstr ""
 
 #: src/app/modules/Client/templates/client/mod_client_google_link.html.twig src/app/modules/Client/templates/client/mod_client_google_profile.html.twig src/app/themes/palisade/html/mod_page_signup.html.twig
@@ -11066,6 +11154,10 @@ msgstr ""
 msgid "Enter a TTL between :min and :max seconds."
 msgstr ""
 
+#: src/app/modules/Invoice/Api/Admin.php
+msgid "Enter a UPI ID like yourbusiness@okhdfcbank."
+msgstr ""
+
 #: src/app/modules/Invoice/Reports.php
 msgid "Enter a client ID to see the client's statement."
 msgstr ""
@@ -11092,6 +11184,10 @@ msgstr ""
 
 #: src/app/modules/Notification/Service.php
 msgid "Enter a message of up to 2000 characters."
+msgstr ""
+
+#: src/app/modules/Clientlix/Api/Admin.php
+msgid "Enter a mobile number with its country code, for example +91 98431 76540."
 msgstr ""
 
 #: src/app/modules/Client/Passkeys.php
@@ -11238,7 +11334,7 @@ msgstr ""
 msgid "Enter an amount from :min to :max."
 msgstr ""
 
-#: src/app/modules/Invoice/Api/Admin.php src/app/modules/Invoice/Service.php
+#: src/app/modules/Invoice/Api/Admin.php src/app/modules/Invoice/Service.php src/app/modules/Invoice/Tds.php
 msgid "Enter an amount greater than zero."
 msgstr ""
 
@@ -11294,6 +11390,10 @@ msgstr ""
 msgid "Enter the \"Do not suspend until\" date as YYYY-MM-DD, or leave it blank."
 msgstr ""
 
+#: src/app/themes/admin_default/html_custom/layout_default.html.twig
+msgid "Enter the 6-digit code from your authenticator app to continue."
+msgstr ""
+
 #: src/app/modules/Staff/templates/admin/mod_staff_login_code.html.twig
 msgid "Enter the 6-digit code from your authenticator app, or your backup code."
 msgstr ""
@@ -11344,6 +11444,10 @@ msgstr ""
 
 #: src/app/modules/Clientlix/Setup.php
 msgid "Enter the SMTP server name."
+msgstr ""
+
+#: src/app/modules/Invoice/Tds.php
+msgid "Enter the TDS amount as a number."
 msgstr ""
 
 #: src/app/modules/Clientlix/ChatAlerts.php
@@ -11432,6 +11536,10 @@ msgstr ""
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Enter the endpoint without the bucket, and the region (Cloudflare R2: auto)."
+msgstr ""
+
+#: src/app/modules/Clientlix/ApiKeyRules.php
+msgid "Enter the expiry date as YYYY-MM-DD."
 msgstr ""
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
@@ -11554,8 +11662,16 @@ msgstr ""
 msgid "Enter when the issue starts."
 msgstr ""
 
+#: src/app/modules/Clientlix/Messaging.php
+msgid "Enter your MSG91 auth key first."
+msgstr ""
+
 #: src/app/core/Payment/Adapter/PayPalEmail.php
 msgid "Enter your PayPal email to start accepting payments by PayPal."
+msgstr ""
+
+#: src/app/modules/Clientlix/Messaging.php
+msgid "Enter your WhatsApp business number in MSG91 for WhatsApp messages."
 msgstr ""
 
 #: src/app/modules/Clientlix/Api/Admin.php
@@ -11596,6 +11712,10 @@ msgstr ""
 
 #: src/app/modules/Page/templates/client/mod_page_login.html.twig src/app/modules/Staff/templates/admin/mod_staff_login.html.twig src/app/modules/Staff/templates/admin/mod_staff_password_update.html.twig
 msgid "Enter your password"
+msgstr ""
+
+#: src/app/themes/admin_default/html_custom/layout_default.html.twig
+msgid "Enter your password to continue."
 msgstr ""
 
 #: src/app/modules/Staff/templates/admin/mod_staff_password_update.html.twig
@@ -11958,7 +12078,7 @@ msgstr ""
 msgid "Expires At"
 msgstr ""
 
-#: src/app/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
+#: src/app/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
 msgid "Expires on"
 msgstr ""
 
@@ -12598,6 +12718,10 @@ msgstr ""
 msgid "For a partial refund. A refund of the whole invoice always reverses it."
 msgstr ""
 
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "For a question or complaint about your personal data (Digital Personal Data Protection Act, 2023), contact:"
+msgstr ""
+
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "For example s3.REGION.amazonaws.com, s3.REGION.backblazeb2.com, s3.REGION.wasabisys.com or ACCOUNT.r2.cloudflarestorage.com, without the bucket."
 msgstr ""
@@ -12688,6 +12812,14 @@ msgstr ""
 
 #: src/app/modules/Staff/templates/admin/mod_staff_login.html.twig
 msgid "Forgot your password?"
+msgstr ""
+
+#: src/app/modules/Invoice/Reports.php
+msgid "Form 16A"
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Form 16A certificate number"
 msgstr ""
 
 #: src/app/modules/Formbuilder/manifest.json
@@ -12980,6 +13112,14 @@ msgstr ""
 
 #: src/app/modules/Invoice/Reports.php
 msgid "GSTIN"
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_gstin_lookup_js.html.twig src/app/modules/Invoice/templates/client/mod_invoice_gstin_lookup_js.html.twig
+msgid "GSTIN :status: :name, :state. Company name and state filled in; save to keep them."
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "GSTIN lookup"
 msgstr ""
 
 #: src/app/modules/Client/templates/admin/mod_client_manage.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_whmcs_panel.html.twig src/app/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig …
@@ -13404,6 +13544,14 @@ msgstr ""
 
 #: src/app/modules/Support/templates/admin/mod_support_helpdesk.html.twig
 msgid "Greeting"
+msgstr ""
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Grievance Officer (DPDP Act, India)"
+msgstr ""
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "Grievance officer"
 msgstr ""
 
 #: src/app/modules/Client/templates/admin/mod_client_index.html.twig src/app/modules/Product/templates/admin/mod_product_index.html.twig
@@ -15342,6 +15490,10 @@ msgstr ""
 msgid "Invoice refund"
 msgstr ""
 
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "Invoice reminder"
+msgstr ""
+
 #: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Invoice sent"
 msgstr ""
@@ -15627,7 +15779,7 @@ msgid "Keep the audit log for"
 msgstr ""
 
 #: src/app/modules/Clientlix/AuditLog.php
-msgid "Keep the audit log for 30 to :max days."
+msgid "Keep the audit log for :min to :max days (CERT-In asks for 180 days at least)."
 msgstr ""
 
 #: src/app/modules/Servicelicense/templates/admin/mod_servicelicense_manage.html.twig
@@ -16070,6 +16222,10 @@ msgstr ""
 msgid "Leave empty to publish now."
 msgstr ""
 
+#: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Leave empty to use the section's rate; required with \"Other\"."
+msgstr ""
+
 #: src/app/core/Registrar/Adapter/Webhosting4u.php
 msgid "Leave empty unless WebHosting|4U gave you a different address."
 msgstr ""
@@ -16402,6 +16558,14 @@ msgstr ""
 msgid "Live access token:"
 msgstr ""
 
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Live key ID:"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Live key secret:"
+msgstr ""
+
 #: src/app/core/Payment/Adapter/PayU.php
 msgid "Live merchant key:"
 msgstr ""
@@ -16680,6 +16844,10 @@ msgstr ""
 
 #: src/app/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "MRR"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "MSG91 auth key"
 msgstr ""
 
 #: src/app/core/Payment/Adapter/Eway.php
@@ -17518,7 +17686,7 @@ msgstr ""
 msgid "Merged Tickets"
 msgstr ""
 
-#: src/app/modules/Activity/templates/admin/mod_activity_index.html.twig src/app/modules/Client/templates/admin/mod_client_manage.html.twig src/app/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig …
+#: src/app/modules/Activity/templates/admin/mod_activity_index.html.twig src/app/modules/Client/templates/admin/mod_client_manage.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig …
 msgid "Message"
 msgstr ""
 
@@ -17564,6 +17732,10 @@ msgstr ""
 
 #: src/app/modules/Notification/templates/admin/mod_notification_index.html.twig
 msgid "Messages for staff, sent to their bell and pinned on the dashboard."
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "Messages go to the mobile number on the client's profile. An empty template skips that message. WhatsApp templates take the same values as body variables 1, 2, 3..."
 msgstr ""
 
 #: src/app/themes/palisade/config/settings.html.twig
@@ -17974,7 +18146,7 @@ msgstr ""
 msgid "NIF, NIE or organisation number"
 msgstr ""
 
-#: src/app/modules/Client/templates/admin/mod_client_index.html.twig src/app/modules/Client/templates/admin/mod_client_new_form.html.twig src/app/modules/Client/templates/client/mod_client_twofactor_settings.html.twig …
+#: src/app/modules/Client/templates/admin/mod_client_index.html.twig src/app/modules/Client/templates/admin/mod_client_new_form.html.twig src/app/modules/Client/templates/admin/mod_client_settings.html.twig …
 msgid "Name"
 msgstr ""
 
@@ -19322,6 +19494,10 @@ msgstr ""
 msgid "Not a three-letter code: :codes."
 msgstr ""
 
+#: src/app/modules/Clientlix/ApiKeyRules.php
+msgid "Not an IP address or network: :ip"
+msgstr ""
+
 #: src/app/modules/Clientlix/SecuritySettings.php
 msgid "Not an IP address or range: :ip. Ranges wider than /8 (IPv4) or /16 (IPv6) are not allowed."
 msgstr ""
@@ -19542,6 +19718,10 @@ msgstr ""
 msgid "Nothing was imported yet."
 msgstr ""
 
+#: src/app/modules/Clientlix/Api/Admin.php
+msgid "Nothing was sent. Check that it is on, the sign-in template is set, and the log for MSG91's answer."
+msgstr ""
+
 #: src/app/themes/palisade/html/mod_client_balance.html.twig
 msgid "Nothing yet."
 msgstr ""
@@ -19714,10 +19894,6 @@ msgstr ""
 msgid "Old backups are not removed from that server."
 msgstr ""
 
-#: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
-msgid "Older entries are removed by cron. Export the log first if you need it for longer."
-msgstr ""
-
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig
 msgid "Older invoices stay out unless you send them below."
 msgstr ""
@@ -19856,6 +20032,10 @@ msgstr ""
 
 #: src/app/modules/Order/templates/admin/mod_order_move_services.html.twig
 msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance, which is asked directly."
+msgstr ""
+
+#: src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "One address or network (CIDR) per line."
 msgstr ""
 
 #: src/app/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
@@ -20218,6 +20398,10 @@ msgstr ""
 msgid "Only the ticked alerts are sent here."
 msgstr ""
 
+#: src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Only these IP addresses or networks may use the key, and it stops working after the expiry date. Leave both empty for no limits."
+msgstr ""
+
 #: src/app/modules/Support/TicketMerge.php
 msgid "Only tickets of the same client, or guest tickets from the same email address, can be merged."
 msgstr ""
@@ -20300,6 +20484,10 @@ msgstr ""
 
 #: src/app/themes/admin_default/html_custom/layout_default.html.twig src/app/themes/palisade/html/layout_default.html.twig
 msgid "Open menu"
+msgstr ""
+
+#: src/app/themes/palisade/html/mod_invoice_invoice.html.twig
+msgid "Open my UPI app"
 msgstr ""
 
 #: src/app/modules/Staff/templates/email/mod_staff_affiliate_payout_request.html.twig
@@ -20472,6 +20660,10 @@ msgstr ""
 
 #: src/app/modules/Product/templates/admin/mod_product_option.html.twig
 msgid "Option saved"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "Optional"
 msgstr ""
 
 #: src/app/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
@@ -21614,6 +21806,14 @@ msgstr ""
 msgid "Pay with PayU"
 msgstr ""
 
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Pay with Razorpay"
+msgstr ""
+
+#: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig
+msgid "Pay with UPI"
+msgstr ""
+
 #: src/app/core/Payment/Adapter/Eway.php src/app/core/Payment/Adapter/PayTabs.php
 msgid "Pay with a card and set up automatic payments"
 msgstr ""
@@ -21858,6 +22058,10 @@ msgstr ""
 msgid "PayU takes payments in Indian rupees (INR) only."
 msgstr ""
 
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Payee name"
+msgstr ""
+
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig src/app/modules/Invoice/templates/client/mod_invoice_banklink.html.twig
 msgid "Payment"
 msgstr ""
@@ -22058,7 +22262,7 @@ msgstr ""
 msgid "Payment receipts go to"
 msgstr ""
 
-#: src/app/modules/Invoice/templates/email/mod_invoice_paid.html.twig
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig src/app/modules/Invoice/templates/email/mod_invoice_paid.html.twig
 msgid "Payment received"
 msgstr ""
 
@@ -22116,6 +22320,10 @@ msgstr ""
 
 #: src/app/core/Payment/Adapter/PayU.php
 msgid "Payments in Indian rupees (INR) on PayU India's payment page: cards, UPI, net banking and wallets. [How to set up PayU](https://clientlix.medialix.in/docs/clients-and-billing/payu/)"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Payments in Indian rupees (INR) on Razorpay: UPI, cards, net banking and wallets, and automatic renewals with UPI Autopay or a card. In the Razorpay dashboard, add a webhook to this portal's ipn.php address (shown below) with the events payment_link.paid, subscription.charged, subscription.cancelled, subscription.halted and subscription.completed."
 msgstr ""
 
 #: src/app/core/Payment/Adapter/CCAvenue.php
@@ -23598,6 +23806,66 @@ msgstr ""
 msgid "Raw POST Payload"
 msgstr ""
 
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay dashboard: Account and Settings, API keys. Test mode uses the test keys (rzp_test_...)."
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay did not answer: :error"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay did not cancel the automatic payments: :error"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay did not make the refund: :error"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay did not start the automatic payments: :error"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay did not start the payment: :error"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay notice names no payment link"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay notice names no subscription payment"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay payment link :id is not for a Clientlix invoice"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay refunds only its own payments in Indian rupees (INR)."
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay refused the key ID or key secret: :error"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay return is not signed with this key secret"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay subscription :id is not for a Clientlix invoice"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay takes payments in Indian rupees (INR) only."
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Razorpay webhook is not signed with the webhook secret"
+msgstr ""
+
 #: src/app/modules/Invoice/templates/admin/mod_invoice_failed_items.html.twig
 msgid "Re-queue"
 msgstr ""
@@ -23922,6 +24190,10 @@ msgstr ""
 msgid "Record ID is required."
 msgstr ""
 
+#: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Record TDS"
+msgstr ""
+
 #: src/app/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "Record a manual balance credit on this client account."
 msgstr ""
@@ -24096,6 +24368,10 @@ msgstr ""
 
 #: src/app/modules/Order/templates/admin/mod_order_index.html.twig
 msgid "Refuse and ban the email?"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "Refuse breached passwords"
 msgstr ""
 
 #: src/app/modules/Order/templates/admin/mod_order_index.html.twig
@@ -24782,7 +25058,7 @@ msgstr ""
 msgid "Require two-factor sign-in"
 msgstr ""
 
-#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig src/app/modules/Custompages/templates/admin/mod_custompages_page.html.twig src/app/modules/Formbuilder/templates/admin/mod_formbuilder_field.html.twig …
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig src/app/modules/Custompages/templates/admin/mod_custompages_page.html.twig …
 msgid "Required"
 msgstr ""
 
@@ -24840,6 +25116,10 @@ msgstr ""
 
 #: src/app/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Required whenever a password is set above and the host isn't a loopback address (127.0.0.1, ::1, localhost) - otherwise the password and cached data would be sent in plain text."
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "Required: every staff member signs in with an authenticator app or a passkey, and the email PIN no longer replaces it. A staff member without one sees only their own profile after signing in, until they set one up. Set up your own first."
 msgstr ""
 
 #: src/app/modules/System/templates/admin/mod_system_settings.html.twig
@@ -25318,6 +25598,18 @@ msgstr ""
 msgid "SLD is missing"
 msgstr ""
 
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "SMS"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "SMS Flow ID (DLT template)"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig src/app/modules/Email/templates/admin/mod_email_settings.html.twig
+msgid "SMS and WhatsApp"
+msgstr ""
+
 #: src/app/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "SMTP"
 msgstr ""
@@ -25412,6 +25704,10 @@ msgstr ""
 
 #: src/app/modules/Servicehosting/templates/admin/mod_servicehosting_settings_plans.html.twig
 msgid "Same name as"
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Sandbox"
 msgstr ""
 
 #: src/app/core/Registrar/Adapter/Dynadot.php src/app/core/Registrar/Adapter/Namesilo.php
@@ -25544,6 +25840,10 @@ msgstr ""
 
 #: src/app/modules/Support/templates/admin/mod_support_network_issue.html.twig
 msgid "Save issue"
+msgstr ""
+
+#: src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Save limits"
 msgstr ""
 
 #: src/app/modules/Support/templates/admin/mod_support_helpdesk_mail.html.twig
@@ -25750,7 +26050,7 @@ msgstr ""
 msgid "Saved: type a new one to change it"
 msgstr ""
 
-#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_setup.html.twig src/app/modules/Order/templates/admin/mod_order_settings_fraud_check.html.twig …
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_setup.html.twig …
 msgid "Saved; leave empty to keep it"
 msgstr ""
 
@@ -25780,6 +26080,14 @@ msgstr ""
 
 #: src/app/modules/Client/templates/client/mod_client_twofactor_settings.html.twig
 msgid "Scan this QR code, or type the key below."
+msgstr ""
+
+#: src/app/themes/palisade/html/mod_invoice_invoice.html.twig
+msgid "Scan with any UPI app (Google Pay, PhonePe, Paytm, BHIM or your bank's app) to pay :amount to :name."
+msgstr ""
+
+#: src/app/modules/Invoice/InvoicePdf.php
+msgid "Scan with any UPI app to pay :amount to :name."
 msgstr ""
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
@@ -25910,7 +26218,7 @@ msgstr ""
 msgid "Secrets cannot be added to a closed ticket."
 msgstr ""
 
-#: src/app/modules/Clientlix/Whmcs/Csv.php src/app/modules/News/templates/admin/mod_news_index.html.twig src/app/modules/News/templates/admin/mod_news_post.html.twig
+#: src/app/modules/Clientlix/Whmcs/Csv.php src/app/modules/Invoice/Reports.php src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig …
 msgid "Section"
 msgstr ""
 
@@ -26126,6 +26434,10 @@ msgstr ""
 msgid "Send Reminder"
 msgstr ""
 
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "Send SMS and WhatsApp messages"
+msgstr ""
+
 #: src/app/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "Send a Test Email to Yourself"
 msgstr ""
@@ -26148,6 +26460,10 @@ msgstr ""
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_backups_panel.html.twig
 msgid "Send a test file"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "Send a test sign-in code (123456) to"
 msgstr ""
 
 #: src/app/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/app/modules/Client/templates/client/mod_client_users_page.html.twig src/app/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig
@@ -26234,7 +26550,7 @@ msgstr ""
 msgid "Send payment reminders?"
 msgstr ""
 
-#: src/app/modules/Clientlix/templates/admin/mod_clientlix_chat_alerts_panel.html.twig src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_chat_alerts_panel.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Send test"
 msgstr ""
 
@@ -26316,6 +26632,10 @@ msgstr ""
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig
 msgid "Sends approved invoices with their clients, payments and refunds to your accounting program, one way: nothing comes back from it. Cron sends the changes every few minutes."
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "Sends clients their sign-in code (besides the email), invoice reminders (with each reminder email) and payment receipts on their mobile number, through MSG91. Indian SMS needs DLT registration: register your business, sender ID and each message on a DLT portal, add each one in MSG91 as a Flow, and enter the Flow IDs here. WhatsApp uses templates Meta approved in MSG91."
 msgstr ""
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_chat_alerts_panel.html.twig
@@ -26810,8 +27130,16 @@ msgstr ""
 msgid "Set up a Direct Debit with GoCardless and your invoices are then collected from your bank account automatically."
 msgstr ""
 
+#: src/app/modules/Clientlix/SignInSecurity.php
+msgid "Set up an authenticator app or a passkey on your own profile first: otherwise this would lock you out."
+msgstr ""
+
 #: src/app/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Set up automatic payments with PayPal"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Set up automatic payments with Razorpay"
 msgstr ""
 
 #: src/app/core/Payment/Adapter/Eway.php src/app/core/Payment/Adapter/GoCardless.php src/app/core/Payment/Adapter/Mollie.php …
@@ -26820,6 +27148,10 @@ msgstr ""
 
 #: src/app/modules/Client/templates/client/mod_client_twofactor_settings.html.twig src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
 msgid "Set up two-factor sign-in"
+msgstr ""
+
+#: src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Set up two-factor sign-in to continue"
 msgstr ""
 
 #: src/app/modules/Order/templates/admin/mod_order_settings.html.twig
@@ -26838,7 +27170,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/app/modules/Client/templates/admin/mod_client_settings_google.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_settings_store.html.twig src/app/modules/Invoice/templates/admin/mod_invoice_settings.html.twig …
+#: src/app/modules/Client/templates/admin/mod_client_settings_google.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_settings_store.html.twig …
 msgid "Settings Updated"
 msgstr ""
 
@@ -27126,6 +27458,10 @@ msgstr ""
 msgid "Shown in :currency at today’s rate. Then send us your transfer receipt."
 msgstr ""
 
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Shown in the client's UPI app. Empty uses your company name."
+msgstr ""
+
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_setup.html.twig
 msgid "Shown on invoices, emails and the client area."
 msgstr ""
@@ -27140,6 +27476,10 @@ msgstr ""
 
 #: src/app/modules/Client/templates/admin/mod_client_settings_id_documents.html.twig
 msgid "Shown on the ID document page: which documents you accept and why you ask. Markdown is allowed."
+msgstr ""
+
+#: src/app/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Shown on the client's Privacy tab, so clients know whom to contact about their personal data. Each sign-up also keeps a record of the terms and privacy policy the client agreed to, in their data download."
 msgstr ""
 
 #: src/app/modules/System/templates/admin/mod_system_maintenance_panel.html.twig
@@ -27300,6 +27640,10 @@ msgstr ""
 
 #: src/app/modules/Profile/Api/Admin.php src/app/modules/Profile/Api/Client.php
 msgid "Sign-in ID was not passed"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "Sign-in code"
 msgstr ""
 
 #: src/app/modules/Client/templates/email/mod_client_signup.html.twig src/app/modules/Client/templates/email/mod_client_signup_admin.html.twig
@@ -28354,6 +28698,26 @@ msgstr ""
 msgid "System name"
 msgstr ""
 
+#: src/app/modules/Invoice/Reports.php
+msgid "TDS Register"
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "TDS amount"
+msgstr ""
+
+#: src/app/modules/Invoice/Tds.php
+msgid "TDS can only be recorded on an unpaid invoice."
+msgstr ""
+
+#: src/app/modules/Invoice/Reports.php
+msgid "TDS clients deducted from your invoices in a period, with their PAN, section and Form 16A, to match against Form 26AS."
+msgstr ""
+
+#: src/app/modules/Invoice/Tds.php
+msgid "TDS is already recorded on this invoice."
+msgstr ""
+
 #: src/app/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/app/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/app/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "TLD"
 msgstr ""
@@ -28610,6 +28974,10 @@ msgstr ""
 msgid "Template ID"
 msgstr ""
 
+#: src/app/modules/Clientlix/Messaging.php
+msgid "Template IDs and names have letters, digits, - and _ only."
+msgstr ""
+
 #: src/app/modules/Email/templates/admin/mod_email_template.html.twig
 msgid "Template Settings"
 msgstr ""
@@ -28714,6 +29082,14 @@ msgstr ""
 msgid "Test environment (sandbox)"
 msgstr ""
 
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Test key ID:"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Test key secret:"
+msgstr ""
+
 #: src/app/core/Payment/Adapter/PayU.php
 msgid "Test merchant key:"
 msgstr ""
@@ -28726,7 +29102,7 @@ msgstr ""
 msgid "Test message from Clientlix"
 msgstr ""
 
-#: src/app/modules/Clientlix/templates/admin/mod_clientlix_chat_alerts_panel.html.twig
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_chat_alerts_panel.html.twig src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
 msgid "Test message sent."
 msgstr ""
 
@@ -29150,8 +29526,24 @@ msgstr ""
 msgid "The FOSSBilling extension directory is not used by Clientlix."
 msgstr ""
 
+#: src/app/modules/Invoice/GstinLookup.php
+msgid "The GST registry could not be reached. Try again later."
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_gstin_lookup_js.html.twig src/app/modules/Invoice/templates/client/mod_invoice_gstin_lookup_js.html.twig
+msgid "The GST registry has no such GSTIN."
+msgstr ""
+
 #: src/app/modules/Invoice/Gst.php
 msgid "The GSTIN is not valid. A GSTIN has 15 characters, for example 19ABCDE1234F1Z5."
+msgstr ""
+
+#: src/app/modules/Invoice/GstinLookup.php
+msgid "The GSTIN lookup failed: :error"
+msgstr ""
+
+#: src/app/modules/Invoice/GstinLookup.php
+msgid "The GSTIN lookup is not set up. Add the Cashfree client ID and secret in Invoices settings, GST."
 msgstr ""
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
@@ -29198,12 +29590,20 @@ msgstr ""
 msgid "The LUT ARN may only have letters, digits, slashes and dashes (30 at most)."
 msgstr ""
 
+#: src/app/modules/Clientlix/Messaging.php
+msgid "The MSG91 auth key has letters and digits only."
+msgstr ""
+
 #: src/app/core/Registrar/Adapter/Nominet.php
 msgid "The Nominet client certificate file cannot be read: :file"
 msgstr ""
 
 #: src/app/core/Registrar/Adapter/Ovh.php
 msgid "The OVHcloud region of your account."
+msgstr ""
+
+#: src/app/modules/Invoice/Tds.php
+msgid "The PAN is not valid. A PAN has 10 characters, for example ABCDE1234F."
 msgstr ""
 
 #: src/app/core/Clientlix/Crypt.php
@@ -29232,6 +29632,10 @@ msgstr ""
 
 #: src/app/modules/Clientlix/Setup.php
 msgid "The Stripe webhook signing secret starts with whsec_."
+msgstr ""
+
+#: src/app/modules/Invoice/Tds.php
+msgid "The TDS is more than the balance due (:due)."
 msgstr ""
 
 #: src/app/modules/Client/templates/admin/mod_client_settings_google.html.twig
@@ -29504,6 +29908,10 @@ msgstr ""
 
 #: src/app/core/Clientlix/Site.php
 msgid "The client cannot use this site."
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "The client deducted tax at source from this invoice. The TDS is credited to the client and applied to the invoice, so the client pays the rest. It is worked out on the value before GST, rounded to the rupee."
 msgstr ""
 
 #: src/app/modules/Servicehosting/Panel/Enhance/Panel.php
@@ -30459,6 +30867,10 @@ msgstr ""
 msgid "The password was changed."
 msgstr ""
 
+#: src/app/modules/Invoice/Api/Admin.php
+msgid "The payee name can have 50 characters at most."
+msgstr ""
+
 #: src/app/modules/Invoice/ServiceSubscription.php
 msgid "The payment gateway does not support cancellation at the end of the billing period."
 msgstr ""
@@ -30729,6 +31141,10 @@ msgstr ""
 
 #: src/app/core/Registrar/Adapter/Spaceship.php
 msgid "The secret shown with the new API key."
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "The secret you set on the webhook in the Razorpay dashboard. Without it, webhooks are refused and automatic renewals are not recorded."
 msgstr ""
 
 #: src/app/modules/Invoice/PdfPresentation.php
@@ -31611,6 +32027,10 @@ msgstr ""
 msgid "This is not a single IP address: :ip"
 msgstr ""
 
+#: src/app/modules/Invoice/GstinLookup.php
+msgid "This is not a valid GSTIN: check its 15 characters."
+msgstr ""
+
 #: src/app/modules/Serviceapikey/Service.php
 msgid "This is not an IP address or range: :ip"
 msgstr ""
@@ -31761,6 +32181,10 @@ msgstr ""
 
 #: src/app/modules/Client/Passkeys.php
 msgid "This passkey uses a kind of key that cannot be used here. Please try another one."
+msgstr ""
+
+#: src/app/core/Clientlix/PwnedPasswords.php
+msgid "This password has appeared in a data breach, so it is easy to guess. Please choose a different one."
 msgstr ""
 
 #: src/app/modules/Redirect/Service.php
@@ -32959,6 +33383,10 @@ msgstr ""
 msgid "Two-factor sign-in for clients"
 msgstr ""
 
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_signin_panel.html.twig
+msgid "Two-factor sign-in for staff"
+msgstr ""
+
 #: src/app/modules/Client/TwoFactor.php
 msgid "Two-factor sign-in is already on."
 msgstr ""
@@ -33065,6 +33493,18 @@ msgstr ""
 
 #: src/app/core/Registrar/Adapter/Nominet.php src/app/core/Registrar/Adapter/Opensrs.php src/app/core/Registrar/Adapter/Realtimeregister.php
 msgid "UK statutory body"
+msgstr ""
+
+#: src/app/modules/Invoice/InvoicePdf.php src/app/themes/palisade/html/mod_invoice_invoice.html.twig
+msgid "UPI ID"
+msgstr ""
+
+#: src/app/themes/palisade/html/mod_invoice_invoice.html.twig
+msgid "UPI QR code for :amount"
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "UPI payments"
 msgstr ""
 
 #: src/app/core/Registrar/AdapterAbstract.php
@@ -33471,6 +33911,10 @@ msgstr ""
 msgid "Unpaid invoices: :count"
 msgstr ""
 
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Unpaid rupee invoices show a UPI QR code for the amount due, on the invoice page and the PDF. Clients scan it with any UPI app and the money goes straight to your bank account. Mark the invoice paid when it arrives, with the UPI reference (UTR)."
+msgstr ""
+
 #: src/app/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/app/modules/News/templates/admin/mod_news_index.html.twig src/app/modules/Notification/templates/admin/mod_notification_index.html.twig …
 msgid "Unpin"
 msgstr ""
@@ -33651,7 +34095,7 @@ msgstr ""
 msgid "Update Server"
 msgstr ""
 
-#: src/app/modules/Invoice/templates/admin/mod_invoice_settings.html.twig src/app/modules/System/templates/admin/mod_system_settings.html.twig
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings.html.twig src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig src/app/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Update Settings"
 msgstr ""
 
@@ -33993,6 +34437,10 @@ msgstr ""
 
 #: src/app/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
 msgid "Use @ for the zone apex."
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Use Cashfree's test environment with its test keys."
 msgstr ""
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_settings_gst.html.twig
@@ -34819,6 +35267,10 @@ msgstr ""
 msgid "We confirm the payment when it arrives and mark the invoice paid."
 msgstr ""
 
+#: src/app/themes/palisade/html/mod_invoice_invoice.html.twig
+msgid "We confirm the payment when it reaches us and mark the invoice paid. Keep the UPI reference (UTR) in case we ask for it."
+msgstr ""
+
 #: src/app/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
 msgid "We could not charge your saved payment method %card% for invoice %number%. %reason%"
 msgstr ""
@@ -34957,6 +35409,10 @@ msgstr ""
 
 #: src/app/core/Payment/Adapter/GoCardless.php
 msgid "Webhook endpoint secret:"
+msgstr ""
+
+#: src/app/core/Payment/Adapter/Razorpay.php
+msgid "Webhook secret:"
 msgstr ""
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_setup.html.twig
@@ -35113,6 +35569,26 @@ msgstr ""
 
 #: src/app/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/app/modules/Client/templates/client/mod_client_users_page.html.twig
 msgid "What this user can do"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "WhatsApp"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "WhatsApp business number"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "WhatsApp template language"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "WhatsApp template name"
+msgstr ""
+
+#: src/app/modules/Clientlix/templates/admin/mod_clientlix_messaging_panel.html.twig
+msgid "WhatsApp template namespace"
 msgstr ""
 
 #: src/app/modules/Security/templates/admin/mod_security_audit.html.twig
@@ -35323,6 +35799,10 @@ msgstr ""
 msgid "Without services and without a sign-in for 3 months"
 msgstr ""
 
+#: src/app/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Worked out from the section"
+msgstr ""
+
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Write"
 msgstr ""
@@ -35381,6 +35861,10 @@ msgstr ""
 
 #: src/app/modules/Client/templates/client/mod_client_users_page.html.twig src/app/modules/Support/templates/client/mod_support_ticket.html.twig src/app/themes/palisade/html/mod_support_ticket.html.twig
 msgid "You"
+msgstr ""
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "You agreed on :date"
 msgstr ""
 
 #: src/app/modules/System/templates/admin/mod_system_update.html.twig
@@ -35927,6 +36411,10 @@ msgstr ""
 msgid "You will need to update your nameservers to point to our servers."
 msgstr ""
 
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "You withdrew on :date"
+msgstr ""
+
 #: src/app/modules/Serviceapikey/templates/email/mod_serviceapikey_canceled.html.twig src/app/modules/Servicecustom/templates/email/mod_servicecustom_canceled.html.twig src/app/modules/Servicehosting/templates/email/mod_servicehosting_canceled.html.twig …
 msgid "Your %title% has been cancelled."
 msgstr ""
@@ -36061,6 +36549,10 @@ msgstr ""
 
 #: src/app/core/Registrar/Adapter/Subreg.php
 msgid "Your Subreg login. For an account admin, enter admin#username and the admin's password; the admin needs API access."
+msgstr ""
+
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Your UPI ID"
 msgstr ""
 
 #: src/app/themes/palisade/html/partials/guest_dashboard.html.twig
@@ -36215,6 +36707,10 @@ msgstr ""
 msgid "Your business"
 msgstr ""
 
+#: src/app/modules/Invoice/templates/admin/mod_invoice_settings_upi.html.twig
+msgid "Your business UPI ID (VPA). Leave empty to turn UPI off."
+msgstr ""
+
 #: src/app/modules/Invoice/Controller/Client.php
 msgid "Your card was not saved. Please try again."
 msgstr ""
@@ -36257,6 +36753,10 @@ msgstr ""
 
 #: src/app/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Your company name"
+msgstr ""
+
+#: src/app/themes/palisade/html/mod_client_profile.html.twig
+msgid "Your consent"
 msgstr ""
 
 #: src/app/modules/Invoice/templates/admin/mod_invoice_tax.html.twig
@@ -36377,6 +36877,18 @@ msgstr ""
 
 #: src/app/themes/palisade/html/mod_order_product.html.twig
 msgid "Your order is placed."
+msgstr ""
+
+#: src/app/modules/Staff/templates/admin/mod_staff_profile.html.twig
+msgid "Your organisation requires an authenticator app or a passkey for staff. Set one up below; the rest of the admin area opens once it is on."
+msgstr ""
+
+#: src/app/modules/Clientlix/StaffMfa.php
+msgid "Your organisation requires an authenticator app or a passkey for staff. Set one up on your profile to go on."
+msgstr ""
+
+#: src/app/modules/Staff/Api/Guest.php
+msgid "Your organisation requires the authenticator app for staff: enter its code or a backup code."
 msgstr ""
 
 #: src/app/modules/Clientlix/templates/admin/mod_clientlix_setup.html.twig

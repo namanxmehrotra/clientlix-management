@@ -38,6 +38,7 @@ final class Reports
         'income_forecast' => 'billing',
         'sales_tax' => 'billing',
         'gst_register' => 'billing',
+        'tds_register' => 'billing',
         'top_clients' => 'billing',
         'credits' => 'billing',
         'clients_by_country' => 'clients',
@@ -106,6 +107,7 @@ final class Reports
             'income_forecast' => self::incomeForecast($di, $db, $report, $params, $now),
             'sales_tax' => self::salesTax($db, $report, $params, $now),
             'gst_register' => self::gstRegister($di, $db, $report, $params, $now),
+            'tds_register' => self::tdsRegister($db, $report, $params, $now),
             'top_clients' => self::topClients($db, $report, $params),
             'credits' => self::credits($db, $report, $params, $now),
             'clients_by_country' => self::clientsByCountry($db, $report),
@@ -454,6 +456,59 @@ final class Reports
     }
 
     /**
+     * Clientlix (Phase 10, #65): the TDS clients deducted (Tds.php), recorded in a period (this financial year by
+     * default), with the PAN, section and Form 16A number, to match against Form 26AS.
+     */
+    private static function tdsRegister(Connection $db, array $report, array $params, int $now): array
+    {
+        $year = (int) substr(Gst::financialYear(date('Y-m-d', $now)), 0, 4);
+        [$from, $to] = self::range($params, $year . '-04-01', date('Y-m-d', $now));
+        $report = self::withRange($report, $from, $to);
+        // TDS is Indian, so the register is in rupees.
+        $report['currency'] = 'INR';
+        try {
+            $rows = $db->fetchAllAssociative(
+                'SELECT t.*, i.serie, i.nr, i.currency, i.buyer_first_name, i.buyer_last_name, i.buyer_company
+                 FROM mod_clientlix_tds t JOIN invoice i ON i.id = t.invoice_id
+                 WHERE t.created_at >= ? AND t.created_at < ? ORDER BY t.created_at, t.id',
+                [$from . ' 00:00:00', self::dayAfter($to)]
+            );
+        } catch (\Throwable) {
+            $rows = [];
+        }
+        $report['columns'] = [
+            ['label' => __trans('Invoice'), 'type' => 'link'],
+            ['label' => __trans('Date'), 'type' => 'date'],
+            ['label' => __trans('Client'), 'type' => 'link'],
+            ['label' => 'PAN', 'type' => 'text'],
+            ['label' => __trans('Section'), 'type' => 'text'],
+            ['label' => __trans('Rate'), 'type' => 'text'],
+            ['label' => __trans('Taxable value'), 'type' => 'money'],
+            ['label' => 'TDS', 'type' => 'money'],
+            ['label' => __trans('Form 16A'), 'type' => 'text'],
+        ];
+        $sum = [0.0, 0.0];
+        foreach (self::limit($report, $rows) as $row) {
+            $report['rows'][] = [
+                [Statement::number($db, ['id' => $row['invoice_id']] + $row), 'invoice/manage/' . $row['invoice_id']],
+                substr((string) $row['created_at'], 0, 10),
+                [self::name($row['buyer_first_name'], $row['buyer_last_name'], $row['buyer_company']), 'client/manage/' . $row['client_id']],
+                (string) ($row['pan'] ?? ''),
+                strtok((string) $row['section'], '_'),
+                $row['rate'] !== null ? rtrim(rtrim(number_format((float) $row['rate'], 3, '.', ''), '0'), '.') . '%' : '',
+                round((float) $row['taxable'], 2),
+                round((float) $row['amount'], 2),
+                (string) ($row['certificate'] ?? ''),
+            ];
+            $sum[0] += (float) $row['taxable'];
+            $sum[1] += (float) $row['amount'];
+        }
+        $report['total'] = [__trans('Total'), null, null, null, null, null, round($sum[0], 2), round($sum[1], 2), null];
+
+        return $report;
+    }
+
+    /**
      * WHMCS "Top 10 Clients by Income": the clients who paid most, net of refunds, in a period
      * (all time when none is set). Payments without an invoice have no client and are left out.
      */
@@ -647,6 +702,7 @@ final class Reports
             'income_forecast' => ['title' => __trans('Income Forecast'), 'description' => __trans('What the active services bring in each of the next 12 months if they all renew.')],
             'sales_tax' => ['title' => __trans('Sales Tax Liability'), 'description' => __trans('The tax on the invoices paid in a period.')],
             'gst_register' => ['title' => __trans('GST Sales Register'), 'description' => __trans('Tax invoices and credit notes paid in a period with their GSTIN, place of supply and CGST, SGST and IGST, for GSTR-1.')],
+            'tds_register' => ['title' => __trans('TDS Register'), 'description' => __trans('TDS clients deducted from your invoices in a period, with their PAN, section and Form 16A, to match against Form 26AS.')],
             'top_clients' => ['title' => __trans('Top 10 Clients by Income'), 'description' => __trans('The clients who paid most, net of refunds.')],
             'credits' => ['title' => __trans('Credits Reviewer'), 'description' => __trans('Account credit given to clients in a period.')],
             'clients_by_country' => ['title' => __trans('Clients by Country'), 'description' => __trans('Active services and active clients in each country.')],

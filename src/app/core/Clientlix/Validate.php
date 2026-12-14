@@ -190,6 +190,11 @@ class Validate
             throw new InformationException('Password must include at least one uppercase letter.');
         }
 
+        // Clientlix (Phase 10, #69): not one found in known data breaches (k-anonymity, PwnedPasswords.php).
+        if ($this->di !== null) {
+            PwnedPasswords::check($this->di, $pwd);
+        }
+
         return true;
     }
 

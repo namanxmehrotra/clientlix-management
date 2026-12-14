@@ -6,6 +6,13 @@
 {# Clientlix core patch: the staff member's own Sign-ins tab (Clientlix/SignInHistory.php), while the sign-in history is on. #}
 {% set signins = admin.profile_signins %}
 {% set twofactor = admin.profile_twofactor_get %}
+{% if twofactor.setup_required|default(false) %}
+    {# Phase 10: staff must use an authenticator app or a passkey (Clientlix/StaffMfa.php): the only page until one is set up. #}
+    <div class="alert alert-warning mb-3" role="alert">
+        <strong>{{ 'Set up two-factor sign-in to continue'|trans }}</strong>
+        <div>{{ 'Your organisation requires an authenticator app or a passkey for staff. Set one up below; the rest of the admin area opens once it is on.'|trans }}</div>
+    </div>
+{% endif %}
 {# Clientlix core patch: your own account reads first: initials, name, email and sign-in chips, then the facts (CF-135 redesign). #}
 <div class="card cf-hero-card mb-3">
     <div class="cf-inv">
@@ -316,6 +323,33 @@
 
                         {% block form_actions %}
                             <button class="btn btn-primary" type="submit">{{ 'Generate New Key'|trans }}</button>
+                        {% endblock %}
+                    {% endembed %}
+                </form>
+
+                {# Phase 10 (#70): limits of this key (Clientlix/ApiKeyRules.php). #}
+                {% set key_rules = admin.profile_api_key_rules_get %}
+                <form class="mt-3" method="post" action="{{ 'profile/api_key_rules_save'|api_url }}" {{ fb_api_form({message: 'API key limits saved'|trans}) }}>
+                    {% embed 'partial_admin_form_card.html.twig' with {
+                        title: 'API key limits'|trans,
+                        subtitle: 'Only these IP addresses or networks may use the key, and it stops working after the expiry date. Leave both empty for no limits.'|trans
+                    } %}
+                        {% block form_content %}
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label" for="cf-key-ips">{{ 'Allowed IP addresses'|trans }}</label>
+                                    <textarea class="form-control font-monospace" id="cf-key-ips" name="ips" rows="3" placeholder="203.0.113.10&#10;198.51.100.0/24">{{ key_rules.ips|join("\n") }}</textarea>
+                                    <div class="form-hint">{{ 'One address or network (CIDR) per line.'|trans }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="cf-key-expires">{{ 'Expires on'|trans }}</label>
+                                    <input class="form-control" id="cf-key-expires" name="expires" type="date" value="{{ key_rules.expires }}">
+                                </div>
+                            </div>
+                        {% endblock %}
+
+                        {% block form_actions %}
+                            <button class="btn btn-primary" type="submit">{{ 'Save limits'|trans }}</button>
                         {% endblock %}
                     {% endembed %}
                 </form>

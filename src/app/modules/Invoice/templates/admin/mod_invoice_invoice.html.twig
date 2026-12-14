@@ -221,6 +221,49 @@
                         </div>
                         </div>
                         {% endif %}
+                        {# Clientlix (Phase 10, #65): TDS the client deducted, credited and applied to the invoice (Invoice/Tds.php). #}
+                        {% if (invoice.currency ?? default_currency) == 'INR' and invoice.balance_due > 0 and 'deposit' not in invoice.lines|map(l => l.type) and has_permission('invoice', 'manage_invoices') %}
+                        {% set tds = admin.invoice_tds_get({ id: invoice.id }) %}
+                        {% if not tds.tds %}
+                        <a href="#" class="btn" data-bs-toggle="modal" data-bs-target="#tdsModal">
+                            <svg class="icon" width="24" height="24">
+                                <use href="#receipt" />
+                            </svg>
+                            <span>{{ 'Record TDS'|trans }}</span>
+                        </a>
+                        <div class="modal fade" id="tdsModal" tabindex="-1" aria-labelledby="tdsModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <form class="modal-content" method="post" action="{{ 'invoice/tds_record'|api_url }}" {{ fb_api_form({reload: true}) }}>
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="tdsModalLabel">{{ 'Record TDS'|trans }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="text-secondary">{{ 'The client deducted tax at source from this invoice. The TDS is credited to the client and applied to the invoice, so the client pays the rest. It is worked out on the value before GST, rounded to the rupee.'|trans }}</p>
+                                <input type="hidden" name="id" value="{{ invoice.id }}">
+                                <label class="form-label" for="tds-section">{{ 'Section'|trans }}</label>
+                                <select class="form-select" name="section" id="tds-section" required>
+                                    {% for key, label in tds.sections %}
+                                        <option value="{{ key }}">{{ label|trans }}</option>
+                                    {% endfor %}
+                                </select>
+                                <label class="form-label mt-3" for="tds-amount">{{ 'TDS amount'|trans }}</label>
+                                <input class="form-control" type="number" name="amount" id="tds-amount" min="0.01" step="0.01" max="{{ invoice.balance_due }}" placeholder="{{ 'Worked out from the section'|trans }}">
+                                <div class="form-hint">{{ 'Leave empty to use the section\'s rate; required with "Other".'|trans }}</div>
+                                <label class="form-label mt-3" for="tds-pan">PAN</label>
+                                <input class="form-control font-monospace" name="pan" id="tds-pan" maxlength="10" value="{{ tds.pan }}" placeholder="ABCDE1234F">
+                                <label class="form-label mt-3" for="tds-cert">{{ 'Form 16A certificate number'|trans }}</label>
+                                <input class="form-control" name="certificate" id="tds-cert" maxlength="64">
+                            </div>
+                            <div class="modal-footer">
+                                <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</a>
+                                <input type="submit" class="btn btn-primary" value="{{ 'Record TDS'|trans }}">
+                            </div>
+                            </form>
+                        </div>
+                        </div>
+                        {% endif %}
+                        {% endif %}
                         {# Clientlix core patch: staff apply an existing promotion to an order on the invoice (Invoice/Promotions.php). #}
                         {% set promo_orders = invoice.lines|filter(l => l.type == 'order') %}
                         {% if promo_orders|length > 0 %}

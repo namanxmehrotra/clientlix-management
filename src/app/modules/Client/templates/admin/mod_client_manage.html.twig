@@ -296,7 +296,11 @@
                                 </div>
                                 <div class="col-xl-4">
                                     <label class="form-label">{{ 'Company VAT Number'|trans }}</label>
-                                    <input class="form-control" type="text" name="company_vat" value="{{ client.company_vat }}">
+                                    {# Clientlix (Phase 10): a GSTIN is checked in the GST registry (Invoice/GstinLookup.php). #}
+                                    <div class="input-group">
+                                        <input class="form-control" type="text" name="company_vat" value="{{ client.company_vat }}">
+                                        <button class="btn" type="button" data-cf-gstin="admin">{{ 'Check GSTIN'|trans }}</button>
+                                    </div>
                                 </div>
                                 {# Clientlix core patch (GitHub #31): the purchase order number new invoices start with. #}
                                 <div class="col-xl-4">
@@ -1359,6 +1363,7 @@
 
 {% block js%}
 {{ include('partial_email_preview.html.twig') }}
+{{ include('mod_invoice_gstin_lookup_js.html.twig') }}
 <script nonce="{{ csp_nonce }}">
     function onAfterInvoicePrepared(id) {
         window.location = "{{ 'invoice/manage/'|url }}/" + id;

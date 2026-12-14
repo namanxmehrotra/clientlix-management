@@ -1,0 +1,26 @@
+{# Clientlix (Phase 10): the "Check GSTIN" button beside a company VAT field ([data-cf-gstin="admin|client"]):
+   looks the GSTIN up in the GST registry (invoice/gstin_lookup) and fills in the company name and state. #}
+<script nonce="{{ csp_nonce|raw }}">
+document.querySelectorAll('[data-cf-gstin]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var form = button.closest('form');
+        var input = form.elements.company_vat;
+        var api = button.dataset.cfGstin === 'admin' ? Clientlix.api.admin : Clientlix.api.client;
+        button.disabled = true;
+        api.post('invoice/gstin_lookup', { gstin: input.value }, function (r) {
+            button.disabled = false;
+            if (!r.valid) {
+                Clientlix.message({{ 'The GST registry has no such GSTIN.'|trans|json_encode|raw }} + (r.status ? ' (' + r.status + ')' : ''), 'error');
+                return;
+            }
+            input.value = r.gstin;
+            if (form.elements.company && r.legal_name) { form.elements.company.value = r.legal_name; }
+            if (form.elements.state && r.state) { form.elements.state.value = r.state; }
+            Clientlix.message({{ 'GSTIN :status: :name, :state. Company name and state filled in; save to keep them.'|trans|json_encode|raw }}.replace(':status', r.status).replace(':name', r.legal_name).replace(':state', r.state), r.status === 'Active' ? 'success' : 'info');
+        }, function (error) {
+            button.disabled = false;
+            Clientlix.message(error.message, 'error');
+        });
+    });
+});
+</script>

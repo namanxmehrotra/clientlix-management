@@ -47,6 +47,10 @@ use Symfony\Component\Intl\Countries;
  * - Passkeys (passkeys: off, clients, staff, both; Client/Passkeys.php): sign-in with a passkey instead of the
  *   password and the second step. Saving them on needs an https:// portal URL (localhost passes, as in browsers).
  *
+ * - Staff two-factor required (staff_mfa, Phase 10): every staff member must sign in with an authenticator app or a
+ *   passkey; the email PIN alone is no longer enough (StaffMfa.php). A staff member without one is sent to their
+ *   profile to set one up before anything else. Saving it on needs the saving admin to have one already.
+ *
  * - Failed staff sign-in alert (failed_alert, on unless saved off): a wrong password or unknown email, or a wrong
  *   authenticator code or email PIN after the right password, emails every active Super Administrator at once
  *   (failedSignIn(), as WHMCS "Admin Failed Login Attempt"), at most ALERT_POLICY's limit of emails an hour in all.
@@ -82,7 +86,7 @@ final class SignInSecurity
      */
     public static ?int $newClientId = null;
 
-    /** @return array{pin: string, countries_on: bool, countries: list<string>, ips_on: bool, ips: list<string>, staff_reset: bool, pin_when: string, history: bool, twofactor: string, twofactor_groups: list<int>, passkeys: string, failed_alert: bool, new_alert: string} */
+    /** @return array{pin: string, countries_on: bool, countries: list<string>, ips_on: bool, ips: list<string>, staff_reset: bool, pin_when: string, history: bool, twofactor: string, twofactor_groups: list<int>, passkeys: string, failed_alert: bool, new_alert: string, staff_mfa: bool, breached: bool} */
     public static function settings(\Pimple\Container $di): array
     {
         $saved = self::state($di) ?? [];
@@ -96,7 +100,11 @@ final class SignInSecurity
             'passkeys' => in_array($saved['passkeys'] ?? null, \Clientlix\Mod\Client\Passkeys::MODES, true) ? (string) $saved['passkeys'] : 'off',
             'failed_alert' => !array_key_exists('failed_alert', $saved) || !empty($saved['failed_alert']),
             // Clientlix: new sign-in alerts (SignInAlerts), staff and clients unless saved otherwise.
-            'new_alert' => in_array($saved['new_alert'] ?? null, SignInAlerts::MODES, true) ? (string) $saved['new_alert'] : 'both'];
+            'new_alert' => in_array($saved['new_alert'] ?? null, SignInAlerts::MODES, true) ? (string) $saved['new_alert'] : 'both',
+            // Phase 10 (#67): an authenticator app or passkey required of staff (StaffMfa.php).
+            'staff_mfa' => !empty($saved['staff_mfa']),
+            // Phase 10 (#69): refuse passwords found in data breaches (\Clientlix\PwnedPasswords), on unless saved off.
+            'breached' => !array_key_exists('breached', $saved) || !empty($saved['breached'])];
     }
 
     /** Whether sign-ins of an area ('staff' or 'client') ask for an email PIN. */
@@ -150,6 +158,11 @@ final class SignInSecurity
         $twofactorGroups = array_key_exists('twofactor_groups', $data) ? \Clientlix\Mod\Client\Groups::valid($di, (array) $data['twofactor_groups']) : $old['twofactor_groups'];
         if ($twofactor === 'groups' && $twofactorGroups === []) {
             throw new InformationException('Choose at least one client group that must use two-factor sign-in.');
+        }
+        $staffMfa = array_key_exists('staff_mfa', $data) ? !empty($data['staff_mfa']) : $old['staff_mfa'];
+        $breached = array_key_exists('breached', $data) ? !empty($data['breached']) : $old['breached'];
+        if ($staffMfa && !$old['staff_mfa'] && !StaffMfa::hasFactor($di, (int) $admin['id'])) {
+            throw new InformationException('Set up an authenticator app or a passkey on your own profile first: otherwise this would lock you out.');
         }
         $passkeys = (string) ($data['passkeys'] ?? $old['passkeys']);
         if (!in_array($passkeys, \Clientlix\Mod\Client\Passkeys::MODES, true)) {
@@ -242,8 +255,8 @@ final class SignInSecurity
             }
             $extension->setConfig(array_merge($staffConfig, $changes));
         }
-        self::saveState($di, ['pin' => $pin, 'pin_when' => $pinWhen, 'countries_on' => $countriesOn, 'countries' => $countries, 'history' => $history, 'twofactor' => $twofactor, 'twofactor_groups' => $twofactorGroups, 'passkeys' => $passkeys, 'failed_alert' => $failedAlert, 'new_alert' => $newAlert]);
-        AuditLog::write($di, 'settings.signin', ['details' => ['email_pin' => $pin . ' (' . $pinWhen . ')', 'history' => $history, 'failed_alert' => $failedAlert, 'new_place_alert' => $newAlert, 'client_two_factor' => $twofactor, 'passkeys' => $passkeys, 'staff_countries' => $countriesOn ? $countries : 'off', 'staff_ips' => $ipsOn ? count($ips) . ' addresses' : 'off']]);
+        self::saveState($di, ['pin' => $pin, 'pin_when' => $pinWhen, 'countries_on' => $countriesOn, 'countries' => $countries, 'history' => $history, 'twofactor' => $twofactor, 'twofactor_groups' => $twofactorGroups, 'passkeys' => $passkeys, 'failed_alert' => $failedAlert, 'new_alert' => $newAlert, 'staff_mfa' => $staffMfa, 'breached' => $breached]);
+        AuditLog::write($di, 'settings.signin', ['details' => ['email_pin' => $pin . ' (' . $pinWhen . ')', 'staff_two_factor' => $staffMfa ? 'required' : 'optional', 'breached_passwords' => $breached ? 'refused' : 'allowed', 'history' => $history, 'failed_alert' => $failedAlert, 'new_place_alert' => $newAlert, 'client_two_factor' => $twofactor, 'passkeys' => $passkeys, 'staff_countries' => $countriesOn ? $countries : 'off', 'staff_ips' => $ipsOn ? count($ips) . ' addresses' : 'off']]);
         $di['logger']->info('Sign-in security saved by staff #%s: email PIN %s (%s), sign-in history %s, failed sign-in alert %s, clients two-factor %s, passkeys %s, staff countries %s, staff IPs %s, staff password reset %s', $admin['id'], $pin, $pinWhen, $history ? 'on' : 'off', $failedAlert ? 'on' : 'off', $twofactor === 'groups' ? 'groups ' . implode(',', $twofactorGroups) : $twofactor, $passkeys, $countriesOn ? implode(',', $countries) : 'off', $ipsOn ? implode(',', $ips) : 'off', array_key_exists('staff_reset', $data) ? (empty($data['staff_reset']) ? 'off' : 'on') : 'unchanged');
 
         return ['saved' => true];
@@ -255,6 +268,7 @@ final class SignInSecurity
         $settings = self::settings($di);
         if ($twofactor) {
             $settings['twofactor'] = 'off';
+            $settings['staff_mfa'] = false;
         }
         if ($passkeys) {
             $settings['passkeys'] = 'off';
@@ -275,7 +289,7 @@ final class SignInSecurity
             $extension = $di['mod_service']('extension');
             $extension->setConfig(array_merge($extension->getConfig('mod_antispam'), ['ext' => 'mod_antispam', 'captcha_enabled' => '0']));
         }
-        self::saveState($di, ['pin' => $settings['pin'], 'pin_when' => $settings['pin_when'], 'countries_on' => $settings['countries_on'], 'countries' => $settings['countries'], 'history' => $settings['history'], 'twofactor' => $settings['twofactor'], 'twofactor_groups' => $settings['twofactor_groups'], 'passkeys' => $settings['passkeys'], 'failed_alert' => $settings['failed_alert'], 'new_alert' => $settings['new_alert']]);
+        self::saveState($di, ['pin' => $settings['pin'], 'pin_when' => $settings['pin_when'], 'countries_on' => $settings['countries_on'], 'countries' => $settings['countries'], 'history' => $settings['history'], 'twofactor' => $settings['twofactor'], 'twofactor_groups' => $settings['twofactor_groups'], 'passkeys' => $settings['passkeys'], 'failed_alert' => $settings['failed_alert'], 'new_alert' => $settings['new_alert'], 'staff_mfa' => $settings['staff_mfa'], 'breached' => $settings['breached']]);
 
         return self::settings($di);
     }
@@ -568,6 +582,10 @@ final class SignInSecurity
             $di['logger']->setChannel('email')->error('The sign-in PIN could not be sent: ' . $e->getMessage());
 
             throw new InformationException('The sign-in PIN could not be emailed. Please try again later or contact us.', null, 503);
+        }
+        // Phase 10: a client also gets the code by SMS or WhatsApp when that is on (Messaging.php).
+        if ($area === 'client') {
+            Messaging::signInCode($di, $email, $pin, intdiv(self::PIN_SECONDS, 60));
         }
     }
 

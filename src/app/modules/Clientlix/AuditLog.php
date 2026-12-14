@@ -24,6 +24,8 @@ final class AuditLog
     public const TABLE = 'mod_clientlix_audit_log';
     public const DAYS = 365;
     public const MAX_DAYS = 3650;
+    /** Clientlix (Phase 10, #66): CERT-In's directions of 28 April 2022 ask for ICT logs kept 180 days in India. */
+    public const CERT_IN_DAYS = 180;
     public const PER_PAGE = 50;
     public const EXPORT_LIMIT = 50000;
     private const GENESIS = '0000000000000000000000000000000000000000000000000000000000000000';
@@ -66,6 +68,8 @@ final class AuditLog
         // Clientlix (Phase 8, #1704).
         'system.restored' => 'Database restored from a backup',
         'system.rolled_back' => 'Update rolled back',
+        // Clientlix (Phase 10, #68).
+        'security.step_up' => 'Confirmed identity for a risky action',
         'audit.settings' => 'Audit log settings changed',
         'audit.exported' => 'Audit log exported',
     ];
@@ -213,15 +217,15 @@ final class AuditLog
     {
         $days = (int) Config::getProperty('security.audit_days', self::DAYS);
 
-        return $days >= 1 && $days <= self::MAX_DAYS ? $days : self::DAYS;
+        return $days >= 1 && $days <= self::MAX_DAYS ? max($days, self::CERT_IN_DAYS) : self::DAYS;
     }
 
     /** Audit log → Settings: how long rows are kept. */
     public static function saveDays(\Pimple\Container $di, mixed $days): int
     {
-        $days = filter_var($days, FILTER_VALIDATE_INT, ['options' => ['min_range' => 30, 'max_range' => self::MAX_DAYS]]);
+        $days = filter_var($days, FILTER_VALIDATE_INT, ['options' => ['min_range' => self::CERT_IN_DAYS, 'max_range' => self::MAX_DAYS]]);
         if ($days === false) {
-            throw new InformationException('Keep the audit log for 30 to :max days.', [':max' => self::MAX_DAYS]);
+            throw new InformationException('Keep the audit log for :min to :max days (CERT-In asks for 180 days at least).', [':min' => self::CERT_IN_DAYS, ':max' => self::MAX_DAYS]);
         }
         $config = Config::getConfig();
         $config['security']['audit_days'] = $days;

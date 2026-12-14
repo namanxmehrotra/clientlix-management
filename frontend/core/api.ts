@@ -301,6 +301,19 @@ const API = {
         clearTimeout(timeoutId);
 
         const errorObj = normalizeApiError(error, { timeoutMs, timeoutMessage });
+        // Clientlix (Phase 10, #68): a risky admin action asks the staff member to confirm it is them (Clientlix/StepUp.php),
+        // then the same call goes again. The admin theme sets window.Clientlix.stepUp (clientlix-admin.js).
+        const stepUp = (window as any).Clientlix?.stepUp;
+        if (Number(errorObj.code) === 1428 && typeof stepUp === 'function') {
+          return stepUp().then((confirmed) => {
+            if (confirmed) {
+              return API.makeRequest(method, url, params, successHandler, errorHandler, enableLoader, timeoutMs, timeoutMessage);
+            }
+            if (typeof errorHandler === 'function') {
+              errorHandler(errorObj);
+            }
+          });
+        }
         // Clientlix core patch: a session that ran out goes to the sign-in page instead of an error message, on a
         // page loaded signed in (its layout sets the text; sign-up and checkout check a session on their own) and only
         // when nothing was typed here, which loading another page would lose: then the text says what to do.

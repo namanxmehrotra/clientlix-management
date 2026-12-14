@@ -1827,3 +1827,58 @@ if (prices) {
 if (document.querySelector('[data-cf-passkey]')) {
   import(new URL('clientlix-passkeys.js' + new URL(import.meta.url).search, import.meta.url).href);
 }
+
+// ---- Re-check before risky actions (Phase 10, #68; Clientlix/StepUp.php): the API helper (frontend/core/api.ts) calls this
+// when the server asks to confirm; resolves true once the code or password is accepted, false when cancelled.
+window.Clientlix = window.Clientlix || {};
+window.Clientlix.stepUp = () => new Promise((resolve) => {
+  const text = readJson(document.body, 'cfStepup', {});
+  const api = window.Clientlix.api.admin;
+  api.post('profile/stepup_get', {}, (info) => {
+    const app = info && info.method === 'app';
+    const dialog = document.createElement('dialog');
+    dialog.className = 'cf-stepup';
+    dialog.setAttribute('aria-labelledby', 'cf-stepup-title');
+    const form = document.createElement('form');
+    form.method = 'dialog';
+    const title = Object.assign(document.createElement('h2'), { id: 'cf-stepup-title', className: 'cf-stepup-title', textContent: text.title || '' });
+    const hint = Object.assign(document.createElement('p'), { className: 'cf-stepup-hint', textContent: (app ? text.app : text.password) || '' });
+    const label = Object.assign(document.createElement('label'), { className: 'form-label', htmlFor: 'cf-stepup-input', textContent: (app ? text.code : text.pass) || '' });
+    const input = Object.assign(document.createElement('input'), { id: 'cf-stepup-input', className: 'form-control', required: true, type: app ? 'text' : 'password', autocomplete: app ? 'one-time-code' : 'current-password' });
+    if (app) {
+      input.inputMode = 'numeric';
+      input.maxLength = 8;
+    }
+    const error = Object.assign(document.createElement('div'), { className: 'invalid-feedback d-block', role: 'alert' });
+    const actions = Object.assign(document.createElement('div'), { className: 'cf-stepup-actions' });
+    const cancel = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: text.cancel || 'Cancel' });
+    const ok = Object.assign(document.createElement('button'), { type: 'submit', className: 'btn btn-primary', textContent: text.ok || 'Confirm' });
+    actions.append(cancel, ok);
+    form.append(title, hint, label, input, error, actions);
+    dialog.append(form);
+    document.body.append(dialog);
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
+    cancel.addEventListener('click', () => finish(false));
+    dialog.addEventListener('cancel', () => finish(false));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      ok.disabled = true;
+      error.textContent = '';
+      api.post('profile/stepup_confirm', app ? { code: input.value } : { password: input.value }, () => finish(true), (e) => {
+        ok.disabled = false;
+        error.textContent = e.message;
+        input.select();
+      }, false);
+    });
+    dialog.showModal();
+    input.focus();
+  }, () => resolve(false), false);
+});
+

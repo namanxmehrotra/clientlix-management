@@ -2020,3 +2020,15 @@ CREATE TABLE `service_dnshosting` (`id` bigint(20) NOT NULL AUTO_INCREMENT, `ord
 --
 
 CREATE TABLE `mod_clientlix_inactive_warning` (`client_id` bigint(20) NOT NULL, `warned_at` datetime NOT NULL, PRIMARY KEY (`client_id`), KEY `warned` (`warned_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `mod_clientlix_consent` (Clientlix, Phase 10: DPDP consent records)
+--
+
+CREATE TABLE `mod_clientlix_consent` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `client_id` bigint(20) NOT NULL, `purpose` varchar(32) NOT NULL, `notice` varchar(255) DEFAULT NULL, `given` tinyint(1) NOT NULL DEFAULT 1, `ip` varchar(45) DEFAULT NULL, `created_at` datetime NOT NULL, PRIMARY KEY (`id`), KEY `client` (`client_id`, `id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `mod_clientlix_tds` (Clientlix, Phase 10: TDS recorded on invoices)
+--
+
+CREATE TABLE `mod_clientlix_tds` (`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT, `invoice_id` bigint(20) NOT NULL, `client_id` bigint(20) NOT NULL, `section` varchar(16) NOT NULL, `rate` decimal(6,3) DEFAULT NULL, `amount` decimal(18,2) NOT NULL, `taxable` decimal(18,2) NOT NULL, `pan` varchar(10) DEFAULT NULL, `certificate` varchar(64) DEFAULT NULL, `admin_id` bigint(20) DEFAULT NULL, `created_at` datetime NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `invoice` (`invoice_id`), KEY `client` (`client_id`), KEY `created` (`created_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

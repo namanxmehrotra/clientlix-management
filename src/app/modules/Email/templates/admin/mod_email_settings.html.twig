@@ -80,6 +80,8 @@
     {% set params = can_manage_settings ? admin.extension_config_get({ 'ext': 'mod_email' }) : {} %}
     {# Clientlix core patch: chat alerts as a tab here (Clientlix ChatAlerts.php; Super Administrators, Clientlix on). #}
     {% set cf_chat = guest.extension_is_on({ 'mod': 'clientlix' }) and admin.clientlix_backup_access ? admin.clientlix_chat_alerts_get : null %}
+    {# Clientlix (Phase 10): SMS and WhatsApp through MSG91 (Clientlix/Messaging.php), for Super Administrators. #}
+    {% set cf_msg = cf_chat ? admin.clientlix_messaging_get : null %}
     {# Clientlix core patch: the settings sections as panels (cf-sys, cf-sys-sec), no filler subtitles (CF-135 redesign). #}
     <div class="card cf-sys">
         <div class="card-header">
@@ -100,6 +102,11 @@
                         {% if cf_chat %}
                         <li class="nav-item" role="presentation">
                             <a class="nav-link" href="#tab-chat" data-bs-toggle="tab" role="tab">{{ 'Chat alerts'|trans }}</a>
+                        </li>
+                        {% endif %}
+                        {% if cf_msg %}
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link" href="#tab-sms" data-bs-toggle="tab" role="tab">{{ 'SMS and WhatsApp'|trans }}</a>
                         </li>
                         {% endif %}
                         {% if can_manage_settings %}
@@ -431,6 +438,12 @@
                 {% if cf_chat %}
                 <div class="tab-pane fade" id="tab-chat" role="tabpanel">
                     {% include 'mod_clientlix_chat_alerts_panel.html.twig' with { 'chat': cf_chat } %}
+                </div>
+                {% endif %}
+
+                {% if cf_msg %}
+                <div class="tab-pane fade" id="tab-sms" role="tabpanel">
+                    {% include 'mod_clientlix_messaging_panel.html.twig' with { 'msg': cf_msg } %}
                 </div>
                 {% endif %}
 

@@ -119,10 +119,10 @@
     </div>
     <div class="card-body">
         <div class="input-group w-auto" style="max-width: 16rem;">
-            <input class="form-control" type="number" min="30" max="3650" name="days" value="{{ days }}" aria-label="{{ 'Days'|trans }}">
+            <input class="form-control" type="number" min="180" max="3650" name="days" value="{{ days }}" aria-label="{{ 'Days'|trans }}">
             <span class="input-group-text">{{ 'days'|trans }}</span>
         </div>
-        <p class="text-secondary small mt-2 mb-0">{{ 'Older entries are removed by cron. Export the log first if you need it for longer.'|trans }}</p>
+        <p class="text-secondary small mt-2 mb-0">{{ 'At least 180 days, as CERT-In asks of services in India. Older entries are removed by cron. Export the log first if you need it for longer.'|trans }}</p>
     </div>
     <div class="card-footer text-end">
         <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>

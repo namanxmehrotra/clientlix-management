@@ -384,7 +384,7 @@ class Client extends \Clientlix\Api\AbstractApi
      * Clientlix core patch: the Privacy tab of the profile (Privacy.php): which tools are on and whether
      * the client gets marketing email.
      *
-     * @return array{tools: bool, optout: bool, marketing: bool}
+     * @return array{tools: bool, optout: bool, marketing: bool, grievance: ?array, consents: list<array>}
      */
     public function privacy_status(): array
     {
@@ -394,6 +394,9 @@ class Client extends \Clientlix\Api\AbstractApi
             'tools' => \Clientlix\Mod\Client\Privacy::toolsOn($di),
             'optout' => \Clientlix\Mod\Client\Privacy::optOutOn($di),
             'marketing' => !\Clientlix\Mod\Client\Privacy::optedOut($di['em']->getConnection(), (int) $this->getIdentity()->id),
+            // Clientlix (Phase 10, #66): the DPDP grievance officer and the client's consent records.
+            'grievance' => \Clientlix\Mod\Client\Dpdp::grievance($di),
+            'consents' => array_map(static fn (array $c): array => array_diff_key($c, ['ip' => true]), \Clientlix\Mod\Client\Dpdp::consents($di, (int) $this->getIdentity()->id)),
         ];
     }
 

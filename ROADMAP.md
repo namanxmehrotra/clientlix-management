@@ -17,6 +17,7 @@ Issue numbers (#NNN) refer to the FOSSBilling issue tracker, which is where most
 | 7 | Store and visibility: savings, name your price, menu links, cart, SEO | Done |
 | 8 | Privacy, backups, custom fields, tickets, error codes, translations, speed | Done |
 | 9 | Admin and client redesign: warm neutral greys, charcoal dark mode, one design system | Done, awaiting sign-off |
+| 10 | India first: Razorpay, UPI QR, TDS, GSTIN lookup, SMS and WhatsApp, DPDP and CERT-In; stronger staff sign-in | Built, awaiting sign-off (translations pending) |
 
 ---
 
@@ -172,3 +173,34 @@ Done when every engine has its own status line, turning the switch off stops cro
 - WCAG 2.1 AA: every text colour pair 4.5:1, control edges 3:1, in both modes. A test checks the palette.
 - The default brand colour is charcoal (#1f1e1d). A brand colour chosen in the admin still recolours both areas.
 - Also: new installs number invoices CLX instead of CF, and the error page and installer use the palette.
+
+## Phase 10: India first and stronger sign-in (built, awaiting sign-off)
+Payments and invoices:
+- Razorpay gateway (#63): UPI, cards, net banking and wallets on Razorpay Payment Links, and automatic renewals with
+  UPI Autopay, a card or an e-mandate (Razorpay Subscriptions). Signed returns and webhooks; payments are read back
+  before they count; refunds.
+- UPI QR on unpaid rupee invoices, on the page and the PDF (#64), from your UPI ID: no gateway fees. Staff mark the
+  invoice paid with the UTR.
+- TDS (#65): "Record TDS" on an invoice (section, rate, PAN, Form 16A), credited and applied so the client pays the
+  rest; a TDS Register report.
+- GSTIN (#65): the format and check character were already checked; a "Check GSTIN" button now looks it up in the GST
+  registry (through Cashfree's paid Verification API) and fills in the legal name and state.
+- Rupee amounts in the Indian format: ₹1,00,000 (#66).
+- SMS and WhatsApp through MSG91: sign-in codes, invoice reminders and payment receipts. Needs DLT registration.
+
+Compliance (#66):
+- DPDP Act 2023: a consent record at each sign-up, a grievance officer on the client's Privacy tab, and the existing
+  data download and deletion request.
+- CERT-In: the audit log and activity logs are kept 180 days at least.
+
+Security:
+- Staff must use an authenticator app or passkey when turned on (#67); no email PIN alone.
+- Risky actions ask for the code again (#68): gateway keys, API keys, deleting clients, refunds, staff changes,
+  backups restore and more, for 10 minutes.
+- Breached passwords are refused (#69), checked with Have I Been Pwned's k-anonymity range API.
+- Signed-in devices for clients and staff (existing Sign-ins tab), and API keys limited to IP addresses with an expiry
+  date (#70).
+
+Pending: translations of the new texts into the 43 languages, and the new languages Tamil, Telugu, Marathi, Gujarati,
+Malayalam and Punjabi.
+

@@ -678,7 +678,7 @@ class Admin extends \Clientlix\Api\AbstractApi
         return AuditLog::verify($this->getDi());
     }
 
-    /** Security → Audit log: keep events for `days` (30 to 3650). Super Administrators only. */
+    /** Security → Audit log: keep events for `days` (180, as CERT-In asks, to 3650). Super Administrators only. */
     public function audit_settings_save($data): int
     {
         $this->requireSuperAdmin('Only Super Administrators can change the audit log settings.');
@@ -1127,6 +1127,38 @@ class Admin extends \Clientlix\Api\AbstractApi
         ChatAlerts::test($this->getDi(), (int) ($data['id'] ?? 0));
 
         return true;
+    }
+
+    /** Phase 10: SMS and WhatsApp through MSG91 (Messaging.php): the settings, without the auth key. Super Administrators only. */
+    public function messaging_get(): array
+    {
+        $this->requireSuperAdmin('Only Super Administrators can manage SMS and WhatsApp.');
+
+        return \Clientlix\Mod\Clientlix\Messaging::settings($this->getDi());
+    }
+
+    /** Saves the SMS and WhatsApp settings (an empty `authkey` keeps the saved one). */
+    public function messaging_save($data): array
+    {
+        $this->requireSuperAdmin('Only Super Administrators can manage SMS and WhatsApp.');
+
+        return \Clientlix\Mod\Clientlix\Messaging::save($this->getDi(), is_array($data) ? $data : []);
+    }
+
+    /** Sends a test sign-in code (123456) to `mobile`: the channels that took it. */
+    public function messaging_test($data): array
+    {
+        $this->requireSuperAdmin('Only Super Administrators can manage SMS and WhatsApp.');
+        $mobile = \Clientlix\Mod\Clientlix\Messaging::phone((string) ($data['mobile'] ?? ''));
+        if ($mobile === null) {
+            throw new InformationException('Enter a mobile number with its country code, for example +91 98431 76540.');
+        }
+        $sent = \Clientlix\Mod\Clientlix\Messaging::send($this->getDi(), 'signin', $mobile, ['123456', '10']);
+        if ($sent === []) {
+            throw new InformationException('Nothing was sent. Check that it is on, the sign-in template is set, and the log for MSG91\'s answer.');
+        }
+
+        return $sent;
     }
 
     private function requireSuperAdmin(string $message = 'Only Super Administrators can manage database backups.'): void

@@ -129,6 +129,10 @@ final class Dispatcher implements InjectionAwareInterface
 
         // Clientlix core patch: staff work only on the sites a site module opens to them (Clientlix\Site::staffSites()).
         if ($role === 'admin' && !($identity instanceof \Model_Admin && $identity->isCron())) {
+            // Clientlix core patch (Phase 10): an authenticator app or passkey required of staff, set up first.
+            \Clientlix\Mod\Clientlix\StaffMfa::checkCall($this->getDi(), $identity, $mod, $methodName);
+            // Phase 10 (#68): risky actions need a recent confirmation (Clientlix/StepUp.php).
+            \Clientlix\Mod\Clientlix\StepUp::checkCall($this->getDi(), $identity, $mod, $methodName);
             StaffSiteCheck::check($this->getDi(), $mod, $methodName, $data);
         }
 

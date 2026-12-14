@@ -142,7 +142,33 @@ class Admin extends \Clientlix\Api\AbstractApi
      */
     public function twofactor_get(): array
     {
-        return \Clientlix\Mod\Client\TwoFactor::statusFor($this->getDi(), 'staff', (int) $this->getAdminEntity()->getId());
+        // Phase 10: `setup_required` while staff must set up an app or passkey before anything else (Clientlix/StaffMfa.php).
+        return \Clientlix\Mod\Client\TwoFactor::statusFor($this->getDi(), 'staff', (int) $this->getAdminEntity()->getId())
+            + ['setup_required' => \Clientlix\Mod\Clientlix\StaffMfa::pending($this->getDi()), 'staff_required' => \Clientlix\Mod\Clientlix\StaffMfa::required($this->getDi())];
+    }
+
+    /** Phase 10 (#70): this staff member's API key limits: {ips, expires} (Clientlix/ApiKeyRules.php). */
+    public function api_key_rules_get(): array
+    {
+        return \Clientlix\Mod\Clientlix\ApiKeyRules::get($this->getDi(), (int) $this->getAdminEntity()->getId());
+    }
+
+    /** Phase 10 (#70): saves `ips` (addresses or CIDR networks, one per line) and `expires` (YYYY-MM-DD or empty). */
+    public function api_key_rules_save($data): array
+    {
+        return \Clientlix\Mod\Clientlix\ApiKeyRules::save($this->getDi(), (int) $this->getAdminEntity()->getId(), is_array($data) ? $data : []);
+    }
+
+    /** Phase 10 (#68): how this staff member confirms a risky action: {method: app|password, window: seconds}. */
+    public function stepup_get(): array
+    {
+        return ['method' => \Clientlix\Mod\Clientlix\StepUp::method($this->getDi(), (int) $this->getAdminEntity()->getId()), 'window' => \Clientlix\Mod\Clientlix\StepUp::WINDOW];
+    }
+
+    /** Phase 10 (#68): confirms with `code` (authenticator app) or `password`; risky actions then go through for a while. */
+    public function stepup_confirm($data): bool
+    {
+        return \Clientlix\Mod\Clientlix\StepUp::confirm($this->getDi(), (int) $this->getAdminEntity()->getId(), is_array($data) ? $data : [], (string) $this->getIp());
     }
 
     /** Clientlix: a new key for the authenticator app: {secret, uri}. */

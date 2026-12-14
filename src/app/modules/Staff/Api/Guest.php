@@ -140,6 +140,10 @@ class Guest extends \Clientlix\Api\AbstractApi
     public function login_code_email(): bool
     {
         $di = $this->getDi();
+        // Phase 10: with an app or passkey required of staff, the email PIN no longer replaces the app's code.
+        if (\Clientlix\Mod\Clientlix\StaffMfa::required($di)) {
+            throw new \Clientlix\InformationException('Your organisation requires the authenticator app for staff: enter its code or a backup code.', null, 403);
+        }
         $pending = \Clientlix\Mod\Client\TwoFactor::staffPending($di);
         $model = $pending === null ? null : $di['db']->load('Admin', (int) $pending['id']);
         if (!$model instanceof \Model_Admin || !hash_equals((string) $pending['password_fingerprint'], hash('sha256', (string) \Clientlix\Mod\Clientlix\SignInSecurity::passwordHash($di, 'staff', (int) $model->id)))) {

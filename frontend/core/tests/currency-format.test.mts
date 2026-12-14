@@ -49,4 +49,10 @@ describe('currency formatting', () => {
       '-1,234 บาท',
     );
   });
+
+  // Clientlix (Phase 10): rupees in English group in lakhs and crores.
+  test('formats rupees the Indian way in English', () => {
+    assert.equal(formatCurrencyAmount(1234567.5, { code: 'INR' }, 'en-US'), '₹12,34,567.50');
+    assert.equal(formatCurrencyAmount(1234567.5, { code: 'USD' }, 'en-US'), '$1,234,567.50');
+  });
 });

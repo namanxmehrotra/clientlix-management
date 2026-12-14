@@ -441,7 +441,7 @@ class Service implements InjectionAwareInterface
     {
         $formatting = $this->getFormattingOverrides($currencyCode);
         $intl = $this->intlExtension ??= new IntlExtension();
-        $locale = self::moneyLocale($locale);
+        $locale = self::moneyLocale($locale, $currencyCode);
 
         if ($formatting['format_pattern'] === null) {
             $attributes = $this->applyFractionDigits($attributes, $formatting['fraction_digits']);
@@ -460,11 +460,17 @@ class Service implements InjectionAwareInterface
      * Latin digits). The Arabic pattern with Latin digits still put a right-to-left mark in it ("$US 3.69"), so
      * one format everywhere is the English one; the other languages as their locale formats them.
      */
-    public static function moneyLocale(?string $locale): string
+    public static function moneyLocale(?string $locale, ?string $currencyCode = null): string
     {
         $locale ??= \Locale::getDefault();
+        $language = \Locale::getPrimaryLanguage($locale);
+        // Clientlix (Phase 10, #66): rupees in English read the Indian way, ₹12,34,567.50 (lakh and crore grouping),
+        // whatever the English region (en_US, en_GB); the Indian languages group so already.
+        if ($currencyCode !== null && strtoupper($currencyCode) === 'INR' && $language === 'en') {
+            return 'en_IN';
+        }
 
-        return \Locale::getPrimaryLanguage($locale) === 'ar' ? 'en_US' : $locale;
+        return $language === 'ar' ? 'en_US' : $locale;
     }
 
     public function formatNumber(mixed $amount, string $currencyCode, array $attributes = [], ?string $locale = null): string
@@ -473,7 +479,8 @@ class Service implements InjectionAwareInterface
         $attributes = $this->applyFractionDigits($attributes, $this->resolveFractionDigits($currencyCode, $formatting['fraction_digits']));
         $intl = $this->intlExtension ??= new IntlExtension();
 
-        return $intl->formatNumber($amount, $attributes, 'decimal', 'default', $locale);
+        // Phase 10: an INR amount groups in lakhs in English too (moneyLocale()).
+        return $intl->formatNumber($amount, $attributes, 'decimal', 'default', strtoupper($currencyCode) === 'INR' ? self::moneyLocale($locale, $currencyCode) : $locale);
     }
 
     private function normalizeFormatPattern(mixed $formatPattern): ?string

@@ -56,6 +56,40 @@
         </div>
     </div>
 
+    {# Phase 10 (#67): an authenticator app or passkey required of every staff member (Clientlix/StaffMfa.php). #}
+    <div class="card mt-3">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">{{ 'Two-factor sign-in for staff'|trans }}</h3>
+                <p class="card-subtitle">{{ 'Required: every staff member signs in with an authenticator app or a passkey, and the email PIN no longer replaces it. A staff member without one sees only their own profile after signing in, until they set one up. Set up your own first.'|trans }}</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <label class="form-label" for="cf-signin-staff-mfa">{{ 'Authenticator app or passkey for staff'|trans }}</label>
+            <select class="form-select" id="cf-signin-staff-mfa" name="staff_mfa">
+                <option value="0"{% if not signin.staff_mfa|default(false) %} selected{% endif %}>{{ 'Optional'|trans }}</option>
+                <option value="1"{% if signin.staff_mfa|default(false) %} selected{% endif %}>{{ 'Required'|trans }}</option>
+            </select>
+        </div>
+    </div>
+
+    {# Phase 10 (#69): passwords found in data breaches (\Clientlix\PwnedPasswords). #}
+    <div class="card mt-3">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">{{ 'Breached passwords'|trans }}</h3>
+                <p class="card-subtitle">{{ 'A new or changed password that appears in known data breaches is refused, for clients and staff. Only the first 5 characters of the password\'s hash are sent to the Pwned Passwords service; the password itself never leaves this server. If the service cannot be reached, the password is accepted.'|trans }}</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <label class="form-label" for="cf-signin-breached">{{ 'Refuse breached passwords'|trans }}</label>
+            <select class="form-select" id="cf-signin-breached" name="breached">
+                <option value="1"{% if signin.breached|default(true) %} selected{% endif %}>{{ 'On'|trans }}</option>
+                <option value="0"{% if not signin.breached|default(true) %} selected{% endif %}>{{ 'Off'|trans }}</option>
+            </select>
+        </div>
+    </div>
+
     <div class="card mt-3">
         <div class="card-header">
             <div>

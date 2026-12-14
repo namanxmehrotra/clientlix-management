@@ -1885,3 +1885,11 @@ button.bf-health-count:hover { translate: 0 -2px; box-shadow: 0 10px 22px -14px 
 @media (prefers-reduced-motion: reduce) {
     .cf-update-steps [data-state="running"] .cf-update-step-mark { animation: none; }
 }
+
+/* ---- Re-check before risky actions (Phase 10, #68): the confirmation dialog (clientlix-admin.js window.Clientlix.stepUp). */
+.cf-stepup { width: min(420px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--clx-line); border-radius: var(--clx-radius-lg); background: var(--clx-surface); color: var(--clx-ink); box-shadow: var(--clx-shadow-lg); }
+.cf-stepup::backdrop { background: rgba(20, 20, 19, .45); }
+.cf-stepup-title { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--clx-ink-strong); }
+.cf-stepup-hint { margin: 0 0 16px; color: var(--clx-muted); }
+.cf-stepup-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+

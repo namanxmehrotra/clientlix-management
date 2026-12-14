@@ -89,6 +89,8 @@ final class Privacy
             'exported_at' => date('c'),
             'client' => $client,
             'marketing_email' => self::optedOut($db, $clientId) ? 'off' : 'on',
+            // Clientlix (Phase 10, #66): the consents the client gave (DPDP).
+            'consents' => Dpdp::consents($di, $clientId),
             'authorized_users' => self::rows($db, 'SELECT u.email, u.first_name, u.last_name, a.permissions, a.owner, a.created_at, a.last_login_at FROM client_user_account a JOIN client_user u ON u.id = a.user_id WHERE a.client_id = ?', [$clientId]),
             'contacts' => self::rows($db, 'SELECT first_name, last_name, company, email, phone_cc, phone, address_1, address_2, city, state, postcode, country, tax_id, emails, created_at FROM ' . Contacts::TABLE . ' WHERE client_id = ? ORDER BY id', [$clientId]),
             'orders' => self::rows($db, 'SELECT id, title, status, period, quantity, price, discount, currency, config, created_at, activated_at, expires_at, suspended_at, canceled_at FROM client_order WHERE client_id = ? ORDER BY id', [$clientId]),

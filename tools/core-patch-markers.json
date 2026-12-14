@@ -2649,7 +2649,7 @@
     },
     {
         "file": "app/modules/Currency/Service.php",
-        "done": "$locale = self::moneyLocale($locale);"
+        "done": "$locale = self::moneyLocale($locale, $currencyCode);"
     },
     {
         "file": "app/modules/Support/Repository/SupportTicketRepository.php",

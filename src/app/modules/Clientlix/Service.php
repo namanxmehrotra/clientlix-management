@@ -818,11 +818,15 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
     public static function onAfterAdminInvoiceReminderSent(\Clientlix\Event $event): void
     {
         self::notify($event, static fn (\Pimple\Container $di, int $id) => Notifications::invoiceReminded($di, $id));
+        // Phase 10: the reminder by SMS or WhatsApp too (Messaging.php).
+        self::notify($event, static fn (\Pimple\Container $di, int $id) => Messaging::invoice($di, 'due', $id));
     }
 
     public static function onAfterAdminInvoicePaymentReceived(\Clientlix\Event $event): void
     {
         self::notify($event, static fn (\Pimple\Container $di, int $id) => Notifications::invoicePaid($di, $id));
+        // Phase 10: the payment receipt by SMS or WhatsApp (Messaging.php).
+        self::notify($event, static fn (\Pimple\Container $di, int $id) => Messaging::invoice($di, 'paid', $id));
     }
 
     public static function onAfterClientOpenTicket(\Clientlix\Event $event): void

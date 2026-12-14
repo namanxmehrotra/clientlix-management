@@ -112,7 +112,9 @@ class Service implements InjectionAwareInterface
         ApiLog::prune($di);
         $config = $di['mod_service']('extension')->getConfig('mod_activity');
 
-        $retention = intval($config['max_age'] ?? 90);
+        // Clientlix (Phase 10, #66): kept 180 days at least, as CERT-In asks (0 keeps them for ever).
+        $retention = intval($config['max_age'] ?? 180);
+        $retention = $retention === 0 ? 0 : max($retention, \Clientlix\Mod\Clientlix\AuditLog::CERT_IN_DAYS);
         $emailRetention = intval($config['email_max_age'] ?? 0);
 
         if ($retention === 0 && $emailRetention === 0) {

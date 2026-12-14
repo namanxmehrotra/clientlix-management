@@ -11,7 +11,7 @@
 {% block content %}
     {# Clientlix core patch: the Privacy tab (Client/Privacy.php), for the account owner while a privacy switch is on. #}
     {% set privacy = client.client_user_session ? null : client.client_privacy_status %}
-    {% set privacy_tab = privacy and (privacy.tools or privacy.optout) %}
+    {% set privacy_tab = privacy and (privacy.tools or privacy.optout or privacy.grievance|default(null) or privacy.consents|default([])|length) %}
     {# Clientlix core patch: the Sign-ins tab (Clientlix/SignInHistory.php), while the sign-in history is on. #}
     {% set signins = client.profile_signins %}
     {# Clientlix core patch: a summary card first (avatar, name, email), the details form in titled sections on an even two-column grid (CF-135 redesign). #}
@@ -117,7 +117,11 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="company_vat">{{ 'Company VAT'|trans }}</label>
+                                    {# Clientlix (Phase 10): a GSTIN is checked in the GST registry when staff set that up (Invoice/GstinLookup.php). #}
+                                    {% set gstin_check = client.invoice_gstin_lookup_on %}
+                                    {% if gstin_check %}<div class="input-group">{% endif %}
                                     <input type="text" class="form-control" name="company_vat" id="company_vat" value="{{ profile.company_vat }}" {% if "company_vat" in required %} required {% endif %}>
+                                    {% if gstin_check %}<button class="btn bf-btn-ghost" type="button" data-cf-gstin="client">{{ 'Check GSTIN'|trans }}</button></div>{% endif %}
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="company_number">{{ 'Company Number'|trans }}</label>
@@ -290,6 +294,20 @@
                         <a class="btn btn-outline-danger" href="{{ outside_support }}" target="_blank" rel="noopener">{{ 'Request Account Deletion'|trans }}</a>
                         {% endif %}
                         {% endif %}
+                        {# Clientlix (Phase 10, #66): DPDP Act consent records and the grievance officer (Client/Dpdp.php). #}
+                        {% if privacy.consents|default([])|length %}
+                        <h5 class="card-title mb-1 mt-4">{{ 'Your consent'|trans }}</h5>
+                        <ul class="list-unstyled fs-7 text-muted mb-4">
+                            {% for c in privacy.consents %}
+                            <li>{{ c.given ? 'You agreed on :date'|trans({ ':date': c.created_at|format_date }) : 'You withdrew on :date'|trans({ ':date': c.created_at|format_date }) }}{% if c.notice %}: {{ c.notice }}{% endif %}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% if privacy.grievance|default(null) %}
+                        <h5 class="card-title mb-1 mt-4">{{ 'Grievance officer'|trans }}</h5>
+                        <p class="card-text fs-7 text-muted mb-1">{{ 'For a question or complaint about your personal data (Digital Personal Data Protection Act, 2023), contact:'|trans }}</p>
+                        <p class="mb-0"><strong>{{ privacy.grievance.name }}</strong>{% if privacy.grievance.email %}<br><a href="mailto:{{ privacy.grievance.email }}">{{ privacy.grievance.email }}</a>{% endif %}{% if privacy.grievance.phone %}<br><bdi dir="ltr">{{ privacy.grievance.phone }}</bdi>{% endif %}</p>
+                        {% endif %}
                     </div>
                     {% endif %}
                 </div>
@@ -298,3 +316,8 @@
 
     </div>
 {% endblock %}
+
+{% block js %}
+{% if client.invoice_gstin_lookup_on %}{{ include('mod_invoice_gstin_lookup_js.html.twig') }}{% endif %}
+{% endblock %}
+

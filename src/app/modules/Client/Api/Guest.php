@@ -161,6 +161,8 @@ class Guest extends \Clientlix\Api\AbstractApi
             }
 
             $this->getDi()['rate_limiter']->consume('client_signup_email', $email);
+            // Clientlix (Phase 10, #66): the DPDP consent record of the sign-up.
+            \Clientlix\Mod\Client\Dpdp::signup($this->getDi(), (int) $client->getId(), $this->getIp());
 
             if (isset($config['require_email_confirmation']) && (bool) $config['require_email_confirmation']) {
                 $service->sendEmailConfirmationForClient($client);
